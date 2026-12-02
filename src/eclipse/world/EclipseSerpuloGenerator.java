@@ -2,14 +2,15 @@ package eclipse.world;
 
 import arc.math.*;
 import arc.struct.*;
+import arc.util.*;
 import arc.util.noise.*;
+import eclipse.defs.*;
 import mindustry.content.*;
 import mindustry.game.*;
 import mindustry.maps.planet.*;
 import mindustry.world.*;
 import mindustry.world.blocks.storage.CoreBlock.*;
 
-import static eclipse.content.blocks.EnvironmentBlocks.*;
 import static mindustry.Vars.*;
 
 /** Vanilla Serpulo generation, plus an extra pass that places ECLIPSE ores on newly generated sectors. */
@@ -28,13 +29,14 @@ public class EclipseSerpuloGenerator extends SerpuloPlanetGenerator{
      */
     public static void addToCustomMap(){
         if(net.client() || state.rules.sector != null || state.rules.editor || state.rules.planet != Planets.serpulo) return;
+        Seq<Block> eclipse = eclipseOres().map(v -> v.ore), base = baseOres().map(v -> v.ore);
         boolean vanillaOre = false;
         int seed = world.width() * 7919 + world.height(); //state.map is not set yet; derive a per-map seed from its layout
         for(Tile t : world.tiles){
             Block o = t.overlay();
             seed = seed * 31 + o.id;
-            if(o == oreNickel || o == oreChromium || o == oreCobalt || o == oreTungsten || o == oreMolybdenum || o == orePlatinum || o == oreAetherite || o == oreBauxite) return;
-            if(o == Blocks.oreCopper || o == Blocks.oreLead || o == Blocks.oreTitanium || o == Blocks.oreCoal || o == Blocks.oreThorium || o == Blocks.oreScrap) vanillaOre = true;
+            if(eclipse.contains(o)) return;
+            if(base.contains(o)) vanillaOre = true;
         }
         if(vanillaOre) addOres(world.tiles, seed, true);
     }
@@ -56,22 +58,62 @@ public class EclipseSerpuloGenerator extends SerpuloPlanetGenerator{
         addOres(tiles, seed, fair, eclipseOres());
     }
 
-    /** ECLIPSE's ores: ore, noise scale, threshold near the core, threshold at the far edge, minimum distance (0-1 of map). */
-    public static Object[][] eclipseOres(){
-        return new Object[][]{
-            {oreNickel, 26f, 0.84f, 0.79f, 0.00f},
-            {oreChromium, 24f, 0.85f, 0.80f, 0.10f},
-            {oreCobalt, 22f, 0.86f, 0.81f, 0.20f},
-            {oreTungsten, 20f, 0.87f, 0.82f, 0.35f},
-            {oreMolybdenum, 22f, 0.86f, 0.81f, 0.15f},
-            {orePlatinum, 16f, 0.89f, 0.84f, 0.45f},
-            {oreAetherite, 14f, 0.91f, 0.86f, 0.55f},
-            {oreBauxite, 25f, 0.845f, 0.795f, 0.05f}, //aluminium is a mid-game staple: fairly common
-        };
+    /** One row of an ore table: the ore, its noise scale, its threshold near the core and at the far edge, and its minimum distance (0-1 of the map). */
+    public static class OreVein{
+        public final Block ore;
+        public final float scale, near, far, minDst;
+
+        public OreVein(Block ore, float scale, float near, float far, float minDst){
+            this.ore = ore;
+            this.scale = scale;
+            this.near = near;
+            this.far = far;
+            this.minDst = minDst;
+        }
     }
 
-    /** As {@link #addOres(Tiles, int, boolean)}, with a table of ores in the {@link #eclipseOres()} format. */
-    public static void addOres(Tiles tiles, int seed, boolean fair, Object[][] ores){
+    /** ECLIPSE's ores: the veins every material family declares (MaterialFamily.vein). */
+    public static Seq<OreVein> eclipseOres(){
+        Seq<OreVein> out = new Seq<>();
+        for(MaterialFamily family : Definitions.materialFamilies) out.addAll(family.veins);
+        //a tile goes to the first vein that claims it: the first ores keep their order, so maps keep their layout
+        return out.sort(Structs.comps(Structs.comparingInt(v -> firstSlots.get(v.ore.name, Integer.MAX_VALUE)), Structs.comparing(v -> v.ore.name)));
+    }
+
+    /** The Serpulo base ores the ECLIPSE chains need. */
+    public static Seq<OreVein> baseOres(){
+        return Seq.with(
+            new OreVein(Blocks.oreCopper, 28f, 0.81f, 0.78f, 0.00f),
+            new OreVein(Blocks.oreLead, 28f, 0.82f, 0.79f, 0.00f),
+            new OreVein(Blocks.oreCoal, 24f, 0.85f, 0.81f, 0.08f),
+            new OreVein(Blocks.oreScrap, 22f, 0.87f, 0.83f, 0.05f),
+            new OreVein(Blocks.oreTitanium, 24f, 0.86f, 0.81f, 0.15f),
+            new OreVein(Blocks.oreThorium, 18f, 0.90f, 0.86f, 0.40f)
+        );
+    }
+
+    /**
+     * The ores of ECLIPSE 1.0 and the base ores, by their place in the tables they first had: they keep that noise seed,
+     * so the ore layout of any map stays as it was. Every other ore is seeded by its name, so adding one moves no other.
+     */
+    static final ObjectIntMap<String> firstSlots = new ObjectIntMap<>();
+
+    static{
+        String[][] tables = {
+            {"eclipse-ore-nickel", "eclipse-ore-chromium", "eclipse-ore-cobalt", "eclipse-ore-tungsten", "eclipse-ore-molybdenum",
+                "eclipse-ore-platinum", "eclipse-ore-aetherite", "eclipse-ore-bauxite"},
+            {"ore-copper", "ore-lead", "ore-coal", "ore-scrap", "ore-titanium", "ore-thorium"}
+        };
+        for(String[] table : tables) for(int i = 0; i < table.length; i++) firstSlots.put(table[i], i + 1);
+    }
+
+    static int seedOf(Block ore){
+        int slot = firstSlots.get(ore.name, 0);
+        return slot > 0 ? 9173 * slot : ore.name.hashCode();
+    }
+
+    /** As {@link #addOres(Tiles, int, boolean)}, with a table of ores. */
+    public static void addOres(Tiles tiles, int seed, boolean fair, Seq<OreVein> ores){
 
         Tile core = null;
         Seq<Tile> cores = new Seq<>();
@@ -102,21 +144,20 @@ public class EclipseSerpuloGenerator extends SerpuloPlanetGenerator{
             partner = mirror(tiles, cores);
         }
 
-        for(int i = 0; i < ores.length; i++){
-            Block ore = (Block)ores[i][0];
-            float scale = (float)ores[i][1], near = (float)ores[i][2], far = (float)ores[i][3], minDst = (float)ores[i][4];
-            int oreSeed = seed + 9173 * (i + 1);
+        for(int i = 0; i < ores.size; i++){
+            OreVein vein = ores.get(i);
+            int oreSeed = seed + seedOf(vein.ore);
 
             for(Tile t : tiles){
                 if(t.block() != Blocks.air || t.overlay() != Blocks.air || !t.floor().hasSurface() || t.floor().isLiquid) continue;
                 int ti = t.x + t.y * tiles.width;
                 float dst = Mathf.clamp((several ? nearest[ti] : Mathf.dst(t.x, t.y, cx, cy)) / maxDst);
-                if(dst < minDst) continue;
-                float threshold = Mathf.lerp(near, far, dst);
+                if(dst < vein.minDst) continue;
+                float threshold = Mathf.lerp(vein.near, vein.far, dst);
                 //on a mirrored map both tiles of a pair read the noise at the same one of them
                 Tile at = partner == null || partner[ti] >= ti ? t : tiles.get(partner[ti] % tiles.width, partner[ti] / tiles.width);
-                if(Simplex.noise2d(oreSeed, 2, 0.5, 1f / scale, at.x, at.y) > threshold){
-                    t.setOverlay(ore);
+                if(Simplex.noise2d(oreSeed, 2, 0.5, 1f / vein.scale, at.x, at.y) > threshold){
+                    t.setOverlay(vein.ore);
                 }
             }
         }

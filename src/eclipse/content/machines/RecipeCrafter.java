@@ -1,0 +1,676 @@
+package eclipse.content.machines;
+
+import arc.*;
+import arc.graphics.g2d.*;
+import arc.scene.style.*;
+import arc.scene.ui.*;
+import arc.scene.ui.layout.*;
+import arc.struct.*;
+import arc.util.*;
+import arc.util.io.*;
+import eclipse.ui.*;
+import mindustry.ctype.*;
+import mindustry.gen.*;
+import mindustry.logic.*;
+import mindustry.type.*;
+import mindustry.ui.*;
+import mindustry.world.blocks.heat.*;
+import mindustry.world.blocks.production.*;
+import mindustry.world.consumers.*;
+import mindustry.world.meta.*;
+
+import static mindustry.Vars.*;
+
+/**
+ * A universal machine: one block, many recipes. The player picks the recipe (tap the block, or
+ * a logic processor's {@code control config} with the output item); schematics copy it.
+ *
+ * Power tiers: each recipe has a tier I-V that sets its power draw ({@link #tierPower}). The machine only runs while its
+ * grid covers that draw in full ({@link #minSatisfaction}); below it the machine stops instead of slowing down.
+ *
+ * Overclocking: level 0-III, set next to the recipe. Each level doubles speed for a steeply rising power cost
+ * ({@link #overclockSpeed}, {@link #overclockPower}). Every recipe can reach III; a tier V recipe at III wants about
+ * 1.5 million power/s, which only a World Engine base can supply.
+ *
+ * Declare a machine as a list of recipes:
+ * <pre>
+ * gearPress = new RecipeCrafter("gear-press"){{
+ *     requirements(...); size = 2;
+ *     recipe(1, 30f, with(Items.copper, 2), with(copperGear, 1));
+ *     recipe(2, 60f, with(Items.titanium, 3), with(titaniumGear, 2));
+ * }};
+ * </pre>
+ * Each recipe's first output names it and must be unique within the machine; schematics store the recipe by that name, so
+ * new recipes can go anywhere in the list. Liquids, per tick like vanilla consumeLiquid:
+ * <pre>
+ *     recipe(3, 60f, with(copperWire, 2, polyethylene, 1), with(circuitBoard, 1))
+ *         .liquidsIn(hydrochloricAcid, 2f / 60f).liquidsOut(acidicWaste, 1f / 60f);
+ * </pre>
+ * A full liquid output stops the machine (waste must be removed), like the other ECLIPSE chemistry.
+ * Heat: {@code .heat(8f)} on a recipe makes it need that much heat from adjacent heaters; below it the machine stops.
+ * Liquid-only recipes pass {@code ItemStack.empty} and are named by their first liquid output. {@code .sides(1, 3, 0)} sends
+ * each liquid output out of a fixed side (1 left, 3 right, 0 front, relative to the machine's rotation).
+ * Catalysts: {@code .catalyst(platinum, 60)} needs one platinum in the machine, used up every 60 crafts.
+ * Pressure: {@code .pressure(0.8f)} must pressurize (with power) to 80% before it runs; it loses pressure while idle.
+ *
+ * {@link #autoSelect}: with no recipe chosen, the machine runs whichever recipe its inputs complete, so a mixed belt never
+ * jams it (e.g. the Vacuum Freezer cooling any hot metal that arrives).
+ */
+public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine{
+    /** Power per tick while running, by tier (index = tier): 30, 120, 480, 1920 and 7680 per second. */
+    public static final float[] tierPower = {0f, 0.5f, 2f, 8f, 32f, 128f};
+    public static final int maxTier = 5;
+    /** Speed and power multipliers per overclock level 0-III. */
+    public static final float[] overclockSpeed = {1f, 2f, 4f, 8f}, overclockPower = {1f, 5f, 30f, 200f};
+    /** Below this grid satisfaction a machine on a tier recipe stops. To tune in playtesting (e.g. 0.9). */
+    public static float minSatisfaction = 0.999f;
+
+    public final Seq<Recipe> recipes = new Seq<>();
+    /** With no recipe chosen, accept every recipe's inputs and run whichever recipe they complete. */
+    public boolean autoSelect = false;
+    /** Some recipe needs heat (set in init). */
+    public boolean usesHeat;
+    /** Some recipe needs a catalyst / pressure (set in init). */
+    public boolean usesCatalyst, usesPressure;
+    /** Pressure gained per tick at full power / lost per tick while idle. */
+    public float pressurizeSpeed = 1f / 300f, depressurizeSpeed = 1f / 600f;
+
+    public RecipeCrafter(String name){
+        super(name);
+        configurable = true;
+        //a new machine starts with no recipe; copying and schematics still carry it. saveConfig stays on
+        //so a pick (middle-click) applies to placed copies; configuring a machine clears lastConfig (RecipeBuild.configure)
+        saveConfig = true;
+        logicConfigurable = true;
+
+        consume(new ConsumeItemDynamic((RecipeBuild b) -> b.recipe == null ? ItemStack.empty : b.recipe.inputs));
+        consumePowerDynamic((RecipeBuild b) -> b.powerUse());
+
+        //logic: pick by output item, keep the overclock level
+        config(Item.class, (RecipeBuild b, Item item) -> b.select(recipeFor(item), b.level));
+        config(Liquid.class, (RecipeBuild b, Liquid liquid) -> b.select(recipeFor(liquid), b.level));
+        //the recipe menu, schematics and copying: recipe and overclock together (see configOf)
+        config(String.class, (RecipeBuild b, String v) -> b.select(recipeOf(v), levelOf(v)));
+        //schematics saved by ECLIPSE 1.0.1 and earlier: recipe by list position, overclock in the bits above it
+        config(Integer.class, (RecipeBuild b, Integer v) -> b.select(recipeOf(v), v >> 8));
+        configClear((RecipeBuild b) -> b.select(null, 0));
+    }
+
+    /** Adds a recipe: tier 1-5, ticks per craft, inputs, outputs (the first output names the recipe). */
+    public Recipe recipe(int tier, float time, ItemStack[] inputs, ItemStack[] outputs){
+        Recipe r = new Recipe(tier, time, inputs, outputs);
+        recipes.add(r);
+        return r;
+    }
+
+    public @Nullable Recipe recipeFor(@Nullable UnlockableContent output){
+        return output == null ? null : recipes.find(r -> r.output() == output);
+    }
+
+    public boolean usesItem(Item item){
+        return recipes.contains(r -> r.uses(item));
+    }
+
+    public boolean catalyzes(Item item){
+        return recipes.contains(r -> r.catalyst == item);
+    }
+
+    public boolean usesLiquid(Liquid liquid){
+        return recipes.contains(r -> r.usesLiquid(liquid));
+    }
+
+    public boolean makesLiquid(Liquid liquid){
+        return recipes.contains(r -> r.makesLiquid(liquid));
+    }
+
+    @Override
+    public boolean usesPressure(){
+        return usesPressure;
+    }
+
+    @Override
+    public boolean usesCatalyst(){
+        return usesCatalyst;
+    }
+
+    @Override
+    public boolean makesWaste(){
+        return recipes.contains(Recipe::makesWaste);
+    }
+
+    /**
+     * The configuration for a recipe and overclock level, as schematics and copies keep it: "level:product", e.g.
+     * "2:eclipse-titanium-gear" ("0:" for no recipe). Naming the recipe by its product, not its place in the list, keeps
+     * existing schematics right when recipes are added or reordered.
+     */
+    public static String configOf(@Nullable Recipe r, int overclock){
+        return overclock + ":" + (r == null ? "" : r.output().name);
+    }
+
+    /** The recipe a configuration names (see {@link #configOf}; a number is the older form, by list position), or null. */
+    public @Nullable Recipe recipeOf(@Nullable Object config){
+        if(config instanceof String s){
+            String product = s.substring(s.indexOf(':') + 1);
+            return recipes.find(r -> r.output().name.equals(product));
+        }
+        if(config instanceof Integer v){
+            int i = (v & 0xff) - 1;
+            return i >= 0 && i < recipes.size ? recipes.get(i) : null;
+        }
+        return null;
+    }
+
+    static int levelOf(String config){
+        int colon = config.indexOf(':');
+        return colon < 0 ? 0 : Strings.parseInt(config.substring(0, colon), 0);
+    }
+
+    static final String[] romanNumerals = {"0", "I", "II", "III", "IV", "V"};
+
+    /** A tier or overclock level as a roman numeral (0-V). */
+    public static String roman(int n){
+        return romanNumerals[n];
+    }
+
+    @Override
+    public void init(){
+        if(recipes.isEmpty()) throw new IllegalStateException(name + " has no recipes");
+        //every product, so generic code (wiki, augmentation filters, animations) sees what this machine can make
+        Seq<ItemStack> outs = new Seq<>();
+        ObjectSet<String> names = new ObjectSet<>(); //by name: configurations name recipes that way
+        for(Recipe r : recipes){
+            if(r.outputs.length == 0 && r.liquidOutputs.length == 0) throw new IllegalStateException(name + " has a recipe without outputs");
+            if(!names.add(r.output().name)) throw new IllegalStateException(name + " has two recipes for " + r.output().name);
+            for(ItemStack s : r.outputs) if(!outs.contains(o -> o.item == s.item)) outs.add(s);
+            for(ItemStack s : r.inputs) itemCapacity = Math.max(itemCapacity, s.amount * 2);
+            for(ItemStack s : r.outputs) itemCapacity = Math.max(itemCapacity, s.amount * 2);
+        }
+        outputItems = outs.toArray(ItemStack.class);
+        craftTime = recipes.first().time;
+        usesHeat = recipes.contains(r -> r.heat > 0f);
+        usesCatalyst = recipes.contains(r -> r.catalyst != null);
+        usesPressure = recipes.contains(r -> r.pressure > 0f);
+        //fixed liquid output sides turn with the machine (the sprite stays put)
+        if(recipes.contains(r -> r.liquidSides.length > 0)){
+            rotate = true;
+            rotateDraw = false;
+        }
+        //liquid handling only for machines that have liquid recipes, so dry machines don't count as chemical plants
+        if(recipes.contains(r -> r.liquidInputs.length > 0 || r.liquidOutputs.length > 0)){
+            hasLiquids = true;
+            outputsLiquid = recipes.contains(r -> r.liquidOutputs.length > 0);
+            consume(new ConsumeLiquidsDynamic((RecipeBuild b) -> b.liquidInputs));
+        }
+        super.init();
+    }
+
+    @Override
+    public void setStats(){
+        super.setStats();
+        stats.remove(Stat.output);
+        stats.remove(Stat.productionTime);
+        stats.add(Stat.output, table -> {
+            table.row();
+            for(Recipe r : recipes){
+                table.table(Styles.grayPanel, t -> {
+                    t.table(in -> {
+                        for(ItemStack s : r.inputs) in.add(StatValues.displayItem(s.item, s.amount, r.time, true)).pad(2f);
+                        for(LiquidStack s : r.liquidInputs) in.add(StatValues.displayLiquid(s.liquid, s.amount * 60f, true)).pad(2f);
+                    }).left();
+                    t.add(" -> ").pad(4f);
+                    t.table(out -> {
+                        for(ItemStack s : r.outputs) out.add(StatValues.displayItem(s.item, s.amount, r.time, true)).pad(2f);
+                        for(LiquidStack s : r.liquidOutputs) out.add(StatValues.displayLiquid(s.liquid, s.amount * 60f, true)).pad(2f);
+                    }).left().growX();
+                    t.add(r.summary()).right().pad(4f);
+                }).growX().pad(4f).row();
+            }
+        });
+    }
+
+    /** One recipe as icons: inputs -> outputs, wrapped onto more lines on a narrow screen; tier, power and time under them. */
+    public static Table recipeLine(Recipe r){
+        Seq<Table> parts = new Seq<>();
+        for(ItemStack s : r.inputs) parts.add(stack(s.item.uiIcon, s.amount + " " + s.item.localizedName));
+        for(LiquidStack s : r.liquidInputs) parts.add(stack(s.liquid.uiIcon, Numbers.rate(s.amount * 60f) + " " + s.liquid.localizedName));
+        Table arrow = new Table();
+        arrow.add("->").padLeft(2f).padRight(8f);
+        parts.add(arrow);
+        for(ItemStack s : r.outputs) parts.add(stack(s.item.uiIcon, s.amount + " " + s.item.localizedName));
+        for(LiquidStack s : r.liquidOutputs) parts.add(stack(s.liquid.uiIcon, Numbers.rate(s.amount * 60f) + " " + s.liquid.localizedName));
+
+        Table t = new Table();
+        //a phone held upright fits about three items on a line
+        float room = Core.scene.getWidth() * 0.9f, used = room;
+        Table line = null;
+        for(Table part : parts){
+            if(used + part.getPrefWidth() > room){
+                line = new Table();
+                t.add(line).left().row();
+                used = 0f;
+            }
+            line.add(part);
+            used += part.getPrefWidth();
+        }
+        t.add("[lightgray]" + r.summary() + ", " + Core.bundle.format("eclipse-recipe.time", Strings.autoFixed(r.time / 60f, 2))).left().padTop(2f);
+        if(r.catalyst != null){
+            t.row();
+            t.table(c -> {
+                c.add("[lightgray]" + Core.bundle.get("eclipse-recipe.catalyst") + " ");
+                c.image(r.catalyst.uiIcon).size(20f);
+                c.add(" [lightgray]" + Core.bundle.format("eclipse-recipe.catalyst-life", r.catalyst.localizedName, r.craftsPerCatalyst));
+            }).left();
+        }
+        return t;
+    }
+
+    static Table stack(TextureRegion icon, String text){
+        Table t = new Table();
+        t.image(icon).size(24f);
+        t.add(text).padLeft(3f).padRight(8f);
+        return t;
+    }
+
+    @Override
+    public void setBars(){
+        super.setBars();
+        if(usesPressure) addBar("eclipse-pressure", Chemistry::pressureBar);
+        if(usesCatalyst) addBar("eclipse-catalyst", Chemistry::catalystBar);
+    }
+
+    public class RecipeBuild extends GenericCrafterBuild implements HeatConsumer, Chemistry.Build{
+        /** The recipe the player chose (null: none, or automatic on autoSelect machines). */
+        public @Nullable Recipe fixed;
+        /** The recipe running now: the chosen one, or the one picked automatically. */
+        public @Nullable Recipe recipe;
+        /** Overclock level the player chose (0-III), and the level in effect for the running recipe. */
+        public int level, overclock;
+        /** The recipe's liquid inputs scaled by the overclock speed (what the liquid consumer takes per tick). */
+        public LiquidStack[] liquidInputs = {};
+        /** Heat arriving from adjacent heaters, per side and in total. */
+        public float[] sideHeat = new float[4];
+        public float heat;
+        /** Current pressure (fraction of maximum) and crafts done on the current catalyst. */
+        public float pressure;
+        public int catalystUses;
+        /** The recipe menu: showing the grid of recipes (else the chosen one), and the recipe it shows in full. */
+        boolean picking;
+        @Nullable Recipe shownRecipe;
+
+        /** The running recipe needs a catalyst that isn't in the machine. */
+        @Override
+        public boolean catalystMissing(){
+            return recipe != null && recipe.catalyst != null && !items.has(recipe.catalyst);
+        }
+
+        @Override
+        public float pressure(){
+            return pressure;
+        }
+
+        @Override
+        public float pressureNeeded(){
+            return recipe == null ? 0f : recipe.pressure;
+        }
+
+        @Override
+        public @Nullable Item catalyst(){
+            return recipe == null ? null : recipe.catalyst;
+        }
+
+        @Override
+        public int craftsPerCatalyst(){
+            return recipe == null ? 1 : recipe.craftsPerCatalyst;
+        }
+
+        @Override
+        public int catalystUses(){
+            return catalystUses;
+        }
+
+        /** The running recipe needs more pressure than the machine has built up. */
+        public boolean pressurizing(){
+            return recipe != null && recipe.pressure > 0f && pressure < recipe.pressure;
+        }
+
+        boolean wanted(Item item){
+            return auto() ? usesItem(item) || catalyzes(item) : recipe != null && (recipe.uses(item) || recipe.catalyst == item);
+        }
+
+        @Override
+        public float[] sideHeat(){
+            return sideHeat;
+        }
+
+        @Override
+        public float heatRequirement(){
+            return recipe == null ? 0f : recipe.heat;
+        }
+
+        /** The running recipe needs more heat than arrives: the machine stops. */
+        public boolean heatShort(){
+            return recipe != null && recipe.heat > 0f && heat < recipe.heat - 0.001f && !cheating();
+        }
+
+        public void select(@Nullable Recipe r, int lvl){
+            fixed = r;
+            level = Math.max(0, Math.min(lvl, overclockSpeed.length - 1));
+            activate(r);
+        }
+
+        /** Whether the machine picks its recipe from its inputs right now. */
+        public boolean auto(){
+            return autoSelect && fixed == null;
+        }
+
+        void activate(@Nullable Recipe r){
+            if(r != recipe) progress = 0f;
+            recipe = r;
+            overclock = r == null ? 0 : level;
+            liquidInputs = r == null ? new LiquidStack[0] : new LiquidStack[r.liquidInputs.length];
+            for(int i = 0; i < liquidInputs.length; i++){
+                liquidInputs[i] = new LiquidStack(r.liquidInputs[i].liquid, r.liquidInputs[i].amount * overclockSpeed[overclock]);
+            }
+        }
+
+        boolean ready(Recipe r){
+            if(!items.has(r.inputs)) return false;
+            for(LiquidStack s : r.liquidInputs) if(liquids.get(s.liquid) <= 0.001f) return false;
+            return true;
+        }
+
+        /** The next recipe after the running one that has its inputs (round robin, so no input waits forever). */
+        @Nullable Recipe nextReady(){
+            int start = recipe == null ? -1 : recipes.indexOf(recipe);
+            for(int i = 1; i <= recipes.size; i++){
+                Recipe r = recipes.get((start + i) % recipes.size);
+                if(ready(r)) return r;
+            }
+            return null;
+        }
+
+        /** Power per tick wanted right now: the recipe's tier power times the overclock factor. */
+        public float powerUse(){
+            return shouldConsume() ? powerNeeded() : 0f;
+        }
+
+        /** Power per tick the current recipe needs to run (0 without a recipe). */
+        public float powerNeeded(){
+            return recipe == null ? 0f : recipe.power() * overclockPower[overclock];
+        }
+
+        /** Has power, but not enough of it: the machine stops instead of slowing down. */
+        public boolean underpowered(){
+            return recipe != null && power != null && !cheating() && power.status < minSatisfaction;
+        }
+
+        @Override
+        public float efficiencyScale(){
+            return underpowered() || heatShort() || pressurizing() ? 0f : super.efficiencyScale();
+        }
+
+        @Override
+        public boolean shouldConsume(){
+            if(recipe == null || !enabled || catalystMissing()) return false;
+            for(ItemStack out : recipe.outputs) if(items.get(out.item) + out.amount > itemCapacity) return false;
+            if(!recipe.vented) for(LiquidStack out : recipe.liquidOutputs) if(liquids.get(out.liquid) >= liquidCapacity - 0.001f) return false;
+            return true;
+        }
+
+        @Override
+        public void updateTile(){
+            if(usesHeat) heat = calculateHeat(sideHeat);
+            if(usesPressure) pressure = Chemistry.pressure(this, pressure, recipe != null && recipe.pressure > 0f && enabled && shouldConsume(),
+                pressurizeSpeed, depressurizeSpeed);
+            //automatic: keep the running recipe while it has its inputs, otherwise switch to one that does
+            if(auto() && (recipe == null || !ready(recipe))){
+                Recipe next = nextReady();
+                if(next != null) activate(next);
+            }
+            super.updateTile();
+            if(recipe == null) return;
+            if(efficiency > 0f){
+                float scale = edelta() * overclockSpeed[overclock];
+                for(LiquidStack out : recipe.liquidOutputs){
+                    handleLiquid(this, out.liquid, Math.min(out.amount * scale, liquidCapacity - liquids.get(out.liquid)));
+                }
+            }
+            for(int i = 0; i < recipe.liquidOutputs.length; i++) dumpLiquid(recipe.liquidOutputs[i].liquid, 2f, recipe.sideOf(i));
+            //liquid left from a previous recipe leaves too
+            if(hasLiquids){
+                for(Liquid liquid : content.liquids()){
+                    if(liquids.get(liquid) <= 0.001f || recipe.makesLiquid(liquid)) continue;
+                    if(!(auto() ? usesLiquid(liquid) : recipe.usesLiquid(liquid))) dumpLiquid(liquid, 2f);
+                }
+            }
+        }
+
+        /** Waste Recovery modules: part of the waste this machine makes is turned back into the acid its recipe consumes. */
+        @Override
+        public void handleLiquid(Building source, Liquid liquid, float amount){
+            if(source == this && recipe != null) amount = Chemistry.recoverWaste(this, liquid, amount, recipe.acid());
+            super.handleLiquid(source, liquid, amount);
+        }
+
+        @Override
+        public boolean acceptLiquid(Building source, Liquid liquid){
+            boolean wanted = auto() ? usesLiquid(liquid) : recipe != null && recipe.usesLiquid(liquid);
+            return wanted && liquids.get(liquid) < liquidCapacity;
+        }
+
+        @Override
+        public float getProgressIncrease(float base){
+            return recipe == null ? 0f : super.getProgressIncrease(recipe.time / overclockSpeed[overclock]);
+        }
+
+        @Override
+        public boolean acceptItem(Building source, Item item){
+            return wanted(item) && items.get(item) < itemCapacity;
+        }
+
+        @Override
+        public void craft(){
+            if(recipe == null) return;
+            consume();
+            if(recipe.catalyst != null && items.has(recipe.catalyst)) catalystUses = Chemistry.useCatalyst(this, recipe.catalyst, catalystUses, recipe.craftsPerCatalyst);
+            for(ItemStack out : recipe.outputs) for(int i = 0; i < out.amount; i++) offload(out.item);
+            if(wasVisible) craftEffect.at(x, y);
+            progress %= 1f;
+            //automatic: take turns, so one busy input can't starve the others
+            if(auto()){
+                Recipe next = nextReady();
+                if(next != null) activate(next);
+            }
+        }
+
+        /** Products leave; so do leftovers from a previous recipe, so a recipe change never jams the machine. */
+        @Override
+        public void dumpOutputs(){
+            dump();
+        }
+
+        @Override
+        public boolean canDump(Building to, Item item){
+            return !wanted(item);
+        }
+
+        @Override
+        public void buildConfiguration(Table table){
+            picking = fixed == null;
+            Table body = new Table();
+            recipeMenu(body);
+            table.add(body).growX();
+            table.row();
+            table.table(Styles.black6, t -> {
+                if(autoSelect){
+                    t.add("[lightgray]" + Core.bundle.get("eclipse-recipe.auto")).colspan(overclockSpeed.length + 1).left().wrap().width(240f).row();
+                }
+                t.add(Core.bundle.get("eclipse-recipe.overclock")).padRight(6f);
+                for(int i = 0; i < overclockSpeed.length; i++){
+                    int lvl = i;
+                    t.button(roman(lvl), Styles.flatTogglet, () -> configure(configOf(fixed, lvl))).size(40f)
+                        .disabled(b -> fixed == null && !autoSelect).checked(b -> level == lvl);
+                }
+                t.row();
+                t.label(() -> recipe == null ? "" : Core.bundle.format("eclipse-recipe.overclock-info", Strings.autoFixed(overclockSpeed[overclock], 1),
+                    Strings.autoFixed(powerNeeded() * 60f, 1))).colspan(overclockSpeed.length + 1).left();
+            }).growX();
+            table.row();
+            //the wiki: this machine's recipes, or the chosen recipe's build example
+            table.button(Core.bundle.get("eclipse-recipe.wiki"), Icon.book, Styles.flatt,
+                () -> EclipseWiki.openAt(RecipeCrafter.this, fixed != null ? "build" : "recipes", fixed)).growX().height(40f);
+        }
+
+        /**
+         * The top of the menu. No recipe yet: the grid of recipes (one button per product; hover for the whole recipe).
+         * A recipe chosen: that recipe in full, with "Pick another recipe" (back to the grid) and "Clear recipe" buttons.
+         */
+        void recipeMenu(Table body){
+            body.clear();
+            if(picking){
+                Table grid = new Table();
+                int n = 0;
+                for(Recipe r : recipes.select(Recipe::available)){
+                    ImageButton button = grid.button(Tex.whiteui, Styles.clearNoneTogglei, 32f, () -> {
+                        configure(configOf(r, level));
+                        picking = false;
+                        recipeMenu(body);
+                    }).size(46f).get();
+                    button.getStyle().imageUp = new TextureRegionDrawable(r.output().uiIcon);
+                    button.update(() -> button.setChecked(fixed == r));
+                    button.addListener(new Tooltip(t -> t.background(Styles.black8).margin(8f).add(recipeLine(r))));
+                    if(++n % 4 == 0) grid.row();
+                }
+                body.table(Styles.black6, t -> t.pane(Styles.smallPane, grid).maxHeight(46f * 5f)).left().row();
+                if(fixed != null){
+                    body.button(Core.bundle.get("eclipse-recipe.cancel"), Icon.cancel, Styles.flatt, () -> {
+                        picking = false;
+                        recipeMenu(body);
+                    }).growX().height(40f).row();
+                }
+            }else{
+                //the chosen recipe in full (touch screens have no hover); a recipe changed from elsewhere shows too
+                Table chosen = new Table();
+                showChosen(chosen);
+                chosen.update(() -> {
+                    if(shownRecipe != fixed){
+                        showChosen(chosen);
+                        resize(body);
+                    }
+                });
+                body.table(Styles.black6, t -> t.add(chosen).left().pad(4f)).growX().row();
+                body.table(t -> {
+                    t.button(Core.bundle.get("eclipse-recipe.change"), Icon.refresh, Styles.flatt, () -> {
+                        picking = true;
+                        recipeMenu(body);
+                    }).growX().height(40f);
+                    t.button(Core.bundle.get("eclipse-recipe.clear"), Icon.cancel, Styles.flatt, () -> {
+                        configure(configOf(null, level));
+                        picking = true;
+                        recipeMenu(body);
+                    }).growX().height(40f);
+                }).growX().row();
+            }
+            resize(body);
+        }
+
+        /** The game sizes a block's menu only when it opens: size it again when its contents change, or they spill out of it. */
+        void resize(Table body){
+            if(body.parent instanceof Table menu) menu.pack();
+        }
+
+        void showChosen(Table chosen){
+            shownRecipe = fixed;
+            chosen.clear();
+            if(fixed != null) chosen.add(recipeLine(fixed)).left();
+        }
+
+        @Override
+        public void updateTableAlign(Table table){
+            BlockMenu.place(this, table);
+        }
+
+        @Override
+        public void onConfigureClosed(){
+            super.onConfigureClosed();
+            BlockMenu.restore();
+        }
+
+        /** Tapping the machine again closes its menu and keeps the recipe (on a phone that is how menus get closed); Clear recipe clears it. */
+        @Override
+        public boolean onConfigureBuildTapped(Building other){
+            if(this == other){
+                deselect();
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public Object config(){
+            return fixed == null && level == 0 ? null : configOf(fixed, level);
+        }
+
+        //logic: @config reads the chosen recipe's product (not the packed number), @heat the heat arriving
+        @Override
+        public Object senseObject(LAccess sensor){
+            if(sensor == LAccess.config) return fixed == null ? null : fixed.output();
+            return super.senseObject(sensor);
+        }
+
+        @Override
+        public double sense(LAccess sensor){
+            if(sensor == LAccess.heat) return heat;
+            return super.sense(sensor);
+        }
+
+        @Override
+        public void configure(Object value){
+            super.configure(value);
+            lastConfig = null; //only a pick sets what new machines get; picking a recipe here doesn't
+        }
+
+        @Override
+        public void draw(){
+            super.draw();
+            if(recipe != null) Draw.rect(recipe.output().fullIcon, x, y, 4f + size * 2f, 4f + size * 2f);
+        }
+
+        @Override
+        public byte version(){
+            return 3;
+        }
+
+        @Override
+        public void write(Writes write){
+            super.write(write);
+            write.s(fixed == null ? -1 : fixed.output().id);
+            write.b(fixed != null && fixed.output() instanceof Liquid ? 1 : 0);
+            write.b(level);
+            write.f(pressure);
+            write.i(catalystUses);
+        }
+
+        @Override
+        public void read(Reads read, byte revision){
+            super.read(read, revision);
+            if(revision >= 1){
+                short id = read.s();
+                boolean liquid = revision >= 2 && read.b() == 1;
+                int lvl = read.b();
+                float saved = progress; //selecting resets progress; a loaded machine keeps it
+                select(id < 0 ? null : recipeFor(liquid ? content.liquid(id) : content.item(id)), lvl);
+                progress = saved;
+                if(revision >= 3){
+                    pressure = read.f();
+                    catalystUses = read.i();
+                }
+            }else{
+                //saved as a GenericCrafter (gear press, ore crusher before 1.0): keep making the old product
+                float saved = progress;
+                select(recipes.first(), 0);
+                progress = saved;
+            }
+        }
+    }
+}

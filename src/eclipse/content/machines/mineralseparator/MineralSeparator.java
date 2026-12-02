@@ -1,0 +1,56 @@
+package eclipse.content.machines.mineralseparator;
+
+import eclipse.content.machines.*;
+import eclipse.content.machines.Polish.*;
+import mindustry.content.*;
+import mindustry.ctype.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.blocks.production.*;
+import mindustry.world.draw.*;
+
+import static eclipse.content.materials.acids.Acids.*;
+import static eclipse.content.materials.chromium.Chromium.*;
+import static eclipse.content.materials.machineparts.MachineParts.*;
+import static eclipse.content.materials.titanium.Titanium.*;
+import static eclipse.content.materials.vanadium.Vanadium.*;
+import static mindustry.type.ItemStack.*;
+
+public class MineralSeparator extends Machine{
+    public static Block mineralSeparator;
+
+    public MineralSeparator(){
+        name = "Mineral Separator";
+        description = "Leaches molten slag with sulfuric acid and separates the vanadium and chromium it carries, as real steel slag does. Works on any map with slag.";
+        kind = Kind.chemical;
+        wiki = """
+            Leaches molten slag with sulfuric acid and separates the vanadium and chromium steel slag really carries. Feed it slag from a vanilla melter or separator. Nickel, cobalt, molybdenum and tungsten come from ores, or from crushed and washed scrap.
+            """;
+    }
+
+    @Override
+    public Block create(){
+        return mineralSeparator = new Separator("mineral-separator"){{
+            requirements(Category.crafting, with(Items.copper, 60, Items.titanium, 50, Items.silicon, 40, Items.metaglass, 30, titaniumGear, 10, pressureCasing, 5));
+            size = 2;
+            health = 320;
+            craftTime = 40f;
+            itemCapacity = 20;
+            liquidCapacity = 30f;
+            results = with(vanadium, 3, chromium, 2);
+            consumeLiquids(LiquidStack.with(Liquids.slag, 4f / 60f, sulfuricAcid, 2f / 60f));
+            consumePower(1.1f);
+            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.slag, 3f), new DrawDefault(), new DrawRegion("-rotator", 4f, true));
+        }};
+    }
+
+    @Override
+    public UnlockableContent researchAfter(){
+        return Blocks.separator;
+    }
+
+    @Override
+    public Content menuAfter(){
+        return Blocks.separator;
+    }
+}

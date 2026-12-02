@@ -158,8 +158,6 @@ public class UpgradePlanner{
         return true;
     }
 
-    // ---- desktop input and preview ----
-
     static boolean active(){
         return key != null && state.isGame() && player != null && player.unit() != null && player.unit().canBuild()
             && control.input.block != null && Core.input.keyDown(key) && !Core.scene.hasMouse();
@@ -188,6 +186,27 @@ public class UpgradePlanner{
         }
     }
 
+    static String label = "";
+    static @Nullable Block labelTarget;
+    static int labelCount = -1, labelPlanned, labelBlocked;
+    static boolean labelEnough;
+
+    /** "12 Titanium Conveyors, 3 already planned, 1 blocked..." for the section; made again only when it changes. */
+    static String label(Block target, int count, int planned, int blocked, boolean enough){
+        if(target == labelTarget && count == labelCount && planned == labelPlanned && blocked == labelBlocked && enough == labelEnough) return label;
+        labelTarget = target;
+        labelCount = count;
+        labelPlanned = planned;
+        labelBlocked = blocked;
+        labelEnough = enough;
+        StringBuilder text = new StringBuilder(Core.bundle.format("eclipse-upgrade.preview", count, target.localizedName));
+        if(planned > 0) text.append("  [lightgray]").append(Core.bundle.format("eclipse-upgrade.planned", planned)).append("[]");
+        if(blocked > 0) text.append("  [scarlet]").append(Core.bundle.format("eclipse-upgrade.blocked", blocked)).append("[]");
+        if(count + planned + blocked >= maxPlans) text.append("  [lightgray]").append(Core.bundle.format("eclipse-upgrade.limit", maxPlans)).append("[]");
+        if(!enough) text.append("  [scarlet]").append(Core.bundle.get("eclipse-upgrade.short")).append("[]");
+        return label = text.toString();
+    }
+
     static void draw(){
         if(!active() || section.isEmpty() || hovered == null) return;
         Block target = hoveredTarget;
@@ -196,8 +215,11 @@ public class UpgradePlanner{
         for(Building b : section){
             boolean isPlanned = planned(player.unit(), b, target);
             boolean valid = Build.validPlace(target, b.team, b.tileX(), b.tileY(), b.rotation);
-            if(isPlanned) planned++;
-            else if(!valid) blocked++;
+            if(isPlanned){
+                planned++;
+            }else if(!valid){
+                blocked++;
+            }
             Color color = isPlanned ? Pal.gray : valid ? Pal.accent : Pal.remove;
             if(!isPlanned && valid){
                 Draw.color(Color.white, 0.55f);
@@ -210,12 +232,7 @@ public class UpgradePlanner{
 
         int count = section.size - planned - blocked;
         boolean enough = affordable(target, count, player.team().core());
-        StringBuilder text = new StringBuilder(Core.bundle.format("eclipse-upgrade.preview", count, target.localizedName));
-        if(planned > 0) text.append("  [lightgray]").append(Core.bundle.format("eclipse-upgrade.planned", planned)).append("[]");
-        if(blocked > 0) text.append("  [scarlet]").append(Core.bundle.format("eclipse-upgrade.blocked", blocked)).append("[]");
-        if(section.size >= maxPlans) text.append("  [lightgray]").append(Core.bundle.format("eclipse-upgrade.limit", maxPlans)).append("[]");
-        if(!enough) text.append("  [scarlet]").append(Core.bundle.get("eclipse-upgrade.short")).append("[]");
-        target.drawPlaceText(text.toString(), hovered.tileX(), hovered.tileY(), count > 0);
+        target.drawPlaceText(label(target, count, planned, blocked, enough), hovered.tileX(), hovered.tileY(), count > 0);
         Draw.reset();
     }
 }

@@ -1,0 +1,70 @@
+package eclipse.content.machines.blastfurnace;
+
+import arc.graphics.*;
+import eclipse.content.machines.*;
+import eclipse.content.machines.Polish.*;
+import eclipse.content.machines.industrialheater.*;
+import mindustry.content.*;
+import mindustry.ctype.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.draw.*;
+
+import static eclipse.content.materials.acids.Acids.*;
+import static eclipse.content.materials.airgases.AirGases.*;
+import static eclipse.content.materials.chromium.Chromium.*;
+import static eclipse.content.materials.cobalt.Cobalt.*;
+import static eclipse.content.materials.glass.Glass.*;
+import static eclipse.content.materials.machineparts.MachineParts.*;
+import static eclipse.content.materials.magnesium.Magnesium.*;
+import static eclipse.content.materials.nickel.Nickel.*;
+import static eclipse.content.materials.superalloy.Superalloy.*;
+import static eclipse.content.materials.titanium.Titanium.*;
+import static mindustry.type.ItemStack.*;
+
+public class BlastFurnace extends Machine{
+    public static Block blastFurnace;
+
+    public BlastFurnace(){
+        name = "Blast Furnace";
+        description = "Melts and hot-forms with heat from adjacent heaters: hot superalloy, superalloy frames, Kroll titanium (with magnesium under argon), soda-lime glass (sand with soda ash) and reinforced glass. Each recipe stops below the heat it needs.";
+        kind = Kind.furnace;
+        wiki = """
+            The heat-driven furnace. Point heaters at it (industrial, electric or geothermal, through heat exchangers or thermal storage). Hot superalloy from nickel, chromium and cobalt (8 heat, tier III power); superalloy frames hot-formed from superalloy plates, titanium rods and bolts (8 heat, tier III); soda-lime glass from sand with a soda ash flux (6 heat, tier II); reinforced glass from metaglass and titanium (5 heat, tier II); hot titanium by the Kroll process: sand chlorinated with coal, the titanium chloride reduced with magnesium under argon (10 heat, tier III). Below a recipe's heat the furnace stops. Superalloy and glass come out hot: a Vacuum Freezer cools them.
+
+            !warn Most common mistake: not enough heat|A heater only gives its full heat when its whole side touches the furnace. Two Electric Heaters on two sides give 4 + 4 = 8, exactly what superalloy needs.
+
+            !next What comes next|Everything it makes comes out hot. Cool it in a Vacuum Freezer: one freezer keeps up with three furnaces making superalloy (the full line on the Build examples tab).
+            """;
+    }
+
+    @Override
+    public Block create(){
+        //Its cost must not need superalloy frames or later components (no circular costs).
+        return blastFurnace = new RecipeCrafter("blast-furnace"){{
+            requirements(Category.crafting, with(Items.lead, 80, Items.titanium, 80, Items.silicon, 60, Items.graphite, 60, titaniumRod, 20, industrialBearing, 5));
+            size = 3;
+            health = 700;
+            itemCapacity = 20;
+            recipe(3, 90f, with(nickel, 2, chromium, 1, cobalt, 1), with(hotSuperalloy, 1)).heat(8f);
+            recipe(3, 120f, with(superalloyPlate, 2, titaniumRod, 2, titaniumBolt, 2), with(superalloyFrame, 1)).heat(8f);
+            recipe(2, 60f, with(Items.sand, 3, sodaAsh, 1), with(hotMetaglass, 3)).heat(6f);
+            recipe(2, 60f, with(Items.metaglass, 2, Items.titanium, 1), with(hotReinforcedGlass, 1)).heat(5f);
+            recipe(3, 60f, with(Items.sand, 4, Items.coal, 2, magnesium, 1), with(hotTitanium, 2)).liquidsIn(chlorine, 4f / 60f, argon, 1f / 60f).heat(10f);
+            craftEffect = Fx.smeltsmoke;
+            drawer = new DrawMulti(new DrawDefault(),
+                new DrawParticles(){{ color = Color.valueOf("ffb060"); particles = 10; particleRad = 4f; particleSize = 1f; particleLife = 45f; alpha = 0.8f; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ffb46b"); }}, new DrawHeatInput());
+        }};
+    }
+
+    @Override
+    public UnlockableContent researchAfter(){
+        return IndustrialHeater.industrialHeater;
+    }
+
+    @Override
+    public Content menuAfter(){
+        return Blocks.surgeSmelter;
+    }
+}

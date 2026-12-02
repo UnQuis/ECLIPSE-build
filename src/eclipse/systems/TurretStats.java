@@ -25,33 +25,20 @@ import static mindustry.Vars.*;
 public class TurretStats{
     public static final int window = 5;
     static final float slotTicks = 30f;
-    static final int slots = (int)(window * 60f / slotTicks);
 
     public static class Stats{
         public float damage;
         public int kills;
-        final float[] recent = new float[slots];
-        long lastSlot = -1;
+        /** Damage over the last {@link #window} seconds. */
+        final RollingSum recent = new RollingSum(window, slotTicks, 1);
 
         void add(float amount){
-            advance();
-            recent[(int)(lastSlot % slots)] += amount;
+            recent.add(0, amount, Time.time);
             damage += amount;
         }
 
-        /** Clears the slots that went by since the last hit. */
-        void advance(){
-            long now = (long)(Time.time / slotTicks);
-            if(lastSlot < 0) lastSlot = now;
-            for(long s = lastSlot + 1; s <= now && s <= lastSlot + slots; s++) recent[(int)(s % slots)] = 0f;
-            lastSlot = Math.max(lastSlot, now);
-        }
-
         public float dps(){
-            advance();
-            float sum = 0f;
-            for(float v : recent) sum += v;
-            return sum / window;
+            return recent.sum(0, Time.time) / window;
         }
     }
 
@@ -61,10 +48,7 @@ public class TurretStats{
 
     /** Call after anything else that adds damage on hits (Augmentation), so that damage is counted too. */
     public static void init(){
-        Events.on(WorldLoadEvent.class, e -> {
-            stats.clear();
-            hp.clear();
-        });
+        Events.on(WorldLoadEvent.class, e -> stats.clear());
         Events.run(Trigger.update, () -> {
             hp.clear();
             if(state.isPlaying()) Groups.unit.each(u -> hp.put(u.id, life(u)));
@@ -91,10 +75,12 @@ public class TurretStats{
         return stats.get(t, Stats::new);
     }
 
+    /** What a turret that hasn't hit anything shows. */
+    static final Stats none = new Stats();
+
     /** A turret's statistics (empty if it has not hit anything yet). */
     public static Stats get(Building turret){
-        Stats s = stats.get(turret);
-        return s == null ? new Stats() : s;
+        return stats.get(turret, none);
     }
 
     /** DPS, kills and damage bars on every turret's info panel. */

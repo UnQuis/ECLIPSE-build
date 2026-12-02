@@ -2,13 +2,15 @@ package eclipse.ui;
 
 import arc.*;
 import arc.struct.*;
+import eclipse.setup.*;
+import eclipse.systems.*;
 import mindustry.gen.*;
 import mindustry.world.*;
 
 import static mindustry.Vars.*;
 
 /**
- * Every ECLIPSE setting in one place (user, 2026-11-25: "add all the settings the mod needs"): defined once here, shown on
+ * Every ECLIPSE setting in one place: defined once here, shown on
  * the ECLIPSE tab of {@link EclipseSettingsDialog} (opened from the pause menu) and, for the main menu and phones, as an
  * ECLIPSE section in vanilla's settings. The four older settings keep their keys, so players keep their choices.
  */
@@ -45,8 +47,11 @@ public class EclipseSettings{
         }
 
         public void reset(){
-            if(kind == Kind.toggle) Core.settings.put(key, def != 0);
-            else Core.settings.put(key, def);
+            if(kind == Kind.toggle){
+                Core.settings.put(key, def != 0);
+            }else{
+                Core.settings.put(key, def);
+            }
         }
     }
 
@@ -87,16 +92,33 @@ public class EclipseSettings{
     /** Defaults, the vanilla ECLIPSE section, and the settings that act on content. Call on ClientLoadEvent. */
     public static void install(){
         for(Setting s : all){
-            if(s.kind == Kind.toggle) Core.settings.defaults(s.key, s.def != 0);
-            else Core.settings.defaults(s.key, s.def);
+            if(s.kind == Kind.toggle){
+                Core.settings.defaults(s.key, s.def != 0);
+            }else{
+                Core.settings.defaults(s.key, s.def);
+            }
         }
         ui.settings.addCategory(Core.bundle.get("eclipse-settings.title"), Icon.settings, t -> {
+            t.pref(new mindustry.ui.dialogs.SettingsMenuDialog.SettingsTable.Setting(Languages.setting){
+                @Override
+                public void add(mindustry.ui.dialogs.SettingsMenuDialog.SettingsTable table){
+                    table.table(r -> {
+                        r.left();
+                        r.add(Core.bundle.get("setting." + Languages.setting + ".name")).left().padRight(12f);
+                        r.button(b -> b.label(() -> EclipseSettingsDialog.choiceLabel(Languages.chosen())).pad(0f, 12f, 0f, 12f),
+                            mindustry.ui.Styles.defaultb, () -> EclipseSettingsDialog.showLanguages(() -> {})).height(40f);
+                    }).left().padTop(3f).row();
+                }
+            });
             for(Setting s : all){
-                if(s.kind == Kind.toggle) t.checkPref(s.key, s.def != 0, v -> apply());
-                else t.sliderPref(s.key, s.def, 0, 100, 10, v -> {
-                    apply();
-                    return v + "%";
-                });
+                if(s.kind == Kind.toggle){
+                    t.checkPref(s.key, s.def != 0, v -> apply());
+                }else{
+                    t.sliderPref(s.key, s.def, 0, 100, 10, v -> {
+                        apply();
+                        return v + "%";
+                    });
+                }
             }
         });
         apply();

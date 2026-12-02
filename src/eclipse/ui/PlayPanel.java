@@ -3,7 +3,6 @@ package eclipse.ui;
 import arc.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
-import arc.scene.*;
 import arc.scene.style.*;
 import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
@@ -16,9 +15,10 @@ import mindustry.gen.*;
 import mindustry.type.*;
 import mindustry.ui.*;
 import mindustry.ui.fragments.MenuFragment.*;
-import mindustry.world.*;
 
 import static eclipse.ui.EclipseMenu.*;
+import static eclipse.ui.EclipseStyles.*;
+import static eclipse.ui.MenuSaves.*;
 import static mindustry.Vars.*;
 
 /**
@@ -30,7 +30,6 @@ import static mindustry.Vars.*;
 class PlayPanel{
     /** The panel's inner width, and the gap between cards. */
     static final float width = 1020f, cardGap = 12f;
-    static final Color planetFill = Color.valueOf("0c0d12e6"), hereFrame = Color.valueOf("ffd37f99"), dim = Color.valueOf("6e6e7e");
 
     static void build(Table t, MenuButton play){
         frame(t, text(play));
@@ -107,8 +106,6 @@ class PlayPanel{
         return c;
     }
 
-    // ---- campaign ----
-
     static Table campaign(MenuButton campaign){
         Table c = card(Icon.planet, text(campaign), subtitle(campaign), width);
         float inner = width - 36f;
@@ -126,19 +123,13 @@ class PlayPanel{
             if(i % perRow == perRow - 1) grid.row();
         }
         c.add(grid).left().padTop(12f).row();
-        //research is shared between planets: one bar for all of ECLIPSE's blocks in the tech tree
-        int total = 0, done = 0;
-        for(Block b : content.blocks()){
-            if(!b.name.startsWith("eclipse-") || b.techNode == null) continue;
-            total++;
-            if(b.unlocked()) done++;
-        }
+        int total = research(false), done = research(true);
         if(total > 0){
             int ft = total, fd = done;
             c.table(r -> {
                 r.left();
                 r.add(Core.bundle.get("eclipse-menu.research")).fontScale(0.75f).color(light).padRight(14f);
-                r.add(new ProductionDialog.Bar(fd / (float)ft, WikiUI.good)).size(420f, 8f).padRight(14f);
+                r.add(new ProductionGraphs.Bar(fd / (float)ft, good)).size(420f, 8f).padRight(14f);
                 r.add(Core.bundle.format("eclipse-menu.research.count", fd, ft)).fontScale(0.75f).color(light);
             }).left().padTop(2f);
         }
@@ -147,29 +138,21 @@ class PlayPanel{
 
     /** A planet: drawn small, its name, its enemy faction, and how many sectors you hold (or that your last game is there). */
     static Button planet(Planet p, MenuButton campaign, boolean here){
-        Button.ButtonStyle style = new Button.ButtonStyle(){{
-            up = chamfer(planetFill, here ? hereFrame : steel, 8f);
-            over = down = chamfer(fillLit, accent, 8f);
-        }};
-        Drawable normal = style.up;
-        Button b = new Button(style);
+        LitButton b = new LitButton(LitButton.style(chamfer(planetFill, here ? hereFrame : steel, 8f), chamfer(fillLit, accent, 8f)), EclipseMenu::focused);
         b.top();
         b.add(new Image(pixelPlanet(p))).size(96f).padTop(10f).row();
         Label name = b.add(p.localizedName).fontScale(0.95f).padTop(6f).get();
         b.row();
         b.add(Core.bundle.has("eclipse-menu.planet." + p.name) ? Core.bundle.get("eclipse-menu.planet." + p.name) : "").fontScale(0.65f).color(muted).row();
         if(here){
-            b.table(((TextureRegionDrawable)Tex.whiteui).tint(accent), x -> x.add(Core.bundle.get("eclipse-menu.planet.here")).fontScale(0.55f).color(dark).pad(1f, 6f, 0f, 6f)).padTop(4f);
+            tag(b, Core.bundle.get("eclipse-menu.planet.here")).padTop(4f);
         }else{
             int held = p.sectors.count(Sector::hasBase);
-            String text = held == 0 ? Core.bundle.get("eclipse-menu.planet.none") : held == 1 ? Core.bundle.get("eclipse-menu.planet.one") : Core.bundle.format("eclipse-menu.planet.held", held);
-            b.add(text).fontScale(0.65f).color(held > 0 ? WikiUI.good : dim).padTop(2f);
+            String text = held == 0 ? Core.bundle.get("eclipse-menu.planet.none") : held == 1
+                ? Core.bundle.get("eclipse-menu.planet.one") : Core.bundle.format("eclipse-menu.planet.held", held);
+            b.add(text).fontScale(0.65f).color(held > 0 ? good : dim).padTop(2f);
         }
-        b.update(() -> {
-            boolean lit = b.isOver() || focused(b);
-            style.up = lit ? style.over : normal;
-            name.setColor(lit ? accent : Color.white);
-        });
+        b.update(() -> name.setColor(b.lit() ? accent : Color.white));
         //the planet view, opened on this planet (vanilla's Campaign button, with its own checks)
         b.clicked(() -> {
             close();
@@ -184,26 +167,51 @@ class PlayPanel{
      * Each planet's look as 32x32 pixel art: noise mapped to the planet's colours (land and sea, rust, spores, slag and
      * lava, islands), lit from the upper right. Planets without colours here (another mod's) use shades of their icon colour.
      */
-    static final ObjectMap<String, Object[]> palettes = ObjectMap.of(
-        "serpulo", new Object[]{3, 0.11f, new float[]{0.46f, 0.52f, 0.6f, 0.7f, 0.8f, 1f}, new String[]{"2f5a8a", "3b6fa0", "5e8b4a", "4c7a3c", "7f8a8f", "a4aab0"}},
-        "erekir", new Object[]{9, 0.12f, new float[]{0.4f, 0.55f, 0.68f, 0.8f, 1f}, new String[]{"4a2622", "6e3528", "8f4630", "b45c38", "d07a48"}},
-        "eclipse-hive", new Object[]{12, 0.13f, new float[]{0.38f, 0.5f, 0.6f, 0.7f, 0.82f, 1f}, new String[]{"2c1f3d", "4b2f66", "6e4590", "3f6b33", "5a8a3c", "9cc25a"}},
-        "eclipse-ironhold", new Object[]{21, 0.125f, new float[]{0.35f, 0.5f, 0.62f, 0.72f, 0.78f, 1f}, new String[]{"211c1e", "332a2c", "4a3530", "6b3e2c", "b0542a", "f08a3a"}},
-        "eclipse-tide", new Object[]{5, 0.1f, new float[]{0.5f, 0.6f, 0.66f, 0.7f, 0.8f, 1f}, new String[]{"123257", "1b4673", "26608f", "d2c290", "4f8a4f", "3c6e3c"}}
+    static final ObjectMap<String, PlanetLook> palettes = ObjectMap.of(
+        "serpulo", new PlanetLook(3, 0.11f, new float[]{0.46f, 0.52f, 0.6f, 0.7f, 0.8f, 1f}, "2f5a8a", "3b6fa0", "5e8b4a", "4c7a3c", "7f8a8f", "a4aab0"),
+        "erekir", new PlanetLook(9, 0.12f, new float[]{0.4f, 0.55f, 0.68f, 0.8f, 1f}, "4a2622", "6e3528", "8f4630", "b45c38", "d07a48"),
+        "eclipse-hive", new PlanetLook(12, 0.13f, new float[]{0.38f, 0.5f, 0.6f, 0.7f, 0.82f, 1f}, "2c1f3d", "4b2f66", "6e4590", "3f6b33", "5a8a3c", "9cc25a"),
+        "eclipse-ironhold", new PlanetLook(21, 0.125f, new float[]{0.35f, 0.5f, 0.62f, 0.72f, 0.78f, 1f}, "211c1e", "332a2c", "4a3530", "6b3e2c", "b0542a", "f08a3a"),
+        "eclipse-tide", new PlanetLook(5, 0.1f, new float[]{0.5f, 0.6f, 0.66f, 0.7f, 0.8f, 1f}, "123257", "1b4673", "26608f", "d2c290", "4f8a4f", "3c6e3c")
     );
     static final ObjectMap<Planet, TextureRegion> pixelPlanets = new ObjectMap<>();
 
+    /** A planet's pixel-art look: the noise seed and scale, and each noise band's colour up to its stop. */
+    static class PlanetLook{
+        final int seed;
+        final float scale;
+        final float[] stops;
+        final Color[] colors;
+
+        PlanetLook(int seed, float scale, float[] stops, Color[] colors){
+            this.seed = seed;
+            this.scale = scale;
+            this.stops = stops;
+            this.colors = colors;
+        }
+
+        PlanetLook(int seed, float scale, float[] stops, String... colors){
+            this(seed, scale, stops, new Color[colors.length]);
+            for(int i = 0; i < colors.length; i++) this.colors[i] = Color.valueOf(colors[i]);
+        }
+
+        /** Another mod's planet: shades of its icon colour. */
+        static PlanetLook shades(Planet p){
+            Color base = p.iconColor == null ? Color.gray : p.iconColor;
+            Color[] colors = new Color[5];
+            for(int i = 0; i < colors.length; i++) colors[i] = base.cpy().mul(0.35f + 0.65f * i / (colors.length - 1f)).a(1f);
+            return new PlanetLook(p.id, 0.12f, new float[]{0.4f, 0.5f, 0.6f, 0.7f, 1f}, colors);
+        }
+    }
+
     static TextureRegion pixelPlanet(Planet p){
         return pixelPlanets.get(p, () -> {
-            Object[] pal = palettes.get(p.name);
-            int seed = pal == null ? p.id : (int)pal[0];
-            float scale = pal == null ? 0.12f : (float)pal[1];
-            float[] stops = pal == null ? new float[]{0.4f, 0.5f, 0.6f, 0.7f, 1f} : (float[])pal[2];
-            Color[] colors = new Color[stops.length];
-            Color base = p.iconColor == null ? Color.gray : p.iconColor;
-            for(int i = 0; i < colors.length; i++){
-                colors[i] = pal == null ? base.cpy().mul(0.35f + 0.65f * i / (colors.length - 1f)).a(1f) : Color.valueOf(((String[])pal[3])[i]);
-            }
+            PlanetLook look = palettes.get(p.name);
+            if(look == null) look = PlanetLook.shades(p);
+            int seed = look.seed;
+            float scale = look.scale;
+            float[] stops = look.stops;
+            Color[] colors = look.colors;
             Pixmap pix = new Pixmap(32, 32);
             for(int y = 0; y < 32; y++){
                 for(int x = 0; x < 32; x++){
@@ -232,8 +240,6 @@ class PlayPanel{
         });
     }
 
-    // ---- the other cards ----
-
     /** Custom Game and Join Game: what it is, one more line, and the button that runs it. */
     static Table textCard(MenuButton b, Drawable icon, float w, String noteKey, String goKey){
         Table c = card(icon, text(b), null, w);
@@ -260,12 +266,8 @@ class PlayPanel{
     }
 
     static Button saveRow(SaveSlot s, float w){
-        Button.ButtonStyle style = new Button.ButtonStyle(){{
-            up = ((TextureRegionDrawable)Tex.whiteui).tint(1f, 1f, 1f, 0.03f);
-            over = down = ((TextureRegionDrawable)Tex.whiteui).tint(1f, 0.83f, 0.5f, 0.1f);
-        }};
-        Drawable normal = style.up;
-        Button b = new Button(style);
+        TextureRegionDrawable white = (TextureRegionDrawable)Tex.whiteui;
+        LitButton b = new LitButton(LitButton.style(white.tint(1f, 1f, 1f, 0.03f), white.tint(1f, 0.83f, 0.5f, 0.1f)), EclipseMenu::focused);
         b.left().margin(4f, 8f, 4f, 8f);
         Label name = new Label(s.getName());
         name.setFontScale(0.75f);
@@ -279,11 +281,7 @@ class PlayPanel{
             t.row();
             t.add(detail).fontScale(0.6f).color(muted).left().colspan(2);
         }).grow();
-        b.update(() -> {
-            boolean lit = b.isOver() || focused(b);
-            style.up = lit ? style.over : normal;
-            name.setColor(lit ? accent : Color.white);
-        });
+        b.update(() -> name.setColor(b.lit() ? accent : Color.white));
         b.clicked(() -> {
             close();
             checkPlay(() -> ui.load.runLoadSave(s));

@@ -1,0 +1,71 @@
+package eclipse.content.machines.electricfurnace;
+
+import arc.graphics.*;
+import eclipse.content.machines.*;
+import eclipse.content.machines.Polish.*;
+import eclipse.content.machines.blastfurnace.*;
+import mindustry.content.*;
+import mindustry.ctype.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.draw.*;
+
+import static eclipse.content.materials.EclipseItems.*;
+import static eclipse.content.materials.airgases.AirGases.*;
+import static eclipse.content.materials.aluminium.Aluminium.*;
+import static eclipse.content.materials.cobalt.Cobalt.*;
+import static eclipse.content.materials.electronics.Electronics.*;
+import static eclipse.content.materials.machineparts.MachineParts.*;
+import static eclipse.content.materials.nickel.Nickel.*;
+import static eclipse.content.materials.petrochemicals.Petrochemicals.*;
+import static eclipse.content.materials.superalloy.Superalloy.*;
+import static eclipse.content.materials.surgesuperalloy.SurgeSuperalloy.*;
+import static eclipse.content.materials.titanium.Titanium.*;
+import static eclipse.content.materials.tungsten.Tungsten.*;
+import static mindustry.type.ItemStack.*;
+
+public class ElectricFurnace extends Machine{
+    public static Block electricFurnace;
+
+    public ElectricFurnace(){
+        name = "Electric Furnace";
+        description = "Melts and sinters with electricity alone: AlNiCo magnets (induction), hot tungsten carbide (sintered with a cobalt binder), silicon (sand reduced with graphite in the arc; the CO2 is vented or piped off), graphite from petroleum coke, aluminium remelted from scrap, titanium out of red mud, and hot surge superalloy (electric arc under argon).";
+        kind = Kind.electric;
+        wiki = """
+            The power-only furnace: induction melting of aluminium, nickel and cobalt into AlNiCo magnets (tier III), sintering of tungsten and graphite in a cobalt binder into cemented tungsten carbide (tier III), silicon from sand and graphite in the arc, the real way (tier II; carbon dioxide out, vented when not piped), graphite from petroleum coke (tier III), secondary aluminium remelted from scrap (tier III; aluminium on any map), titanium smelted out of red mud (tier III), and the electric arc under argon that bonds surge alloy into superalloy (tier V, 7680 power/s). Carbide and surge superalloy come out hot: a Vacuum Freezer cools them. Built with heating coils.
+
+            !next What comes next|Its metals come out hot: cool them in a Vacuum Freezer before use.
+            """;
+    }
+
+    @Override
+    public Block create(){
+        //Its cost must not need anything it makes (no circular costs).
+        return electricFurnace = new RecipeCrafter("electric-furnace"){{
+            requirements(Category.crafting, with(Items.lead, 60, Items.titanium, 80, Items.silicon, 60, tungstenRod, 10, heatingCoil, 4, industrialBearing, 5));
+            size = 3;
+            health = 700;
+            itemCapacity = 20;
+            recipe(3, 60f, with(aluminium, 1, nickel, 1, cobalt, 1), with(alnicoMagnet, 2));
+            recipe(3, 120f, with(tungsten, 2, Items.graphite, 2, cobalt, 1), with(hotTungstenCarbide, 2));
+            recipe(2, 60f, with(Items.sand, 2, Items.graphite, 1), with(hotSilicon, 2)).liquidsOut(carbonDioxide, 1f / 60f).vented();
+            recipe(5, 120f, with(Items.surgeAlloy, 1, superalloy, 2), with(hotSurgeSuperalloy, 1)).liquidsIn(argon, 1f / 60f);
+            recipe(3, 120f, with(petroleumCoke, 2), with(Items.graphite, 2));
+            recipe(3, 90f, with(Items.scrap, 4), with(hotAluminium, 1)); //aluminium from scrap, on any map
+            recipe(3, 120f, with(redMud, 4), with(hotTitanium, 1));
+            craftEffect = Fx.smeltsmoke;
+            drawer = new DrawMulti(new DrawDefault(), new DrawGlowRegion(){{ color = Color.valueOf("ff6a3d"); }},
+                new DrawArcSmelt(){{ x = -1f; particles = 14; particleRad = 3.5f; particleLen = 2f; alpha = 0.6f; }});
+        }};
+    }
+
+    @Override
+    public UnlockableContent researchAfter(){
+        return BlastFurnace.blastFurnace;
+    }
+
+    @Override
+    public Content menuAfter(){
+        return BlastFurnace.blastFurnace;
+    }
+}

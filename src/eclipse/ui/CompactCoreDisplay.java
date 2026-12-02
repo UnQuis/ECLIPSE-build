@@ -1,9 +1,10 @@
 package eclipse.ui;
 
-import arc.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
-import eclipse.augment.*;
+import arc.util.*;
+import eclipse.*;
+import eclipse.content.augments.*;
 import mindustry.core.*;
 import mindustry.type.*;
 import mindustry.ui.*;
@@ -24,6 +25,7 @@ public class CompactCoreDisplay extends Table{
     static ObjectSet<Item> buildMaterials;
     CoreBuild core;
     boolean compact;
+    float checkTimer;
 
     /** Swaps the vanilla display out of the HUD. Call on ClientLoadEvent. */
     public static void install(){
@@ -40,7 +42,7 @@ public class CompactCoreDisplay extends Table{
 
     static boolean shown(Item item, boolean compact){
         if(item instanceof AugmentModule) return false;
-        if(!compact || !item.name.startsWith("eclipse-")) return true;
+        if(!compact || !EclipseMod.owns(item)) return true;
         if(buildMaterials == null){
             buildMaterials = new ObjectSet<>();
             for(Block b : content.blocks()){
@@ -52,7 +54,7 @@ public class CompactCoreDisplay extends Table{
 
     void rebuild(){
         clear();
-        compact = Core.settings.getBool(setting, true);
+        compact = EclipseSettings.compactCore.on();
         if(used.size > 0){
             background(Styles.black6);
             margin(4f);
@@ -60,14 +62,22 @@ public class CompactCoreDisplay extends Table{
 
         update(() -> {
             CoreBuild current = player == null ? null : player.core();
-            boolean nowCompact = Core.settings.getBool(setting, true);
+            boolean nowCompact = EclipseSettings.compactCore.on();
             if(current != core || nowCompact != compact){
                 core = current;
                 used.clear();
                 rebuild();
                 return;
             }
-            if(core != null && content.items().contains(i -> shown(i, compact) && core.items.get(i) > 0 && used.add(i))) rebuild();
+            //a newly stocked item joins the list (looked for a few times a second)
+            if(core == null || (checkTimer += Time.delta) < 10f) return;
+            checkTimer = 0f;
+            for(Item item : content.items()){
+                if(shown(item, compact) && core.items.get(item) > 0 && used.add(item)){
+                    rebuild();
+                    return;
+                }
+            }
         });
 
         int i = 0;

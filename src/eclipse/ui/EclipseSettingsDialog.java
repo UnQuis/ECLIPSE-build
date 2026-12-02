@@ -12,15 +12,19 @@ import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
+import eclipse.input.*;
+import eclipse.setup.*;
 import mindustry.gen.*;
+import mindustry.ui.*;
 import mindustry.ui.dialogs.*;
 import mindustry.ui.dialogs.SettingsMenuDialog.SettingsTable.*;
 
 import static eclipse.ui.EclipseMenu.*;
+import static eclipse.ui.EclipseStyles.*;
 import static mindustry.Vars.*;
 
 /**
- * The settings screen of the ECLIPSE pause menu (mockup approved by the user 2026-11-25): a tab rail on the left with the
+ * The settings screen of the ECLIPSE pause menu: a tab rail on the left with the
  * ECLIPSE tab first, then vanilla's own Game, Graphics and Sound tables shown in the ECLIPSE frame (the same tables
  * vanilla's settings dialog shows; it takes them back when it opens), and Controls, Language and Data, which open vanilla's
  * dialogs. The ECLIPSE tab lists {@link EclipseSettings}, a search box filters it.
@@ -28,13 +32,11 @@ import static mindustry.Vars.*;
 public class EclipseSettingsDialog extends BaseDialog{
     public static EclipseSettingsDialog instance;
 
-    static final Color rail = Color.valueOf("08080a"), ground = Color.valueOf("0a0b0f"), line = Color.valueOf("1b1d25"),
-        description = Color.valueOf("9a9aa6"), offTrack = Color.valueOf("3a3d4a"), knob = Color.valueOf("0c0d12");
     static final String[] tabs = {"eclipse", "game", "graphics", "sound", "controls", "language", "data"};
 
     String tab = "eclipse";
     final Table nav = new Table(), content = new Table();
-    final Label title = new Label(""), subtitle = new Label("");
+    final Label heading = new Label(""), subheading = new Label("");
     final TextField search = new TextField("");
 
     public EclipseSettingsDialog(){
@@ -42,9 +44,9 @@ public class EclipseSettingsDialog extends BaseDialog{
         titleTable.remove();
         closeOnBack();
         cont.clear();
-        cont.background(tint(ground));
+        cont.background(solid(ground));
 
-        nav.background(tint(rail));
+        nav.background(solid(background));
         cont.add(nav).width(260f).growY();
         cont.table(main -> {
             main.top().left();
@@ -52,18 +54,18 @@ public class EclipseSettingsDialog extends BaseDialog{
                 head.left();
                 head.table(t -> {
                     t.left();
-                    title.setColor(accent);
-                    title.setFontScale(1.3f);
-                    t.add(title).left().row();
-                    subtitle.setColor(muted);
-                    subtitle.setFontScale(0.75f);
-                    t.add(subtitle).left();
+                    heading.setColor(accent);
+                    heading.setFontScale(1.3f);
+                    t.add(heading).left().row();
+                    subheading.setColor(muted);
+                    subheading.setFontScale(0.75f);
+                    t.add(subheading).left();
                 }).growX().left();
                 search.setMessageText(Core.bundle.get("eclipse-settings.search"));
                 search.changed(this::rebuildContent);
                 head.add(search).width(300f).height(44f);
             }).growX().pad(32f, 44f, 14f, 52f).row();
-            ScrollPane pane = new ScrollPane(content, mindustry.ui.Styles.smallPane);
+            ScrollPane pane = new ScrollPane(content, Styles.smallPane);
             pane.setFadeScrollBars(false);
             main.add(pane).grow().padLeft(44f).padRight(36f).padBottom(20f);
         }).grow();
@@ -80,17 +82,13 @@ public class EclipseSettingsDialog extends BaseDialog{
         instance = new EclipseSettingsDialog();
     }
 
-    static Drawable tint(Color c){
-        return ((TextureRegionDrawable)Tex.whiteui).tint(c);
-    }
-
     void show(String id){
-        if(!id.equals(tab)) search.setText(""); //a new tab starts unfiltered
+        if(!id.equals(tab)) search.setText("");
         tab = id;
         rebuildNav();
         boolean eclipse = id.equals("eclipse");
-        title.setText(eclipse ? Core.bundle.get("eclipse-settings.title") : Core.bundle.get("eclipse-settings.tab." + id));
-        subtitle.setText(Core.bundle.get(eclipse ? "eclipse-settings.subtitle" : "eclipse-settings.vanilla"));
+        heading.setText(eclipse ? Core.bundle.get("eclipse-settings.title") : Core.bundle.get("eclipse-settings.tab." + id));
+        subheading.setText(Core.bundle.get(eclipse ? "eclipse-settings.subtitle" : "eclipse-settings.vanilla"));
         rebuildContent();
     }
 
@@ -102,10 +100,15 @@ public class EclipseSettingsDialog extends BaseDialog{
             boolean opensDialog = id.equals("controls") || id.equals("language") || id.equals("data");
             String hint = id.equals("eclipse") ? Core.bundle.format("eclipse-settings.count", EclipseSettings.all.size) : opensDialog ? "↗" : null;
             nav.add(tabButton(Core.bundle.get("eclipse-settings.tab." + id), hint, tab.equals(id), () -> {
-                if(id.equals("controls")) ui.controls.show();
-                else if(id.equals("language")) ui.language.show();
-                else if(id.equals("data")) showData();
-                else show(id);
+                if(id.equals("controls")){
+                    ui.controls.show();
+                }else if(id.equals("language")){
+                    ui.language.show();
+                }else if(id.equals("data")){
+                    showData();
+                }else{
+                    show(id);
+                }
             })).growX().height(50f).padBottom(8f).row();
         }
         nav.add().growY().row();
@@ -117,26 +120,18 @@ public class EclipseSettingsDialog extends BaseDialog{
             BaseDialog data = Reflect.get(SettingsMenuDialog.class, ui.settings, "dataDialog");
             data.show();
         }catch(Throwable t){
+            Log.warn("[ECLIPSE] settings: vanilla's data screen not found, opening its settings instead (@)", Strings.getSimpleMessage(t));
             ui.settings.show(); //a game update renamed the field: vanilla's own settings still reach it
         }
     }
 
     /** A rail button: chamfered, gold when chosen or hovered, with a small hint on the right. */
     static Button tabButton(String text, @Nullable String hint, boolean chosen, Runnable run){
-        Button.ButtonStyle style = new Button.ButtonStyle(){{
-            up = chamfer(fill, steel, 10f);
-            over = down = checked = chamfer(fillLit, accent, 10f);
-        }};
-        Drawable normal = style.up;
-        Button b = new Button(style);
+        LitButton b = new LitButton(LitButton.style(chamfer(fill, steel, 10f), chamfer(fillLit, accent, 10f)), x -> chosen);
         b.left();
         Label label = b.add(text).fontScale(0.9f).left().growX().padLeft(16f).get();
         if(hint != null) b.add(hint).fontScale(0.6f).color(muted).padRight(14f);
-        b.update(() -> {
-            boolean lit = chosen || b.isOver();
-            style.up = lit ? style.over : normal;
-            label.setColor(lit ? accent : Color.white);
-        });
+        b.update(() -> label.setColor(b.lit() ? accent : Color.white));
         b.clicked(run);
         return b;
     }
@@ -152,7 +147,7 @@ public class EclipseSettingsDialog extends BaseDialog{
         }
     }
 
-    // ---- vanilla's tabs, drawn as ECLIPSE rows (user, 2026-11-25) ----
+    //vanilla's tabs, drawn as ECLIPSE rows
 
     /**
      * Vanilla's Game, Graphics or Sound settings as ECLIPSE rows: name and description, a switch or a slider. Built from
@@ -168,38 +163,19 @@ public class EclipseSettingsDialog extends BaseDialog{
             shown++;
             try{
                 if(s instanceof CheckSetting c){
-                    boolean def = Reflect.get(c, "def");
-                    Boolc changed = Reflect.get(c, "changed");
-                    row(title, desc, t -> t.add(new Switch(() -> Core.settings.getBool(s.name, def), v -> {
-                        Core.settings.put(s.name, v);
-                        if(changed != null) changed.get(v);
-                    })).size(56f, 30f));
+                    switchRow(c, title, desc);
                 }else if(s instanceof SliderSetting sl){
-                    int def = Reflect.get(sl, "def"), min = Reflect.get(sl, "min"), max = Reflect.get(sl, "max"), step = Reflect.get(sl, "step");
-                    SettingsMenuDialog.StringProcessor sp = Reflect.get(sl, "sp");
-                    Intc changed = Reflect.get(sl, "changed");
-                    row(title, desc, t -> slider(t, min, max, step, Core.settings.getInt(s.name, def), v -> sp == null ? String.valueOf(v) : sp.get(v), v -> {
-                        Core.settings.put(s.name, v);
-                        if(changed != null) changed.get(v);
-                    }));
+                    sliderRow(sl, title, desc);
                 }else if(s instanceof TextSetting ts){
-                    String def = Reflect.get(TextSetting.class, ts, "def");
-                    Cons<String> changed = Reflect.get(TextSetting.class, ts, "changed");
-                    row(title, desc, t -> {
-                        TextField field = new TextField(Core.settings.getString(s.name, def));
-                        field.changed(() -> {
-                            Core.settings.put(s.name, field.getText());
-                            if(changed != null) changed.get(field.getText());
-                        });
-                        t.add(field).width(280f).height(40f);
-                    });
+                    textRow(ts, title, desc);
                 }else{
                     //a kind of setting this screen does not know (another mod's): vanilla's own row
                     vanillaRow(s);
                 }
             }catch(Throwable e){
                 //a game update renamed a field: fall back to vanilla's own row for this setting
-                Log.err("[ECLIPSE] settings: could not read " + s.name, e);
+                Log.err("[ECLIPSE] settings: could not read @", s.name);
+                Log.err(e);
                 vanillaRow(s);
             }
         }
@@ -221,9 +197,44 @@ public class EclipseSettingsDialog extends BaseDialog{
         }
     }
 
+    /** Vanilla's on/off setting as a switch, with its default and change handler. */
+    void switchRow(CheckSetting c, String title, String desc){
+        boolean def = Reflect.get(c, "def");
+        Boolc changed = Reflect.get(c, "changed");
+        row(title, desc, t -> t.add(new Switch(() -> Core.settings.getBool(c.name, def), v -> {
+            Core.settings.put(c.name, v);
+            if(changed != null) changed.get(v);
+        })).size(56f, 30f));
+    }
+
+    /** Vanilla's slider setting, with its range, step, value text and change handler. */
+    void sliderRow(SliderSetting sl, String title, String desc){
+        int def = Reflect.get(sl, "def"), min = Reflect.get(sl, "min"), max = Reflect.get(sl, "max"), step = Reflect.get(sl, "step");
+        SettingsMenuDialog.StringProcessor sp = Reflect.get(sl, "sp");
+        Intc changed = Reflect.get(sl, "changed");
+        row(title, desc, t -> slider(t, min, max, step, Core.settings.getInt(sl.name, def), v -> sp == null ? String.valueOf(v) : sp.get(v), v -> {
+            Core.settings.put(sl.name, v);
+            if(changed != null) changed.get(v);
+        }));
+    }
+
+    /** Vanilla's text setting as a field. */
+    void textRow(TextSetting ts, String title, String desc){
+        String def = Reflect.get(TextSetting.class, ts, "def");
+        Cons<String> changed = Reflect.get(TextSetting.class, ts, "changed");
+        row(title, desc, t -> {
+            TextField field = new TextField(Core.settings.getString(ts.name, def));
+            field.changed(() -> {
+                Core.settings.put(ts.name, field.getText());
+                if(changed != null) changed.get(field.getText());
+            });
+            t.add(field).width(280f).height(40f);
+        });
+    }
+
     static @Nullable Slider.SliderStyle sliderStyle;
 
-    /** The ECLIPSE slider (as in the mockup): a thin steel track, gold up to the knob, a gold chamfered knob. */
+    /** The ECLIPSE slider: a thin steel track, gold up to the knob, a gold chamfered knob. */
     static Slider.SliderStyle sliderStyle(){
         if(sliderStyle != null) return sliderStyle;
         BaseDrawable track = bar(offTrack), filled = bar(accent);
@@ -264,7 +275,7 @@ public class EclipseSettingsDialog extends BaseDialog{
     }
 
     /** A slider with its value on the right; onChange gets the new value (already rounded to the step). */
-    static void slider(Table t, int min, int max, int step, int value, Func<Integer, String> label, Intc onChange){
+    static void slider(Table t, int min, int max, int step, int value, SettingsMenuDialog.StringProcessor label, Intc onChange){
         Slider slider = new Slider(min, max, step, false, sliderStyle());
         slider.setValue(value);
         Label text = new Label(label.get(value));
@@ -278,12 +289,16 @@ public class EclipseSettingsDialog extends BaseDialog{
         t.add(text).minWidth(52f).right();
     }
 
-    // ---- the ECLIPSE tab ----
-
     void buildEclipse(){
         String q = search.getText().trim().toLowerCase();
         boolean filtering = !q.isEmpty();
         int shown = 0;
+        if(matches(q, "setting." + Languages.setting)){
+            section("language");
+            row(Core.bundle.get("setting." + Languages.setting + ".name"), Core.bundle.get("setting." + Languages.setting + ".description"),
+                t -> t.add(action(null, choiceLabel(Languages.chosen()), () -> showLanguages(this::rebuildContent))).height(40f));
+            shown++;
+        }
         for(String section : EclipseSettings.sections){
             Seq<EclipseSettings.Setting> rows = EclipseSettings.all.select(s -> s.section.equals(section)
                 && (!filtering || (s.name() + " " + s.description()).toLowerCase().contains(q)));
@@ -326,7 +341,7 @@ public class EclipseSettingsDialog extends BaseDialog{
     }
 
     /** One setting: name and description on the left, its control on the right, a thin line under it. */
-    void row(String name, String text, arc.func.Cons<Table> control){
+    void row(String name, String text, Cons<Table> control){
         content.table(r -> {
             r.left();
             r.table(t -> {
@@ -335,7 +350,7 @@ public class EclipseSettingsDialog extends BaseDialog{
                 Label d = t.add(text).fontScale(0.72f).color(description).left().wrap().growX().get();
                 d.setAlignment(Align.left);
             }).growX().left().padRight(24f);
-            r.table(control::get).right();
+            r.table(control).right();
         }).growX().padTop(10f).padBottom(10f).row();
         content.image(Tex.whiteui).color(line).height(1f).growX().row();
     }
@@ -356,25 +371,53 @@ public class EclipseSettingsDialog extends BaseDialog{
         });
     }
 
+    /** The language list: following the game, English, then every translation. A change applies at the next start. */
+    static void showLanguages(Runnable chosen){
+        BaseDialog d = new BaseDialog("@setting." + Languages.setting + ".name");
+        FitDialog.install(d);
+        d.cont.defaults().width(Math.min(Core.graphics.getWidth() / Scl.scl(1f) - 40f, 420f)).height(52f).pad(3f);
+        Seq<String> options = Seq.with("", "en").addAll(Languages.available());
+        for(String code : options){
+            d.cont.button(choiceLabel(code), Styles.flatTogglet, () -> {
+                boolean changes = !Languages.resolve(code).equals(Languages.active);
+                Core.settings.put(Languages.setting, code);
+                d.hide();
+                chosen.run();
+                if(changes) ui.showInfo("@eclipse-language.restart");
+            }).checked(b -> Languages.chosen().equals(code)).row();
+        }
+        d.addCloseButton();
+        d.show();
+    }
+
+    /** "Same as the game (Русский)", "English", or a translation in its own language. */
+    static String choiceLabel(String code){
+        return code.isEmpty() ? Core.bundle.format("eclipse-language.auto", Languages.displayName(Languages.resolve(""))) : Languages.displayName(code);
+    }
+
     void actionRow(String key, String button, Runnable run){
-        row(Core.bundle.get(key + ".name"), Core.bundle.get(key + ".description"), t -> t.add(action(null, button, run, new Seq<>())).height(40f));
+        row(Core.bundle.get(key + ".name"), Core.bundle.get(key + ".description"), t -> t.add(action(null, button, run)).height(40f));
     }
 
     void keysSection(){
         section("keys");
         content.table(r -> {
             r.left();
-            Object[][] keys = {{ProductionStats.key, "eclipse-settings.key.production"}, {StallOverlay.key, "eclipse-settings.key.stalls"},
-                {EclipseWiki.entryKey, "eclipse-settings.key.wiki"}, {eclipse.input.UpgradePlanner.key, "eclipse-settings.key.upgrade"}};
-            for(Object[] k : keys){
-                if(k[0] == null) continue;
-                r.table(chamfer(chipFill, steel, 5f), c -> c.add(EclipseWiki.keyName((KeyBind)k[0])).fontScale(0.75f).color(accent).pad(3f, 9f, 3f, 9f)).padRight(8f);
-                r.add(Core.bundle.get((String)k[1])).fontScale(0.8f).padRight(26f);
-            }
+            keyChip(r, ProductionDialog.key, "eclipse-settings.key.production");
+            keyChip(r, StallOverlay.key, "eclipse-settings.key.stalls");
+            keyChip(r, EclipseWiki.entryKey, "eclipse-settings.key.wiki");
+            keyChip(r, UpgradePlanner.key, "eclipse-settings.key.upgrade");
             r.add().growX();
-            r.add(action(null, Core.bundle.get("eclipse-settings.keys.change"), () -> ui.controls.show(), new Seq<>())).height(40f);
+            r.add(action(null, Core.bundle.get("eclipse-settings.keys.change"), () -> ui.controls.show())).height(40f);
         }).growX().padTop(10f).padBottom(10f).row();
         content.image(Tex.whiteui).color(line).height(1f).growX().row();
+    }
+
+    /** A key binding as a gold chip, and what it does. Nothing for a key that isn't registered (mobile). */
+    static void keyChip(Table row, @Nullable KeyBind key, String label){
+        if(key == null) return;
+        row.table(chamfer(chipFill, steel, 5f), c -> c.add(EclipseWiki.keyName(key)).fontScale(0.75f).color(accent).pad(3f, 9f, 3f, 9f)).padRight(8f);
+        row.add(Core.bundle.get(label)).fontScale(0.8f).padRight(26f);
     }
 
     /** An on/off switch: a gold track with the knob on the right when on. */

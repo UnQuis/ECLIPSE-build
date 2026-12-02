@@ -8,13 +8,16 @@ import arc.math.*;
 import arc.scene.ui.*;
 import arc.struct.*;
 import arc.util.*;
-import eclipse.ui.MachineStatus.*;
+import eclipse.systems.*;
+import eclipse.systems.MachineStatus.*;
 import mindustry.ctype.*;
+import mindustry.game.*;
 import mindustry.game.EventType.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.world.blocks.production.*;
 
+import static eclipse.ui.EclipseStyles.*;
 import static mindustry.Vars.*;
 
 /**
@@ -28,12 +31,13 @@ public class StallOverlay{
     static final Seq<Status> reasons = new Seq<>();
     static float timer;
 
+    /** The key on desktop; the scan and marks on every client (phones turn them on and off in the production panel). */
     public static void registerKey(){
-        if(headless || mobile) return;
-        key = KeyBind.add("eclipse_stall_overlay", KeyCode.k, "eclipse");
+        if(headless) return;
+        if(!mobile) key = KeyBind.add("eclipse_stall_overlay", KeyCode.k, "eclipse");
         Events.run(Trigger.update, () -> {
             if(!state.isGame()) return;
-            if(Core.input.keyTap(key) && !(Core.scene.getKeyboardFocus() instanceof TextField)){
+            if(key != null && Core.input.keyTap(key) && !(Core.scene.getKeyboardFocus() instanceof TextField)){
                 shown = !shown;
                 ui.showInfoToast(Core.bundle.get(shown ? "eclipse-stall.on" : "eclipse-stall.off"), 2f);
             }
@@ -47,16 +51,18 @@ public class StallOverlay{
         });
     }
 
+    static final Status scratch = new Status();
+
     /** Every stopped crafter of a team, with why. */
-    public static void scan(mindustry.game.Team team){
+    public static void scan(Team team){
         stalled.clear();
         reasons.clear();
         for(Building b : team.data().buildings){
             if(!(b.block instanceof GenericCrafter) || !b.isValid()) continue;
-            Status s = MachineStatus.of(b);
+            Status s = MachineStatus.of(b, scratch);
             if(!s.problem()) continue;
             stalled.add(b);
-            reasons.add(s);
+            reasons.add(new Status().copy(s));
         }
     }
 
@@ -69,9 +75,9 @@ public class StallOverlay{
         return switch(k){
             case noPower, underpowered -> Pal.remove;
             case outputFull -> Color.orange;
-            case missing, noCatalyst -> Pal.accent;
-            case noHeat, heatShort -> Color.valueOf("ff795e");
-            default -> Color.lightGray;
+            case missing, noCatalyst -> accent;
+            case noHeat, heatShort -> ember;
+            default -> subtle;
         };
     }
 

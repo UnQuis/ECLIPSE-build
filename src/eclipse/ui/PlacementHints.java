@@ -4,9 +4,14 @@ import arc.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.geom.*;
+import arc.struct.*;
 import arc.util.*;
-import eclipse.world.blocks.*;
+import eclipse.*;
+import eclipse.content.machines.*;
+import eclipse.content.machines.geothermalheattap.*;
+import eclipse.systems.*;
 import mindustry.core.*;
+import mindustry.ctype.*;
 import mindustry.game.EventType.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
@@ -16,6 +21,7 @@ import mindustry.world.blocks.heat.*;
 import mindustry.world.blocks.production.*;
 import mindustry.world.blocks.production.HeatCrafter.*;
 
+import static eclipse.ui.EclipseStyles.*;
 import static mindustry.Vars.*;
 
 /**
@@ -44,30 +50,55 @@ public class PlacementHints{
         if(selected != null){
             int tx = World.toTile(m.x - selected.offset), ty = World.toTile(m.y - selected.offset);
             int rotation = selected.rotate ? control.input.rotation : 0;
-            if(selected instanceof eclipse.world.blocks.RecipeCrafter rc){
+            if(selected instanceof RecipeCrafter rc){
                 //lastConfig is only set by a pick, and is then what the placed machine gets
-                eclipse.world.blocks.RecipeCrafter.Recipe r = rc.lastConfig instanceof Integer v ? rc.unpackRecipe(v) : null;
+                Recipe r = rc.recipeOf(rc.lastConfig);
                 if(r == null) r = rc.recipes.find(x -> x.liquidSides.length > 0);
                 if(r != null) recipeArrows(rc, r, tx * tilesize + selected.offset, ty * tilesize + selected.offset, rotation);
-            }else if(selected instanceof GenericCrafter g) outputArrows(g, tx * tilesize + selected.offset, ty * tilesize + selected.offset, rotation, false);
+            }else if(selected instanceof GenericCrafter g){
+                outputArrows(g, tx * tilesize + selected.offset, ty * tilesize + selected.offset, rotation, false);
+            }
             if(selected instanceof HeatProducer heater) heatPreview(heater, tx, ty, rotation);
             ratioHint(selected, tx, ty);
         }else{
             Building b = world.buildWorld(m.x, m.y);
-            if(b instanceof eclipse.world.blocks.RecipeCrafter.RecipeBuild r && r.recipe != null) recipeArrows((eclipse.world.blocks.RecipeCrafter)b.block, r.recipe, b.x, b.y, b.rotation);
-            else if(b != null && b.block instanceof GenericCrafter g && b.block.name.startsWith("eclipse-")) outputArrows(g, b.x, b.y, b.rotation, true);
+            if(b instanceof RecipeCrafter.RecipeBuild r && r.recipe != null){
+                recipeArrows((RecipeCrafter)b.block, r.recipe, b.x, b.y, b.rotation);
+            }else if(b != null && b.block instanceof GenericCrafter g && EclipseMod.owns(b.block)){
+                outputArrows(g, b.x, b.y, b.rotation, true);
+            }
         }
         Draw.reset();
     }
 
-    static final arc.struct.ObjectFloatMap<mindustry.ctype.UnlockableContent> nIn = new arc.struct.ObjectFloatMap<>(), nOut = new arc.struct.ObjectFloatMap<>(),
-        bIn = new arc.struct.ObjectFloatMap<>(), bOut = new arc.struct.ObjectFloatMap<>();
+    static final ObjectFloatMap<UnlockableContent> nIn = new ObjectFloatMap<>(), nOut = new ObjectFloatMap<>(),
+        bIn = new ObjectFloatMap<>(), bOut = new ObjectFloatMap<>();
+
+    /** The last ratio hint: where it was for, and how long ago (its neighbours can change while the cursor rests). */
+    static @Nullable Block hintBlock;
+    static @Nullable Object hintConfig;
+    static int hintX, hintY;
+    static float hintAge;
+    static String hint = "";
 
     /** Supplier/consumer ratios with the machines touching a crafter about to be placed at (tx, ty). */
     static void ratioHint(Block block, int tx, int ty){
         if(!(block instanceof GenericCrafter)) return;
+        if(block != hintBlock || block.lastConfig != hintConfig || tx != hintX || ty != hintY || (hintAge += Time.delta) > 30f){
+            hintBlock = block;
+            hintConfig = block.lastConfig;
+            hintX = tx;
+            hintY = ty;
+            hintAge = 0f;
+            hint = ratios(block, tx, ty);
+        }
+        if(!hint.isEmpty()) block.drawPlaceText(hint, tx, ty + block.size / 2 + 1, true);
+    }
+
+    /** The ratio lines, joined, or "" when no neighbour feeds the block or takes from it. */
+    static String ratios(Block block, int tx, int ty){
         int lo = (block.size - 1) / 2, hi = block.size / 2;
-        arc.struct.ObjectSet<Building> near = new arc.struct.ObjectSet<>();
+        ObjectSet<Building> near = new ObjectSet<>();
         for(int x = tx - lo - 1; x <= tx + hi + 1; x++){
             for(int y = ty - lo - 1; y <= ty + hi + 1; y++){
                 boolean edgeX = x == tx - lo - 1 || x == tx + hi + 1, edgeY = y == ty - lo - 1 || y == ty + hi + 1;
@@ -76,17 +107,20 @@ public class PlacementHints{
                 if(b != null && b.team == player.team()) near.add(b);
             }
         }
-        if(near.isEmpty()) return;
-        eclipse.world.blocks.RecipeCrafter.Recipe picked = block instanceof eclipse.world.blocks.RecipeCrafter rc && rc.lastConfig instanceof Integer v ? rc.unpackRecipe(v) : null;
-        arc.struct.Seq<eclipse.world.blocks.RecipeCrafter.Recipe> candidates = new arc.struct.Seq<>();
-        if(block instanceof eclipse.world.blocks.RecipeCrafter rc) candidates.addAll(picked != null ? arc.struct.Seq.with(picked) : rc.recipes);
-        else candidates.add((eclipse.world.blocks.RecipeCrafter.Recipe)null);
-        arc.struct.Seq<String> lines = new arc.struct.Seq<>();
+        if(near.isEmpty()) return "";
+        Recipe picked = block instanceof RecipeCrafter rc ? rc.recipeOf(rc.lastConfig) : null;
+        Seq<Recipe> candidates = new Seq<>();
+        if(block instanceof RecipeCrafter rc){
+            candidates.addAll(picked != null ? Seq.with(picked) : rc.recipes);
+        }else{
+            candidates.add((Recipe)null);
+        }
+        Seq<String> lines = new Seq<>();
         for(Building n : near){
             nIn.clear();
             nOut.clear();
             if(!Rates.base(n, nIn, nOut)) continue;
-            for(eclipse.world.blocks.RecipeCrafter.Recipe r : candidates){
+            for(Recipe r : candidates){
                 bIn.clear();
                 bOut.clear();
                 if(!Rates.base(block, r, bIn, bOut)) continue;
@@ -101,12 +135,11 @@ public class PlacementHints{
             }
             if(lines.size >= 3) break;
         }
-        if(lines.isEmpty()) return;
-        block.drawPlaceText(lines.toString(" | "), tx, ty + hi + 1, true);
+        return lines.toString(" | ");
     }
 
     /** Arrows for a universal machine's recipe with fixed liquid output sides. */
-    static void recipeArrows(eclipse.world.blocks.RecipeCrafter rc, eclipse.world.blocks.RecipeCrafter.Recipe r, float x, float y, int rotation){
+    static void recipeArrows(RecipeCrafter rc, Recipe r, float x, float y, int rotation){
         for(int i = 0; i < r.liquidOutputs.length; i++){
             if(r.sideOf(i) >= 0) arrow(rc, r.liquidOutputs[i].liquid, r.sideOf(i), x, y, rotation);
         }
@@ -155,18 +188,18 @@ public class PlacementHints{
         if(target instanceof HeatCrafterBuild h){
             need = h.heatRequirement();
             now = h.heat;
-        }else if(target instanceof eclipse.world.blocks.RecipeCrafter.RecipeBuild r && ((eclipse.world.blocks.RecipeCrafter)r.block).usesHeat){
+        }else if(target instanceof RecipeCrafter.RecipeBuild r && MachineIO.needsHeat(r.block)){
             need = r.heatRequirement();
             now = r.heat;
         }
-        boolean noHeatUse = target instanceof eclipse.world.blocks.RecipeCrafter.RecipeBuild r && !((eclipse.world.blocks.RecipeCrafter)r.block).usesHeat;
+        boolean noHeatUse = target instanceof RecipeCrafter.RecipeBuild && !MachineIO.needsHeat(target.block);
         if(need >= 0f){
             boolean enough = now + heat >= need - 0.001f;
             text = Core.bundle.format("eclipse-hint.heat-to", Strings.autoFixed(heat, 1), target.block.localizedName, Strings.autoFixed(now + heat, 1), Strings.autoFixed(need, 1));
-            color = enough ? Pal.accent : Pal.lightOrange;
+            color = enough ? accent : Pal.lightOrange;
         }else if(!noHeatUse && (target instanceof HeatBlock || target instanceof HeatConsumer)){
             text = Core.bundle.format("eclipse-hint.heat-relay", Strings.autoFixed(heat, 1), target.block.localizedName);
-            color = Pal.accent;
+            color = accent;
         }else{
             text = Core.bundle.format("eclipse-hint.heat-waste", target.block.localizedName);
             color = Pal.remove;

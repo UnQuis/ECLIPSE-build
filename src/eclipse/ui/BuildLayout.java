@@ -7,6 +7,7 @@ import mindustry.ctype.*;
 import mindustry.game.*;
 import mindustry.type.*;
 import mindustry.world.*;
+import mindustry.world.blocks.power.*;
 
 /**
  * A build example for the wiki: real blocks on a tile grid. The same description draws the animated picture
@@ -29,23 +30,33 @@ public class BuildLayout{
     /** What it makes at full speed, per second (the main product), and the totals shown beside the picture. */
     public @Nullable UnlockableContent product;
     public float productRate;
-    public final Seq<String[]> totals = new Seq<>();
+    public final Seq<Total> totals = new Seq<>();
     /** The recipe configured into the machines it shows (for the page's recipe buttons). */
     public @Nullable Object recipe;
 
-    /** A building in the layout. */
     public static class Part{
         public Block block;
         public int x, y, rotation, step = 1;
         public @Nullable Object config;
         /** What the hover box says; the first line is the title. */
         public String info = "";
+        /** {@link #info} split into lines, kept until it changes (the hover box draws them every frame). */
+        @Nullable String[] lines;
+        @Nullable String linesOf;
         /** The liquid a conduit carries (drawn flowing in the picture). */
         public @Nullable Liquid liquid;
 
         public int minX(){ return x - (block.size - 1) / 2; }
         public int minY(){ return y - (block.size - 1) / 2; }
         public boolean covers(int tx, int ty){ return tx >= minX() && ty >= minY() && tx < minX() + block.size && ty < minY() + block.size; }
+
+        public String[] lines(){
+            if(linesOf != info){
+                linesOf = info;
+                lines = info.split("\n");
+            }
+            return lines;
+        }
     }
 
     /** Items riding a path: one item every {@code interval} seconds, cycling through {@code items}. Points are tile centres. */
@@ -64,13 +75,26 @@ public class BuildLayout{
     }
 
     public static class Label{
+        /** What a label tells, and so its colour: a rate (blue), heat (orange) or power (gold). */
+        public enum Kind{rate, heat, power}
+        /** Where the text sits against its point: ending at it, centred on it, or starting at it. */
+        public enum Anchor{end, middle, start}
+
         public float x, y;
         public String text;
         public int step = 1;
-        /** 0 rate (blue), 1 heat (orange), 2 power (gold). */
-        public int kind;
-        /** -1 text ends at x, 0 centred, 1 starts at x. */
-        public int align = 1;
+        public Kind kind = Kind.rate;
+        public Anchor anchor = Anchor.start;
+    }
+
+    /** A line of the totals beside the picture: what, and how much. */
+    public static class Total{
+        public final String label, value;
+
+        public Total(String label, String value){
+            this.label = label;
+            this.value = value;
+        }
     }
 
     /** A source or sink just outside the layout: the tile and the direction it feeds or takes from. */
@@ -100,16 +124,20 @@ public class BuildLayout{
         return null;
     }
 
-    public Label label(float x, float y, String text, int kind, int align, int step){
+    public Label label(float x, float y, String text, Label.Kind kind, Label.Anchor anchor, int step){
         Label l = new Label();
         l.x = x;
         l.y = y;
         l.text = text;
         l.kind = kind;
-        l.align = align;
+        l.anchor = anchor;
         l.step = step;
         labels.add(l);
         return l;
+    }
+
+    public void total(String label, String value){
+        totals.add(new Total(label, value));
     }
 
     public Port port(Port.Kind kind, int x, int y){
@@ -122,16 +150,19 @@ public class BuildLayout{
     }
 
     /** Every block it takes, with counts, in the order they first appear. */
-    public OrderedMap<Block, Integer> bill(){
-        OrderedMap<Block, Integer> out = new OrderedMap<>();
-        for(Part p : parts) out.put(p.block, out.get(p.block, 0) + 1);
+    public Seq<PayloadStack> bill(){
+        Seq<PayloadStack> out = new Seq<>();
+        for(Part p : parts){
+            PayloadStack s = out.find(e -> e.item == p.block);
+            if(s == null){
+                out.add(new PayloadStack(p.block, 1));
+            }else{
+                s.amount++;
+            }
+        }
         return out;
     }
 
-    /**
-     * The layout as a schematic: the same blocks, rotations and configs (universal machines carry their recipe, power
-     * nodes their links). Power nodes come last, so their links find the buildings already placed.
-     */
     /** The lower left corner of everything placed: layout tile (x0, y0) is schematic tile (0, 0). */
     public Point2 origin(){
         int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE;
@@ -142,9 +173,13 @@ public class BuildLayout{
         return new Point2(x0, y0);
     }
 
+    /**
+     * The layout as a schematic: the same blocks, rotations and configs (universal machines carry their recipe, power
+     * nodes their links). Power nodes come last, so their links find the buildings already placed.
+     */
     public Schematic schematic(){
         Seq<Schematic.Stile> tiles = new Seq<>();
-        Seq<Part> ordered = parts.copy().sort(p -> p.block instanceof mindustry.world.blocks.power.PowerNode ? 1 : 0);
+        Seq<Part> ordered = parts.copy().sort(p -> p.block instanceof PowerNode ? 1 : 0);
         int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
         for(Part p : parts){
             x0 = Math.min(x0, p.minX());

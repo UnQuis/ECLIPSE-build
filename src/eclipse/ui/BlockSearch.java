@@ -13,6 +13,7 @@ import mindustry.ui.*;
 import mindustry.ui.fragments.*;
 import mindustry.world.*;
 
+import static eclipse.ui.EclipseStyles.*;
 import static mindustry.Vars.*;
 
 /**
@@ -31,7 +32,7 @@ public class BlockSearch{
 
     static TextField field;
     /** The build menu's fields, looked up once in install(). */
-    static java.lang.reflect.Field blockPane, blockTable, menuHoverBlock, selectedBlocks;
+    static PrivateField blockPane, blockTable, menuHoverBlock, selectedBlocks;
     static ScrollPane attachedTo;
     static String shownQuery = "";
 
@@ -55,10 +56,10 @@ public class BlockSearch{
     /** Throws if a game update renamed the build menu's fields this relies on, so the caller can turn it off. */
     public static void install(){
         PlacementFragment frag = ui.hudfrag.blockfrag;
-        blockPane = menuField("blockPane");
-        blockTable = menuField("blockTable");
-        menuHoverBlock = menuField("menuHoverBlock");
-        selectedBlocks = menuField("selectedBlocks");
+        blockPane = new PrivateField(PlacementFragment.class, "blockPane");
+        blockTable = new PrivateField(PlacementFragment.class, "blockTable");
+        menuHoverBlock = new PrivateField(PlacementFragment.class, "menuHoverBlock");
+        selectedBlocks = new PrivateField(PlacementFragment.class, "selectedBlocks");
 
         field = new TextField("");
         field.setMessageText(Core.bundle.get("eclipse-search.blocks"));
@@ -74,7 +75,7 @@ public class BlockSearch{
                 detach(frag);
                 return;
             }
-            ScrollPane pane = get(blockPane, frag);
+            ScrollPane pane = blockPane.get(frag);
             //the menu rebuilt its frame: put the box back on top of the new grid
             if(pane != attachedTo && pane != null && pane.parent instanceof Table column){
                 Cell<?> cell = column.getCell(pane);
@@ -88,14 +89,13 @@ public class BlockSearch{
                 attachedTo = pane;
                 shownQuery = "";
             }
-            Table grid = get(blockTable, frag);
+            Table grid = blockTable.get(frag);
             if(grid == null) return;
             String query = field.getText().trim();
             boolean ours = grid.find(marker) != null;
             if(!query.isEmpty() && (!ours || !query.equals(shownQuery))){
                 fill(frag, grid, query);
             }else if(query.isEmpty() && ours){
-                //search cleared: give the grid back to the current tab
                 shownQuery = "";
                 frag.rebuild();
             }
@@ -131,9 +131,9 @@ public class BlockSearch{
             ImageButton button = grid.button(new TextureRegionDrawable(b.uiIcon), Styles.selecti, () -> pick(b)).size(46f).group(group).name(marker).get();
             button.resizeImage(iconMed);
             button.update(() -> button.setChecked(control.input.block == b));
-            button.hovered(() -> set(menuHoverBlock, frag, b));
+            button.hovered(() -> menuHoverBlock.set(frag, b));
             button.exited(() -> {
-                if(get(menuHoverBlock, frag) == b) set(menuHoverBlock, frag, null);
+                if(menuHoverBlock.get(frag) == b) menuHoverBlock.set(frag, null);
             });
             if((i + 1) % columns == 0) grid.row();
         }
@@ -145,37 +145,9 @@ public class BlockSearch{
         PlacementFragment frag = ui.hudfrag.blockfrag;
         control.input.block = b;
         frag.currentCategory = b.category;
-        ObjectMap<Category, Block> selected = get(selectedBlocks, frag);
+        ObjectMap<Category, Block> selected = selectedBlocks.get(frag);
         if(selected != null) selected.put(b.category, b);
         clear();
-    }
-
-    /** A field of the build menu, made accessible; throws if a game update renamed it. */
-    static java.lang.reflect.Field menuField(String name){
-        try{
-            java.lang.reflect.Field f = PlacementFragment.class.getDeclaredField(name);
-            f.setAccessible(true);
-            return f;
-        }catch(Exception e){
-            throw new RuntimeException(e);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    static <T> T get(java.lang.reflect.Field f, Object o){
-        try{
-            return (T)f.get(o);
-        }catch(IllegalAccessException e){
-            throw new RuntimeException(e);
-        }
-    }
-
-    static void set(java.lang.reflect.Field f, Object o, Object value){
-        try{
-            f.set(o, value);
-        }catch(IllegalAccessException e){
-            throw new RuntimeException(e);
-        }
     }
 
     static void clear(){

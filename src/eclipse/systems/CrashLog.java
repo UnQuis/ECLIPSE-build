@@ -5,14 +5,13 @@ import arc.func.*;
 import arc.struct.*;
 import arc.util.*;
 import eclipse.*;
+import java.text.*;
+import java.util.*;
 import mindustry.core.*;
 import mindustry.ctype.*;
 import mindustry.game.EventType.*;
 import mindustry.gen.*;
-import mindustry.mod.Mods.*;
 import mindustry.world.*;
-
-import java.util.*;
 
 import static mindustry.Vars.*;
 
@@ -73,13 +72,13 @@ public class CrashLog{
         }));
         Events.on(WaveEvent.class, e -> note("wave", null, -1, -1, state.wave));
         Events.on(BlockBuildEndEvent.class, e -> {
-            if(!e.breaking && e.tile != null && isEclipse(e.tile.block())) note("built", e.tile.block(), e.tile.x, e.tile.y, e.config);
+            if(!e.breaking && e.tile != null && EclipseMod.owns(e.tile.block())) note("built", e.tile.block(), e.tile.x, e.tile.y, e.config);
         });
         Events.on(BlockDestroyEvent.class, e -> {
-            if(e.tile != null && isEclipse(e.tile.block())) note("destroyed", e.tile.block(), e.tile.x, e.tile.y, null);
+            if(e.tile != null && EclipseMod.owns(e.tile.block())) note("destroyed", e.tile.block(), e.tile.x, e.tile.y, null);
         });
         Events.on(ConfigEvent.class, e -> {
-            if(e.tile != null && isEclipse(e.tile.block)) note("configured", e.tile.block, e.tile.tileX(), e.tile.tileY(), e.value);
+            if(e.tile != null && EclipseMod.owns(e.tile.block)) note("configured", e.tile.block, e.tile.tileX(), e.tile.tileY(), e.value);
         });
     }
 
@@ -94,7 +93,7 @@ public class CrashLog{
             int[] n = new int[4];
             ContentType[] types = {ContentType.item, ContentType.liquid, ContentType.block, ContentType.unit};
             for(int i = 0; i < types.length; i++){
-                for(Content c : content.getBy(types[i])) if(c instanceof UnlockableContent u && u.name.startsWith("eclipse-")) n[i]++;
+                for(Content c : content.getBy(types[i])) if(c instanceof UnlockableContent u && EclipseMod.owns(u)) n[i]++;
             }
             Log.info("[ECLIPSE] @ on Mindustry @: loaded @ items, @ liquids, @ blocks, @ units in @ ms",
                 version(), Version.combined(), n[0], n[1], n[2], n[3], Time.timeSinceMillis(startMillis));
@@ -115,11 +114,7 @@ public class CrashLog{
         count = Math.min(count + 1, trailSize);
     }
 
-    static boolean isEclipse(@Nullable Block block){
-        return block != null && block.name.startsWith("eclipse-");
-    }
-
-    /** The block written to the log on a crash; public so the headless test can check it. */
+    /** The block written to the log on a crash; public so tests can check it. */
     public static String crashContext(){
         StringBuilder s = new StringBuilder("[ECLIPSE] ===== crash context (Mindustry's own error report follows) =====");
         section(s, "versions", () -> "ECLIPSE " + version() + " on Mindustry " + Version.combined() + ", Java " + System.getProperty("java.version")
@@ -133,13 +128,15 @@ public class CrashLog{
             section(s, "ECLIPSE units", () -> {
                 ObjectIntMap<String> units = new ObjectIntMap<>();
                 Groups.unit.each(u -> {
-                    if(u.type.name.startsWith("eclipse-")) units.increment(u.type.name);
+                    if(EclipseMod.owns(u.type)) units.increment(u.type.name);
                 });
                 return top(units) + " (all units: " + Groups.unit.size() + ", bullets: " + Groups.bullet.size() + ")";
             });
             section(s, "rule tags", () -> {
                 StringBuilder t = new StringBuilder();
-                for(ObjectMap.Entry<String, String> e : state.rules.tags) if(e.key.startsWith("eclipse-")) t.append(t.length() == 0 ? "" : ", ").append(e.key).append('=').append(e.value);
+                for(ObjectMap.Entry<String, String> e : state.rules.tags){
+                    if(e.key.startsWith("eclipse-")) t.append(t.length() == 0 ? "" : ", ").append(e.key).append('=').append(e.value);
+                }
                 return t.length() == 0 ? "none" : t.toString();
             });
         }
@@ -149,7 +146,7 @@ public class CrashLog{
             Entry e = trail[(next - count + i + trailSize) % trailSize];
             s.append("\n    ");
             try{
-                s.append(new java.text.SimpleDateFormat("HH:mm:ss").format(new Date(e.millis))).append(" tick ").append((long)e.tick).append(": ").append(e.what);
+                s.append(new SimpleDateFormat("HH:mm:ss").format(new Date(e.millis))).append(" tick ").append((long)e.tick).append(": ").append(e.what);
                 if(e.block != null) s.append(' ').append(e.block.name).append(" at (").append(e.x).append(", ").append(e.y).append(')');
                 if(e.value != null) s.append(" -> ").append(describe(e.value));
             }catch(Throwable t){
@@ -169,7 +166,7 @@ public class CrashLog{
 
     static String worldSummary(){
         int all = Groups.build.size(), ours = 0;
-        for(Building b : Groups.build) if(isEclipse(b.block)) ours++;
+        for(Building b : Groups.build) if(EclipseMod.owns(b.block)) ours++;
         return "map '" + (state.map == null ? "?" : state.map.name()) + "' " + world.width() + "x" + world.height()
             + ", mode " + state.rules.mode().name()
             + (state.rules.sector == null ? "" : ", sector " + state.rules.sector.name())
@@ -182,7 +179,7 @@ public class CrashLog{
 
     static ObjectIntMap<String> eclipseBuildings(){
         ObjectIntMap<String> out = new ObjectIntMap<>();
-        for(Building b : Groups.build) if(isEclipse(b.block)) out.increment(b.block.name);
+        for(Building b : Groups.build) if(EclipseMod.owns(b.block)) out.increment(b.block.name);
         return out;
     }
 
@@ -211,8 +208,8 @@ public class CrashLog{
     }
 
     static String version(){
-        LoadedMod mod = mods == null ? null : mods.getMod(EclipseMod.class);
-        return mod == null ? "(version unknown)" : mod.meta.version;
+        String v = EclipseMod.version();
+        return v.isEmpty() ? "(version unknown)" : v;
     }
 
     /** One line of the crash context; a part that fails is reported in place, so the rest is still written. */
@@ -252,7 +249,7 @@ public class CrashLog{
         try{
             r.run();
         }catch(Throwable t){
-            Log.err("[ECLIPSE] could not write the " + what + ": @", Strings.getSimpleMessage(t));
+            Log.err("[ECLIPSE] could not write the @: @", what, Strings.getSimpleMessage(t));
         }
     }
 }

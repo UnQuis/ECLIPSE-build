@@ -7,17 +7,20 @@ import arc.math.*;
 import arc.math.geom.*;
 import arc.scene.*;
 import arc.scene.ui.layout.*;
+import arc.struct.*;
 import arc.util.*;
 import arc.util.pooling.*;
 import eclipse.ui.BuildLayout.*;
-import mindustry.content.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
 import mindustry.ui.*;
 import mindustry.world.*;
 import mindustry.world.blocks.distribution.*;
+import mindustry.world.blocks.heat.*;
 import mindustry.world.blocks.liquid.*;
 import mindustry.world.blocks.power.*;
+
+import static eclipse.ui.EclipseStyles.*;
 
 /**
  * Draws a {@link BuildLayout} as an animated picture with the game's own sprites: belts running, the real items
@@ -35,10 +38,29 @@ public class BuildDiagram extends Element{
     public int step;
     public boolean rates = true;
     float ts;
+    final ObjectMap<Block, Sprites> sprites = new ObjectMap<>();
+    final Vec2 pos = new Vec2();
 
     public BuildDiagram(BuildLayout lay, float maxWidth){
         this.lay = lay;
         ts = Mathf.clamp(maxWidth / lay.w, Scl.scl(16f), Scl.scl(48f));
+        for(Part p : lay.parts) if(!sprites.containsKey(p.block)) sprites.put(p.block, new Sprites(p.block));
+    }
+
+    /** A block's extra sprites, looked up once when the diagram is made; null where the block has none. */
+    static class Sprites{
+        final @Nullable TextureRegion rotator, press, glow, heat;
+        /** Conduits: the pipe's floor and its top. */
+        final TextureRegion bottom, top;
+
+        Sprites(Block b){
+            rotator = region(b.name + "-rotator");
+            press = region(b.name + "-press");
+            glow = region(b.name + "-glow");
+            heat = region(b.name + "-heat");
+            bottom = Core.atlas.find("conduit-bottom");
+            top = Core.atlas.find(b.name + "-top-0", "conduit-top-0");
+        }
     }
 
     @Override
@@ -68,9 +90,9 @@ public class BuildDiagram extends Element{
         validate();
         ts = Math.min(width / lay.w, height / lay.h);
         float t = Time.globalTime, sim = t / 60f * slow;
-        Draw.color(Color.valueOf("16161b"), parentAlpha);
+        Draw.color(panel, parentAlpha);
         Fill.crect(x, y, width, height);
-        Draw.color(Color.valueOf("1e1e25"), parentAlpha);
+        Draw.color(raised, parentAlpha);
         for(int i = 0; i <= lay.w; i++) Fill.crect(x + i * ts - 0.5f, y, 1f, height);
         for(int i = 0; i <= lay.h; i++) Fill.crect(x, y + i * ts - 0.5f, width, 1f);
         if(!clipBegin(x, y, width, height)) return;
@@ -83,7 +105,7 @@ public class BuildDiagram extends Element{
         int frame = (int)(t / 4f) % 4;
         for(Part p : lay.parts){
             if(!shown(p.step) || !(p.block instanceof Conveyor)) continue;
-            TextureRegion r = Core.atlas.find(p.block.name + "-0-" + frame);
+            TextureRegion r = ((Conveyor)p.block).regions[0][frame];
             Draw.color(1f, 1f, 1f, parentAlpha);
             Draw.rect(r, tx(p.x + 0.5f), ty(p.y + 0.5f), ts, ts, p.rotation * 90f);
         }
@@ -92,7 +114,6 @@ public class BuildDiagram extends Element{
             if(!shown(p.step) || p.block instanceof Conveyor || p.block instanceof Conduit) continue;
             drawBlock(p, t);
         }
-        //power lasers from each node to what it links
         for(Part p : lay.parts){
             if(!shown(p.step) || !(p.block instanceof PowerNode) || !(p.config instanceof Point2[] links)) continue;
             for(Point2 l : links){
@@ -103,9 +124,8 @@ public class BuildDiagram extends Element{
                 Lines.line(tx(p.x + 0.5f), ty(p.y + 0.5f), tx(o.minX() + o.block.size / 2f), ty(o.minY() + o.block.size / 2f));
             }
         }
-        //the newest parts in step mode
         if(step > 0){
-            Draw.color(Pal.accent, (0.5f + Mathf.absin(t, 5f, 0.45f)) * parentAlpha);
+            Draw.color(accent, (0.5f + Mathf.absin(t, 5f, 0.45f)) * parentAlpha);
             Lines.stroke(2f);
             for(Part p : lay.parts) if(p.step == step) Lines.rect(tx(p.minX()) + 1f, ty(p.minY()) + 1f, p.block.size * ts - 2f, p.block.size * ts - 2f);
         }
@@ -117,20 +137,19 @@ public class BuildDiagram extends Element{
 
     void drawPipe(Part p, float t){
         float cx = tx(p.x + 0.5f), cy = ty(p.y + 0.5f);
-        TextureRegion bottom = Core.atlas.find("conduit-bottom"), top = Core.atlas.find(p.block.name + "-top-0", "conduit-top-0");
+        Sprites s = sprites.get(p.block);
         Draw.color(1f, 1f, 1f, parentAlpha);
-        Draw.rect(bottom, cx, cy, ts, ts, p.rotation * 90f);
+        Draw.rect(s.bottom, cx, cy, ts, ts, p.rotation * 90f);
         if(p.liquid != null){
             boolean across = p.rotation % 2 == 0;
             Draw.color(p.liquid.color, 0.9f * parentAlpha);
             Fill.crect(cx - ts * (across ? 0.5f : 0.15f), cy - ts * (across ? 0.15f : 0.5f), ts * (across ? 1f : 0.3f), ts * (across ? 0.3f : 1f));
-            //bubbles running the way it flows
             Draw.color(Tmp.c1.set(p.liquid.color).lerp(Color.white, 0.55f), 0.85f * parentAlpha);
             float f = (t * 0.03f) % 1f, dx = Geometry.d4x(p.rotation), dy = Geometry.d4y(p.rotation);
             Fill.square(cx + dx * (f - 0.5f) * ts, cy + dy * (f - 0.5f) * ts, ts * 0.08f, 45f);
         }
         Draw.color(1f, 1f, 1f, parentAlpha);
-        Draw.rect(top, cx, cy, ts, ts, p.rotation * 90f);
+        Draw.rect(s.top, cx, cy, ts, ts, p.rotation * 90f);
     }
 
     void drawFlow(Flow f, float sim){
@@ -144,10 +163,10 @@ public class BuildDiagram extends Element{
             float d = (sim - f.offset - i * f.interval) * speed, len = length(path);
             if(d < 0f || d > len) continue;
             Item item = f.items[i % f.items.length];
-            float[] pos = at(path, d);
+            at(path, d, pos);
             float s = ts * 0.55f;
             Draw.color(1f, 1f, 1f, parentAlpha);
-            Draw.rect(item.fullIcon, tx(pos[0]), ty(pos[1]), s, s);
+            Draw.rect(item.fullIcon, tx(pos.x), ty(pos.y), s, s);
         }
     }
 
@@ -157,16 +176,17 @@ public class BuildDiagram extends Element{
         return l;
     }
 
-    static float[] at(float[] p, float d){
+    /** The point `d` along the path, written into `out`. */
+    static Vec2 at(float[] p, float d, Vec2 out){
         for(int i = 2; i < p.length; i += 2){
             float seg = Mathf.dst(p[i - 2], p[i - 1], p[i], p[i + 1]);
             if(d <= seg){
                 float f = seg <= 0f ? 0f : d / seg;
-                return new float[]{Mathf.lerp(p[i - 2], p[i], f), Mathf.lerp(p[i - 1], p[i + 1], f)};
+                return out.set(Mathf.lerp(p[i - 2], p[i], f), Mathf.lerp(p[i - 1], p[i + 1], f));
             }
             d -= seg;
         }
-        return new float[]{p[p.length - 2], p[p.length - 1]};
+        return out.set(p[p.length - 2], p[p.length - 1]);
     }
 
     void drawBlock(Part p, float t){
@@ -175,29 +195,29 @@ public class BuildDiagram extends Element{
         float rot = b.rotate && b.rotateDraw ? p.rotation * 90f : 0f;
         Draw.color(1f, 1f, 1f, parentAlpha);
         Draw.rect(b.fullIcon, cx, cy, size, size, rot);
-        TextureRegion rotator = region(b.name + "-rotator"), press = region(b.name + "-press"), glow = region(b.name + "-glow"), heat = region(b.name + "-heat");
-        if(rotator != null) Draw.rect(rotator, cx, cy, size, size, t * 2f);
-        if(press != null){
+        Sprites s = sprites.get(b);
+        if(s.rotator != null) Draw.rect(s.rotator, cx, cy, size, size, t * 2f);
+        if(s.press != null){
             float down = Mathf.slope(Mathf.curve((t % 120f) / 120f, 0.7f, 1f));
             Draw.color(Tmp.c1.set(Color.white).mul(1f - 0.18f * down), parentAlpha);
-            Draw.rect(press, cx, cy, size * (1f - 0.07f * down), size * (1f - 0.07f * down));
+            Draw.rect(s.press, cx, cy, size * (1f - 0.07f * down), size * (1f - 0.07f * down));
         }
-        if(glow != null){
+        if(s.glow != null){
             Draw.blend(Blending.additive);
-            Draw.color(Pal.accent, (0.35f + Mathf.absin(t, 8f, 0.35f)) * parentAlpha);
-            Draw.rect(glow, cx, cy, size, size);
+            Draw.color(accent, (0.35f + Mathf.absin(t, 8f, 0.35f)) * parentAlpha);
+            Draw.rect(s.glow, cx, cy, size, size);
             Draw.blend();
         }
-        if(heat != null && b instanceof mindustry.world.blocks.heat.HeatProducer){
+        if(s.heat != null && b instanceof HeatProducer){
             Draw.blend(Blending.additive);
-            Draw.color(Color.valueOf("ff9a3c"), (0.55f + Mathf.absin(t, 10f, 0.3f)) * parentAlpha);
-            Draw.rect(heat, cx, cy, size, size, rot);
+            Draw.color(orange, (0.55f + Mathf.absin(t, 10f, 0.3f)) * parentAlpha);
+            Draw.rect(s.heat, cx, cy, size, size, rot);
             Draw.blend();
         }
         //rotating machines face up in the picture: mark the front
         if(b.rotate && !b.rotateDraw && !(b instanceof Conveyor)){
             float fy = cy + size / 2f + ts * 0.12f;
-            Draw.color(Pal.accent, parentAlpha);
+            Draw.color(accent, parentAlpha);
             Fill.tri(cx - ts * 0.25f, fy, cx + ts * 0.25f, fy, cx, fy + ts * 0.3f);
         }
     }
@@ -210,13 +230,13 @@ public class BuildDiagram extends Element{
         Font font = Fonts.outline;
         GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
         float scale = Mathf.clamp(ts / Scl.scl(40f), 0.55f, 0.85f);
-        font.getData().setScale(scale * Scl.scl(1f) / Scl.scl(1f));
+        font.getData().setScale(scale);
         layout.setText(font, l.text);
         float w = layout.width + ts * 0.35f, h = layout.height + ts * 0.3f;
-        float lx = l.align < 0 ? tx(l.x) - w : l.align == 0 ? tx(l.x) - w / 2f : tx(l.x), ly = ty(l.y) - h / 2f;
+        float lx = l.anchor == Label.Anchor.end ? tx(l.x) - w : l.anchor == Label.Anchor.middle ? tx(l.x) - w / 2f : tx(l.x), ly = ty(l.y) - h / 2f;
         lx = Mathf.clamp(lx, x + 2f, x + width - w - 2f);
         ly = Mathf.clamp(ly, y + 2f, y + height - h - 2f);
-        Color c = l.kind == 1 ? WikiUI.heat : l.kind == 2 ? Pal.accent : WikiUI.cyan;
+        Color c = l.kind == Label.Kind.heat ? heat : l.kind == Label.Kind.power ? accent : cyan;
         Draw.color(0.04f, 0.04f, 0.06f, 0.86f * parentAlpha);
         Fill.crect(lx, ly, w, h);
         Draw.color(c, parentAlpha);
@@ -238,7 +258,7 @@ public class BuildDiagram extends Element{
         if(p == null || !shown(p.step) || p.info.isEmpty()) return;
         Font font = Fonts.def;
         GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
-        String[] lines = p.info.split("\n");
+        String[] lines = p.lines();
         font.getData().setScale(0.85f);
         float w = 0f, lh = font.getLineHeight();
         for(String s : lines){
@@ -251,13 +271,12 @@ public class BuildDiagram extends Element{
         if(by < y) by = y + m.y + Scl.scl(12f);
         Draw.color(0.04f, 0.04f, 0.06f, 0.95f * parentAlpha);
         Fill.crect(bx, by, bw, bh);
-        Draw.color(Pal.accent, parentAlpha);
+        Draw.color(accent, parentAlpha);
         Lines.stroke(2f);
         Lines.rect(bx, by, bw, bh);
-        //the tile itself, outlined
         Lines.rect(tx(p.minX()), ty(p.minY()), p.block.size * ts, p.block.size * ts);
         for(int i = 0; i < lines.length; i++){
-            font.setColor(i == 0 ? Pal.accent : Color.white);
+            font.setColor(i == 0 ? accent : Color.white);
             font.draw(lines[i], bx + pad, by + bh - pad - i * lh);
         }
         font.getData().setScale(1f);

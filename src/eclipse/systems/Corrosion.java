@@ -3,7 +3,9 @@ package eclipse.systems;
 import arc.*;
 import arc.math.*;
 import arc.util.*;
-import eclipse.type.*;
+import eclipse.*;
+import eclipse.content.machines.*;
+import eclipse.content.materials.*;
 import mindustry.content.*;
 import mindustry.game.EventType.*;
 import mindustry.gen.*;
@@ -31,7 +33,7 @@ public class Corrosion{
     }
 
     public static boolean resistant(Block block){
-        return block.name.startsWith("eclipse-") || block == Blocks.platedConduit || block.buildVisibility == BuildVisibility.sandboxOnly;
+        return EclipseMod.owns(block) || block == Blocks.platedConduit || block.buildVisibility == BuildVisibility.sandboxOnly;
     }
 
     static void update(){
@@ -45,7 +47,7 @@ public class Corrosion{
             //damage on the server only (clients get it through the game's health sync); effects are never sent over the
             //network, so every client shows its own
             if(!net.client()) b.damage(b.maxHealth * damagePerSecond * interval / 60f);
-            if(!headless && Mathf.chance(0.35)) eclipse.content.Polish.corrode.at(b.x + Mathf.range(b.block.size * 3f), b.y + Mathf.range(b.block.size * 3f), 0f, b.liquids.current().color);
+            if(!headless && Mathf.chance(0.35)) Polish.corrode.at(b.x + Mathf.range(b.block.size * 3f), b.y + Mathf.range(b.block.size * 3f), 0f, b.liquids.current().color);
         });
     }
 }

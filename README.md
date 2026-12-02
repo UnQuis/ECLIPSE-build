@@ -1,104 +1,154 @@
 <p align="center">
-  <img src="docs/images/banner.png" width="420" alt="ECLIPSE — a new era of industry">
+  <img src="docs/images/banner.png" width="420" alt="ECLIPSE">
 </p>
 
-<p align="center">
-  <b>A Mindustry mod that turns Serpulo and Erekir into a deep industrial game.</b><br>
-  Universal machines on power tiers, machine parts built from bolts and motors, real chemistry, new metals,
-  upgrade modules you manufacture yourself,
-  robots, smarter logistics, 19 new turrets, three enemy factions that join your waves and three new planets to fight them on.
-</p>
+ECLIPSE is a large industry mod for Mindustry. It replaces the short vanilla production chains with long ones. Ore is
+crushed or leached into metal, the metal is pressed into plates, rods and wire, those become bolts, springs and motors,
+and the motors go into the buildings you actually want. On the way there is real chemistry, heat, power tiers and acid
+that eats through ordinary pipes.
 
-<p align="center">
-  <b>139 buildings · 19 turrets · 92 new materials · 29 liquids and gases · 70 upgrade modules · 30 units · 8 ores</b>
-</p>
+There is a war side too: 19 new turrets, two new unit lines, three enemy factions that join your waves, and a planet
+for each of them.
 
-<p align="center">
-  <a href="https://github.com/palle00/ECLIPSE-build/releases/latest"><b>⬇ Download the latest release</b></a>
-</p>
+All in all it adds 139 buildings, 92 materials, 29 liquids and gases, 70 upgrade modules, 30 units and 8 ores.
+
+**[Download the latest release](https://github.com/palle00/ECLIPSE-build/releases/latest)** &nbsp;·&nbsp;
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838312796) &nbsp;·&nbsp;
+[Discord](https://discord.gg/tbeqDZed2) &nbsp;·&nbsp; [Report a bug](https://github.com/palle00/ECLIPSE-build/issues)
 
 ![A night-time ECLIPSE base](docs/images/hero-night.png)
 
-## Install
+## Installing
 
-Requires **Mindustry v8 (build 160 or newer)**. Works on PC (Steam and non-Steam) and Android.
+You need Mindustry v8, build 160 or newer. ECLIPSE runs on PC (Steam or not) and on Android. iOS can't load Java mods,
+so it doesn't run there.
 
-- **In-game:** Mods → Browse → search for **ECLIPSE**.
-- **Manual:** download `Eclipse.jar` from [Releases](https://github.com/palle00/ECLIPSE-build/releases/latest), then Mods → Import Mod → Import File.
-- **Steam:** subscribe to ECLIPSE on the Steam Workshop.
+There are three ways to get it:
 
-Everything works in **the Serpulo campaign, free play and custom games on any Serpulo map**: new ores appear on generated sectors and on the premade custom-game maps. Three new ECLIPSE planets share Serpulo's research (see [Enemy factions](#enemy-factions)).
+1. In the game, open Mods → Browse and search for ECLIPSE.
+2. Download `Eclipse.jar` from [Releases](https://github.com/palle00/ECLIPSE-build/releases/latest), then use
+   Mods → Import Mod → Import File.
+3. On Steam, subscribe to ECLIPSE on the [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3838312796).
 
-## Made to look like Mindustry
+Restart the game after installing. To update, do the same again with the new version; your saves carry over.
 
-Every ECLIPSE sprite is drawn in vanilla's own pixel style, and every machine is shaped by what it does: you can tell a press from an extruder, a distillation column from a reactor, a cargo drone from a repair drone at a glance. Machines move while they work: presses stamp, rotors turn, crucibles glow, heat shows on the side that receives it.
+ECLIPSE works in the Serpulo campaign, on Erekir, on its own three planets and in custom games on any Serpulo map.
+New sectors and the premade maps get the new ores when you first play them, so you can add it to a campaign you
+already started.
+
+## Getting started
+
+The mod comes with its own wiki. Open it from the pause menu (or press I over any ECLIPSE block on desktop) and start
+with the Getting Started guide. Its checklists tick themselves off as you build, so it doubles as a to-do list.
+
+A good first order:
+
+1. Build a Gear Press and an Extruder. Gears and wire are in almost every early ECLIPSE building.
+2. Put a Rivet at each entrance. It is a tiny gatling that fires faster the longer it keeps shooting.
+3. Drop a Flow Meter into any belt to see how many items per second pass through it.
+4. Once titanium flows, add a Metal Press, a Lathe and an Assembler for the parts the mid game is built from.
+
+When something stops, the machine tells you why ("Brine has nowhere to go", "No heat", "Underpowered: needs 480/s").
+The production panel (O, or the button in the wiki) shows what your base makes and uses, what runs short and which
+machines are stuck. K marks every stopped machine on the map.
+
+All of the mod's options are under Settings → ECLIPSE.
+
+## Production
+
+Most machines are universal. One Gear Press makes every gear, one Assembler every part, one Electrolyzer everything
+that needs electrolysis. Tap the machine and pick what it should make.
+
+Every recipe belongs to one of five power tiers, from 30 to 7680 power/s. A machine that gets less than its tier needs
+stops instead of running slower. If you can afford the power, you can overclock it to 2, 4 or 8 times the speed.
+
+The chemistry follows real processes and their ratios, so it has byproducts as well. Neutralised acid becomes brine for
+the Electrolyzer, captured CO₂ becomes soda ash for glass, and anything you leave lying around backs up until the line
+stalls. Machines with more than one liquid output always send each liquid out of the same side.
+
+Some other things you will run into:
+
+- Metal and glass come out of the furnaces hot and have to go through a Vacuum Freezer before you can use them.
+- Acids and chlorine corrode ordinary conduits, so they need polymer or plated ones.
+- Furnaces and reactors run on heat from heaters, geothermal taps or a fission reactor. Heat can be passed along with
+  heat exchangers and kept in thermal storage.
+- The new ore veins are real minerals: pentlandite, chromite, cobaltite, wolframite, molybdenite, sperrylite and
+  bauxite. Crushing gives 1 metal per ore, flotation 1.5 plus byproducts, and leaching 2. Scrap can be washed for
+  metals on any map.
+- Power goes from fuel cells, methane turbines and biofuel engines up through solar farms and combined-cycle turbines
+  to fission, breeder and fusion reactors. At the very end is the World Engine, which is built in six stages.
+- The Lattice Drill spreads over a whole ore patch and mines all of it through one building. Coolant speeds it up, by
+  up to 2.65x with liquid nitrogen.
+- A Component Depot keeps your core stocked with parts, so you don't run out halfway through building something.
+
+The sprites are drawn in vanilla's pixel style, and machines are animated while they work.
 
 ![ECLIPSE machines](docs/images/smelting.png)
-
-## Industry with depth
-
-- **Universal machines.** One Gear Press makes every gear, one Assembler every part, one Electrolyzer every electrolysis. Tap a machine to pick a recipe; hover a choice to see what it needs.
-- **Power tiers and overclocking.** Every recipe needs its tier's power in full (30 to 7680 power/s) or the machine stops. Overclock a machine for double, quadruple or eight times the speed, at a steep power price.
-- **Crafting depth.** Metal is pressed into plates, extruded into rods and wire, turned into bolts, rings and springs, and assembled with resistors and transistors into motors, pumps, pistons and sensors, before it becomes the pressure casings, bearings and frames buildings are made of. A Component Depot keeps your core stocked so you can always build.
-- **Real chemistry.** Haber-Bosch, Ostwald, chlor-alkali, Bayer, Hall-Héroult, Kroll and more, with real ratios and byproducts: neutralized acid becomes brine for the electrolyzer, captured CO₂ becomes soda ash for glass. Machines with several outputs send each liquid out of a fixed side.
-- **Hot metals.** Metal and glass from the furnaces come out glowing and must be cooled in a Vacuum Freezer before use.
-- **Corrosion.** Acids and chlorine eat through ordinary conduits. Pipe them in polymer or metal conduits, and deal with your waste, or it stalls production.
-- **Heat.** Furnaces and reactors need heat from heaters, geothermal taps or a fission reactor. Route it with heat exchangers and buffer it in thermal storage.
-- **New metals.** The veins hold real ore minerals (pentlandite, chromite, cobaltite, wolframite, molybdenite, sperrylite, bauxite). Crush them for 1 metal per ore, float them for 1.5 with byproducts, or leach them for 2, with cobalt and platinum out of nickel ore. Or wash metals out of scrap on any map. Smelt superalloy, tungsten carbide and surge superalloy.
-- **Power.** Fuel cells, methane turbines, biofuel engines, solar farms, combined-cycle turbines, steam turbines on a fission or breeder reactor, a fusion reactor fuelled by deuterium and lithium, four kinds of batteries, and the World Engine, a six-stage megaproject.
-- **Lattice Drill.** An endgame drill that outlines its whole ore patch and mines all of it through one building. Pipe in coolant to speed it up, up to 2.65x with liquid nitrogen.
 
 | Chemistry | Fission power |
 |---|---|
 | ![Chemistry](docs/images/chemistry.png) | ![Fission reactor](docs/images/fission.png) |
-| **Components** | **Lattice Drill** |
+| Components | Lattice Drill |
 | ![Component production](docs/images/components.png) | ![Lattice Drill](docs/images/lattice.png) |
 
-## Upgrade modules
+### Upgrade modules
 
-Upgrade any machine, vanilla or ECLIPSE, without replacing it. Manufacture modules as real items, belt them to a coupler next to the machine and insert them: faster production, lower power use, more output, recycled inputs, faster drills, turret damage, accuracy and rapid fire. Five tiers, up to legendary modules powered by rare aetherite crystals. Diminishing returns and exclusive pairs keep it a puzzle, not a stack.
+Modules are items you make in your factory and belt into a coupler placed next to a machine, vanilla or ECLIPSE. They
+can make it faster, use less power, give more output or recycle part of its inputs, and there are drill and turret
+modules too. There are five tiers, and the top ones run on aetherite crystals. Each extra module of the same kind
+counts for half as much as the one before, and some can't be used together, so you have to think about which ones go
+where.
 
-## Logistics and robots
+### Logistics
 
-- Sorters with rules, priority mergers, ratio splitters, line balancers, buffers with reserves, batch gates and smart unloaders. Routers that never lose or duplicate an item.
-- Belts up to 60 items/s and conduits up to 6000 liquid/s, and the vanilla junction, bridge and phase conveyor keep up with them.
-- **Flow Meter:** a cheap belt block with an LCD showing items per second, readable by logic processors, per material.
-- **Robot Dispatch Hub:** logistics, repair and shield drones you assign to jobs.
+Sorters with rules, priority mergers, ratio splitters, line balancers, buffers that keep a reserve, batch gates and
+smart unloaders. The routers never lose or duplicate items. Belts go up to 60 items/s and conduits up to 6000
+liquid/s, and the vanilla junction, bridge and phase conveyor are sped up to match.
 
-## 19 new turrets, one for every stage of the game
+The Robot Dispatch Hub sends logistics, repair and shield drones to jobs you give them, and logic processors can read
+ECLIPSE machines, set their recipe and overclock, and look up recipes.
+
+## Turrets
 
 ![ECLIPSE turrets and walls](docs/images/gallery-turrets-and-walls.png)
 
 | Turret | What it does |
 |---|---|
-| **Rivet** | A tiny gatling that fires up to three times faster the longer it keeps shooting. |
-| **Sickle** | Throws a sawblade that flies out and comes back, cutting through ground units both ways. |
-| **Minelayer** | Lobs mines onto the enemy's path. |
-| **Acid Mortar** | Long-range acid shells that etch armour and leave corrosive pools. |
-| **Heat Lance** | A beam powered by heat instead of electricity. |
-| **Tremor** | Slams the ground: a shockwave that throws enemies back and slows them. |
-| **Jammer** | Slows the weapons of every enemy in range. |
-| **Piledriver** | A carbide slug that punches through three tanks in a line. |
-| **Bombard** | Siege mortar with the longest range of any turret, but a blind spot around itself. |
-| **Primer** + **Stardust Launcher** | The Supernova: the Launcher scatters clouds of almost any item, the Primer pulls them into one blast that grows with every cloud. |
-| **Sonar** | Finds the Tide's submerged submarines so your turrets can hit them. |
-| **Payload Catapult** | Throws whole blocks: a container of blast compound, a tank of oil, a charged battery. They blow up where they land. |
-| **Kestrel** | Guided interceptors that always go for the strongest aircraft. |
-| **Thunderhead** | Chain lightning that jumps through a whole flock. |
-| **Cloudbreaker** | Fills the sky around it with floating mines. |
-| **Apiary** | Launches drones that circle the enemy and shoot ground and air alike. |
-| **Event Horizon** | Fires a singularity that drags every enemy together, then collapses in a huge blast. |
-| **Orbital Weapons Platform** | Calls down a strike anywhere within 150 blocks. |
+| Rivet | A tiny gatling that fires up to three times faster the longer it keeps shooting. |
+| Sickle | Throws a sawblade that flies out and comes back, cutting ground units both ways. |
+| Minelayer | Lobs mines onto the enemy's path. |
+| Acid Mortar | Long-range acid shells that etch armour and leave corrosive pools. |
+| Heat Lance | A beam that runs on heat instead of electricity. |
+| Tremor | Slams the ground, throwing enemies back and slowing them down. |
+| Jammer | Slows the weapons of every enemy in range. |
+| Piledriver | Fires a carbide slug that goes through three tanks in a row. |
+| Bombard | A siege mortar with the longest range of any turret, but it can't hit anything close to it. |
+| Primer + Stardust Launcher | Together they make the Supernova. The Launcher scatters clouds of almost any item and the Primer pulls them into one blast that grows with every cloud. |
+| Sonar | Finds the Tide's submarines underwater so your other turrets can hit them. |
+| Payload Catapult | Throws whole blocks, like a container of blast compound or a charged battery, which blow up where they land. |
+| Kestrel | Guided interceptors that go after the strongest aircraft first. |
+| Thunderhead | Chain lightning that jumps through a whole flock. |
+| Cloudbreaker | Fills the sky around it with floating mines. |
+| Apiary | Launches drones that circle the enemy and shoot at ground and air. |
+| Event Horizon | Fires a singularity that pulls enemies together and then collapses in a big explosion. |
+| Orbital Weapons Platform | Calls down a strike anywhere within 150 blocks. |
 
-## Defense and war
+Vanilla turrets get new ammunition as well: armour-piercing carbide rounds, sulfur shells that etch armour, and EMP
+shells that slow every weapon in the blast. Every turret, vanilla ones included, shows its DPS, kills and total damage.
 
-- **New ammunition** for vanilla turrets: armour-piercing carbide, armour-etching sulfur and EMP shells.
-- **Two new unit lines** built in the vanilla factories: tanks from Reaper to Colossus, strike aircraft from Wraith to Leviathan, plus a one-per-team Dreadnought titan and an Electronic Warfare Drone that slows enemy turrets.
-- **Two new cores** after the Nucleus: Core: Bastion and Core: Citadel, with more storage, a higher unit cap, a built-in power node and their own builders, Delta and Epsilon.
-- **Wave intelligence:** see exactly what the next wave holds, show it on logic displays, delay it, shield your units, repair key buildings.
-- **Every turret shows its DPS, kills and damage done**, vanilla ones too.
+## Units and defence
 
-| Units | Defense |
+There are two new unit lines from the vanilla factories: tanks from Reaper to Colossus, and strike aircraft from Wraith
+to Leviathan. On top of those come the Dreadnought, a titan you can only have one of per team, and an Electronic
+Warfare Drone that slows down enemy turrets.
+
+After the Nucleus come two more cores, Bastion and Citadel. They hold more, raise the unit cap, work as a power node and
+bring their own builders.
+
+Wave intelligence buildings tell you exactly what the next wave holds (logic displays can show it too), and others
+delay the wave, shield your units or repair important buildings.
+
+| Units | Defence |
 |---|---|
 | ![ECLIPSE units](docs/images/gallery-units.png) | ![A defended base](docs/images/defense.png) |
 
@@ -106,35 +156,65 @@ Upgrade any machine, vanilla or ECLIPSE, without replacing it. Manufacture modul
 
 Custom games and campaign sectors with waves get three factions on top of the map's own waves:
 
-- **The Swarm** on every 2nd wave: self-repairing biological machines that split and breed.
-- **The Dominion** on every 3rd: few, heavily armoured units with shields.
-- **The Tide** on every 5th: amphibious boats that cross water and land, each spraying a liquid that sets up a reaction for the others. On maps with a spawn point at sea it also sends submarines that can't be hit under water until a Sonar finds them.
+- The Swarm comes every 2nd wave. Biological machines that repair themselves, split and breed.
+- The Dominion comes every 3rd wave, with a few heavily armoured units behind shields.
+- The Tide comes every 5th wave. Its boats cross both water and land, and each one sprays a liquid that sets up a
+  reaction for the others. If the map has a spawn point at sea it also sends submarines, which can't be hit underwater
+  until a Sonar has found them.
 
-**The ECLIPSE:** every 5th wave may bring an eclipse, more likely the longer the game goes on. The sky darkens, and until the next wave every enemy is tougher and hits harder.
+Every 5th wave can also bring an eclipse, and the chance grows the longer the game goes on. The sky goes dark, and
+until the next wave every enemy is tougher and hits harder.
 
-**Three new planets**, one per faction, share Serpulo's research and are reached by launching from Serpulo: **Tide**, an ocean world of islands; **Hive**, a spore jungle; **Ironhold**, an industrial wasteland. Each has its own ground, cliffs and plants, and is attacked only by its own faction.
+## Planets
 
-**On Erekir** the factions join Erekir's waves too, three times as tough to match Erekir's stronger defences.
+Each faction has a planet of its own, reached by launching from Serpulo and sharing Serpulo's research. Tide is an ocean
+of islands, Hive is a spore jungle and Ironhold is an industrial wasteland. Each has its own ground, cliffs and plants,
+and only its own faction attacks there.
 
-## Made to be learned
+On Erekir you can research and build ECLIPSE along with the Serpulo basics it depends on. Erekir maps get copper, lead,
+titanium, coal, scrap and the ECLIPSE ores the first time they load, and the factions join Erekir's waves at three
+times their usual strength.
 
-- **ECLIPSE Wiki** in the pause menu, or press **I** over any ECLIPSE block or unit. Every page has a header with the key facts and tabs instead of one long scroll; recipes are cards with the rate of every input and output. Search knows recipes: type a material to see its ore, what makes it and what uses it. Pin the pages you use, go back and forward like a browser.
-- **Build examples:** every machine shows animated, ratio-correct builds with the real items riding the belts, liquids in their pipes, heaters on the right sides and a rate on every belt. Hover anything to see what it carries, step through the build, and press **Build this** to put it on your cursor as a schematic. Furnaces whose metal comes out hot also show the full line, as many furnaces as one Vacuum Freezer keeps up with.
-- **Chain tab** on every item: the whole production chain drawn as a flow down to raw materials, with how many machines it takes and the power the grid needs.
-- **Getting Started** in chapters, with checklists that tick themselves from your base. Over a stopped machine, **I** opens its page with why it stopped and how to fix it.
-- **Comparison tables** in the wiki: generators, turrets and units side by side, read from the game data.
-- Machines tell you **why they stopped** ("Brine has nowhere to go", "No heat", "Underpowered: needs 480/s"). Press **K** to mark every stopped machine on the map.
-- **Production panel** (**O**, or from the wiki): what needs attention (stopped machines and why, shortages, power), how much of every item and liquid your base makes and uses and which machines do it, and what a chain still needs built.
-- A **search box** above the build menu finds any block by name.
-- Placement hints show liquid output sides, how much heat a heater delivers, and how many machines it takes to feed the one you are placing.
-- **Logic:** processors can read ECLIPSE machines (status, recipe, overclock, heat, pressure, the next wave...) with `esensor`, set overclock, recipe or the Orbital Platform's target with `econtrol`, and look up recipes with `recipe`. Every block's wiki page lists what it answers, and a Logic guide has ready-to-paste programs.
-- **Upgrade Section:** hold Alt with a better belt, conduit or wall selected to upgrade a whole connected line at once.
-- A new **ECLIPSE main menu**: Continue your last game in one click, a Play panel with your planets and recent saves, the wiki, news and tips; the eclipse forms while the game loads.
-- A **Showcase** custom map with every ECLIPSE block running side by side, and a numbered tour.
+## Phones
 
-| In-game wiki | Main menu |
-|---|---|
-| ![ECLIPSE wiki](docs/images/wiki.png) | ![ECLIPSE main menu](docs/images/menu.png) |
+ECLIPSE is made to be played on Android held upright. Machine menus stay on screen, and the screens you would open with
+a key on desktop have buttons: the wiki is in the pause menu, and the production panel and the stopped-machine marks
+are reached from the wiki. The Upgrade Section shortcut and the placement hints are desktop only.
+
+## Multiplayer
+
+Multiplayer works. Everyone needs the same version of ECLIPSE as the host. Acid corrosion hasn't been tested with real
+players yet, so tell me if anything about it goes out of sync.
+
+## Translations
+
+ECLIPSE follows the game's language when there is a translation for it. So far there is Russian, made by a player.
+Settings → ECLIPSE → Language picks a different one, and the change applies the next time you start the game.
+
+To translate ECLIPSE into your language, copy
+[`assets/Languages/translation_blueprint.properties`](assets/Languages/translation_blueprint.properties) to
+`bundle_<language code>.properties` (for example `bundle_de.properties`) and translate the text after each `=`. The
+file explains the rest. Anything you don't translate stays in English, so partial translations are welcome too. Send it
+in an [issue](https://github.com/palle00/ECLIPSE-build/issues) or on [Discord](https://discord.gg/tbeqDZed2).
+
+## Good to know
+
+- Since 1.0, ECLIPSE uses vanilla tungsten and carbide instead of its own. Saves from older versions keep the tungsten
+  and carbide they had.
+- Balance is still being tuned. Feedback is very welcome, on [Discord](https://discord.gg/tbeqDZed2) or in
+  [Issues](https://github.com/palle00/ECLIPSE-build/issues).
+
+## Reporting a bug
+
+Open an [issue](https://github.com/palle00/ECLIPSE-build/issues) and say what you were doing when it happened. If the
+game crashed or something broke, attach `last_log.txt`: in the game go to Settings → Game Data → Open Data Folder.
+ECLIPSE writes its own notes into that log (versions, the map, the last things built), which makes most problems much
+quicker to track down.
+
+## For modders
+
+The [developer docs](docs/README.md) explain how the code is organised and how to add machines, turrets, units,
+modules and planets.
 
 ## Everything in the mod
 
@@ -144,15 +224,6 @@ Custom games and campaign sectors with waves get three factions on top of the ma
 ![All ECLIPSE content](docs/images/content.png)
 
 </details>
-
-## Good to know
-
-- Requires Mindustry v8 (build 160 or newer). Java mod.
-- Serpulo, Erekir and the three ECLIPSE planets. On Erekir, ECLIPSE and the Serpulo basics it needs can be researched and built, and Erekir maps get copper, lead, titanium, coal, scrap and the ECLIPSE ores on their first load.
-- ECLIPSE uses vanilla tungsten and carbide (it had its own before 1.0); saves from older versions keep their tungsten and carbide.
-- Every ECLIPSE option is in **Settings → ECLIPSE**, also reachable from the new pause menu.
-- Multiplayer works, but acid corrosion has not been tested with real players yet.
-- Balance is still being tuned. Feedback and bug reports are very welcome in [Issues](https://github.com/palle00/ECLIPSE-build/issues).
 
 ## License
 

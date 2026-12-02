@@ -6,6 +6,8 @@ import arc.graphics.Camera;
 import arc.graphics.g2d.*;
 import arc.math.*;
 import arc.util.*;
+import eclipse.setup.*;
+import eclipse.ui.*;
 import mindustry.game.EventType.*;
 import mindustry.game.Rules.*;
 import mindustry.gen.*;
@@ -20,7 +22,7 @@ import static mindustry.Vars.*;
  * from wave 200 ({@link #chance}). The sky darkens and the main menu's eclipse hangs over
  * the map.
  * The server decides and applies it (team rules, so it saves with the map); clients see it through the synced rules.
- * In PvP only when the wave team owns no core ({@link eclipse.content.Factions#neutralWaves}).
+ * In PvP only when the wave team owns no core ({@link eclipse.setup.FactionWaves#neutralWaves}).
  */
 public class EclipseEvent{
     public static final String activeTag = "eclipse-eclipse";
@@ -36,7 +38,7 @@ public class EclipseEvent{
         Events.run(Trigger.update, () -> {
             boolean now = state.isGame() && active();
             shade = Mathf.approachDelta(shade, now ? 1f : 0f, 1f / 180f);
-            if(now != wasActive && !headless && state.isGame() && eclipse.ui.EclipseSettings.announce()){
+            if(now != wasActive && !headless && state.isGame() && EclipseSettings.announce()){
                 ui.showInfoToast(now ? Core.bundle.format("eclipse-eclipse.start", Strings.autoFixed(strength(), 2)) : Core.bundle.get("eclipse-eclipse.end"), 6f);
             }
             wasActive = now;
@@ -66,7 +68,7 @@ public class EclipseEvent{
     static void onWave(){
         if(net.client()) return;
         end(); //an eclipse lasts until the next wave (also when waves stopped being eligible meanwhile)
-        if(state.rules.editor || !eclipse.content.Factions.neutralWaves()) return;
+        if(state.rules.editor || !FactionWaves.neutralWaves()) return;
         int wave = state.wave - 1; //the wave that just arrived (as the HUD counted it); its spawn index is wave - 1
         if(wave > 0 && wave % every == 0 && Mathf.chance(chance(wave))) start(wave);
     }
@@ -104,11 +106,11 @@ public class EclipseEvent{
         if(shade < 0.01f) return;
         Camera cam = Core.camera;
         Draw.z(Layer.weather + 1f);
-        Draw.color(sky, 0.5f * shade * eclipse.ui.EclipseSettings.darkness.fraction()); //the Eclipse darkness setting
+        Draw.color(sky, 0.5f * shade * EclipseSettings.darkness.fraction());
         Fill.rect(cam.position.x, cam.position.y, cam.width, cam.height);
         //one screen pixel in world units, so the rings and rim keep the menu's line widths at any zoom
         float px = cam.width / Core.graphics.getWidth();
-        eclipse.ui.MenuBackdrop.drawEclipse(cam.position.x + cam.width * 0.32f, cam.position.y + cam.height * 0.3f,
+        EclipseArt.drawEclipse(cam.position.x + cam.width * 0.32f, cam.position.y + cam.height * 0.3f,
             Math.min(cam.width, cam.height) * 0.07f, Time.time, shade, px);
         Draw.reset();
     }

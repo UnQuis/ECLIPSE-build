@@ -1,0 +1,107 @@
+package eclipse.content.materials.acids;
+
+import arc.graphics.*;
+import eclipse.content.materials.*;
+import eclipse.content.materials.nitrogenchemistry.*;
+import eclipse.content.materials.nuclear.*;
+import eclipse.content.materials.water.*;
+import eclipse.defs.*;
+import mindustry.content.*;
+import mindustry.type.*;
+
+/** The chlor-alkali process and acids: chlorine, sodium hydroxide, hydrochloric, sulfuric and nitric-hydrochloric acid, and acidic waste. */
+public class Acids extends MaterialFamily{
+    public static Liquid chlorine, sodiumHydroxide, hydrochloricAcid, sulfuricAcid, aquaRegia, acidicWaste;
+
+    public Acids(){
+        text("chlorine", "Chlorine",
+            "A toxic, corrosive gas produced from brine. Combined with hydrogen to make hydrochloric acid. [scarlet]Corrodes ordinary liquid blocks; use polymer conduits and tanks.[]", """
+            A toxic gas from the Electrolyzer. It becomes hydrochloric acid, the polymer catalyst, epoxy and titanium from sand.
+            [scarlet]Corrosive:[] polymer conduits only.
+            """);
+        text("sodium-hydroxide", "Sodium Hydroxide",
+            "A strong alkali from the chlor-alkali process. Neutralizes acidic waste. [scarlet]Corrodes ordinary liquid blocks; use polymer conduits and tanks.[]", """
+            A strong alkali from the Electrolyzer. It neutralizes acidic waste, refines alumina, scrubs flue gas and makes soda ash for glass without lead.
+            [scarlet]Corrosive.[]
+            """);
+        text("hydrochloric-acid", "Hydrochloric Acid",
+            "A strong acid. Dissolves metals out of scrap. Corrosive to units. [scarlet]Corrodes ordinary liquid blocks; use polymer conduits and tanks.[]", """
+            A strong acid made by burning hydrogen in chlorine. It dissolves metals out of scrap, purifies silicon and etches circuit boards.
+            [scarlet]Corrosive:[] carry it only in polymer or ECLIPSE metal conduits.
+            """);
+        text("sulfuric-acid", "Sulfuric Acid",
+            "The workhorse of heavy chemistry. Used as battery electrolyte. Corrosive to units. [scarlet]Corrodes ordinary liquid blocks; use polymer conduits and tanks.[]", """
+            Sulfur burned in oxygen and absorbed in water. Batteries, metal leaching, fertilizer, the Mineral Separator and electrowinning use it. Its plant gives off waste heat you can recover.
+            [scarlet]Corrosive.[]
+            """);
+        text("aqua-regia", "Aqua Regia",
+            "A mixture of hydrochloric and nitric acid, the only acid that dissolves platinum. [scarlet]Corrodes ordinary liquid blocks; use polymer conduits and tanks.[]", """
+            Hydrochloric and nitric acid mixed; the only acid that dissolves platinum. The Platinum Refinery uses it.
+            [scarlet]Corrosive.[]
+            """);
+        text("acidic-waste", "Acidic Waste",
+            "Spent acid from metal leaching. Must be neutralized or it will back up and stall production. [scarlet]Corrodes ordinary liquid blocks; use polymer conduits and tanks.[]", """
+            Spent acid from leaching, etching, electrowinning and reprocessing. If it has nowhere to go, the machine that makes it stops. Pipe it to an Chemical Reactor; Waste Recovery modules turn part of it back into acid.
+            [scarlet]Corrosive.[]
+            """);
+    }
+
+    @Override
+    public void create(){
+        chlorine = new CorrosiveLiquid("chlorine", Color.valueOf("b6dc4c")){{
+            gas = true;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+
+        sodiumHydroxide = new CorrosiveLiquid("sodium-hydroxide", Color.valueOf("d8dff0")){{
+            viscosity = 0.55f;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+
+        hydrochloricAcid = new CorrosiveLiquid("hydrochloric-acid", Color.valueOf("dfe882")){{
+            viscosity = 0.5f;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+
+        sulfuricAcid = new CorrosiveLiquid("sulfuric-acid", Color.valueOf("e8b84a")){{
+            viscosity = 0.7f;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+
+        aquaRegia = new CorrosiveLiquid("aqua-regia", Color.valueOf("e8873a")){{
+            viscosity = 0.6f;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+
+        acidicWaste = new CorrosiveLiquid("acidic-waste", Color.valueOf("8f8a3a")){{
+            viscosity = 0.75f;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+    }
+
+    @Override
+    public void research(Research r){
+        r.after(Water.brine, chlorine);
+        r.after(Water.brine, sodiumHydroxide);
+        r.after(chlorine, hydrochloricAcid);
+        r.after(Water.purifiedWater, sulfuricAcid);
+        r.after(NitrogenChemistry.nitricAcid, aquaRegia);
+        r.after(Water.purifiedWater, acidicWaste);
+    }
+
+    @Override
+    public void menu(Menu m){
+        m.after(Nuclear.liquidSodium, chlorine);
+        m.after(Water.brine, sodiumHydroxide);
+        m.after(chlorine, hydrochloricAcid);
+        m.after(hydrochloricAcid, sulfuricAcid);
+        m.after(NitrogenChemistry.nitricAcid, aquaRegia);
+        m.after(sulfuricAcid, acidicWaste);
+    }
+}

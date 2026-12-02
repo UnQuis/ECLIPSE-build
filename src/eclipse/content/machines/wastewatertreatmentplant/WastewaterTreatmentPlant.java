@@ -1,0 +1,58 @@
+package eclipse.content.machines.wastewatertreatmentplant;
+
+import eclipse.content.machines.*;
+import eclipse.content.machines.Polish.*;
+import eclipse.content.machines.gasseparator.*;
+import eclipse.content.machines.industrialheater.*;
+import mindustry.content.*;
+import mindustry.ctype.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.blocks.production.*;
+import mindustry.world.draw.*;
+
+import static eclipse.content.materials.copper.Copper.*;
+import static eclipse.content.materials.oreprocessing.OreProcessing.*;
+import static eclipse.content.materials.water.Water.*;
+import static mindustry.type.ItemStack.*;
+
+public class WastewaterTreatmentPlant extends Machine{
+    public static Block wastewaterTreatmentPlant;
+
+    public WastewaterTreatmentPlant(){
+        name = "Wastewater Treatment Plant";
+        description = "Settles and filters wastewater into purified water, leaving industrial sludge.";
+        kind = Kind.chemical;
+        rotorSpeed = 0.6f;
+        wiki = """
+            Settles wastewater into purified water and industrial sludge. Put one after scrubbers and the methanol route.
+            """;
+    }
+
+    @Override
+    public Block create(){
+        return wastewaterTreatmentPlant = new GenericCrafter("wastewater-treatment-plant"){{
+            requirements(Category.crafting, with(Items.copper, 60, Items.lead, 60, Items.metaglass, 40, Items.graphite, 30, copperGear, 15));
+            size = 2;
+            health = 320;
+            liquidCapacity = 30f;
+            itemCapacity = 10;
+            craftTime = 120f;
+            consumeLiquid(wastewater, 8f / 60f);
+            consumePower(0.6f);
+            outputItem = new ItemStack(industrialSludge, 1);
+            outputLiquid = new LiquidStack(purifiedWater, 6f / 60f);
+            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(wastewater, 3f), new DrawDefault());
+        }};
+    }
+
+    @Override
+    public UnlockableContent researchAfter(){
+        return IndustrialHeater.industrialHeater;
+    }
+
+    @Override
+    public Content menuAfter(){
+        return GasSeparator.gasSeparator;
+    }
+}

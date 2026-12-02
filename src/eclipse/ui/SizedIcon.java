@@ -3,6 +3,7 @@ package eclipse.ui;
 import arc.graphics.g2d.*;
 import arc.scene.*;
 import arc.scene.style.*;
+import arc.util.*;
 
 /**
  * An icon drawn at exactly its cell's size, keeping its shape. The game's icons are font glyphs that draw at the
@@ -10,7 +11,7 @@ import arc.scene.style.*;
  */
 public class SizedIcon extends Element{
     final Drawable drawable;
-    final @arc.util.Nullable TextureRegion region;
+    final @Nullable TextureRegion region;
 
     public SizedIcon(Drawable drawable){
         this.drawable = drawable;

@@ -6,7 +6,7 @@ import arc.scene.ui.layout.*;
 import arc.util.*;
 
 /**
- * Shrinks a full-screen dialog on a screen too small for it (laptops, phones; players' reports, 2026-11-25): when the
+ * Shrinks a full-screen dialog on a screen too small for it (laptops, phones): when the
  * dialog needs more room than the screen has, it is laid out on a larger virtual screen and drawn scaled down to fill
  * the real one, so nothing is cut off. On screens big enough it is left exactly as it was.
  * <p>
@@ -17,6 +17,19 @@ import arc.util.*;
 class FitDialog{
     /** Never smaller than this: below it the text can't be read anyway. */
     static final float minScale = 0.5f;
+    /** Cell's private stretch settings, looked up once since fit runs every frame; null if a game update changed them. */
+    static @Nullable PrivateField maxWidth, fillX, expandX;
+
+    static{
+        try{
+            maxWidth = new PrivateField(Cell.class, "maxWidth");
+            fillX = new PrivateField(Cell.class, "fillX");
+            expandX = new PrivateField(Cell.class, "expandX");
+        }catch(Throwable t){
+            Log.err("[ECLIPSE] screen fit: Cell layout fields changed, scroll panes no longer count", t);
+            maxWidth = fillX = expandX = null;
+        }
+    }
 
     static void install(Dialog d){
         //a child rather than d.update(), which would replace a dialog's own update hook
@@ -72,10 +85,8 @@ class FitDialog{
         for(; e != d && e.parent != null; e = e.parent){
             if(!(e.parent instanceof Table t)) continue;
             Cell<?> c = t.getCell(e);
-            if(c == null) return false;
-            float maxWidth = Reflect.get(c, "maxWidth"), fillX = Reflect.get(c, "fillX");
-            int expandX = Reflect.get(c, "expandX");
-            if(maxWidth > 0f || (expandX == 0 && fillX <= 0f)) return false;
+            if(c == null || maxWidth == null) return false;
+            if(maxWidth.getFloat(c) > 0f || (expandX.getInt(c) == 0 && fillX.getFloat(c) <= 0f)) return false;
         }
         return true;
     }

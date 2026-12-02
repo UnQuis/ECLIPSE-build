@@ -1,0 +1,142 @@
+package eclipse.content.machines;
+
+import arc.*;
+import arc.util.*;
+import eclipse.content.augments.*;
+import eclipse.content.materials.*;
+import mindustry.ctype.*;
+import mindustry.type.*;
+
+/**
+ * One recipe of a universal machine ({@link RecipeCrafter}): its power tier, time, inputs and outputs, and the optional
+ * liquids, heat, catalyst, pressure and output sides, set with the builder methods.
+ */
+public class Recipe{
+    public final int tier;
+    /** Ticks per craft at overclock 0. */
+    public final float time;
+    public final ItemStack[] inputs, outputs;
+    /** Liquids per tick at overclock 0. */
+    public LiquidStack[] liquidInputs = {}, liquidOutputs = {};
+    /** Heat needed from adjacent heaters (0: none). Below it the machine stops. */
+    public float heat;
+    /** Side each liquid output leaves from (0 front, 1 left, 2 back, 3 right; -1 any), by output index. */
+    public int[] liquidSides = {};
+    /** An item that must be in the machine and is used up once every {@link #craftsPerCatalyst} crafts. */
+    public @Nullable Item catalyst;
+    public int craftsPerCatalyst = 10;
+    /** Operating pressure (fraction of maximum) to reach with power before the recipe runs; 0: none. */
+    public float pressure;
+    /** Liquid outputs are vented when nothing takes them (exhaust gases), instead of stopping the machine. */
+    public boolean vented;
+
+    public Recipe(int tier, float time, ItemStack[] inputs, ItemStack[] outputs){
+        if(tier < 1 || tier > RecipeCrafter.maxTier) throw new IllegalArgumentException("recipe tier must be 1-" + RecipeCrafter.maxTier + ", got " + tier);
+        this.tier = tier;
+        this.time = time;
+        this.inputs = inputs;
+        this.outputs = outputs;
+    }
+
+    /** "Tier, power, heat, pressure": what the recipe needs besides its inputs, in one line. */
+    public String summary(){
+        return Core.bundle.format("eclipse-recipe.tier", RecipeCrafter.roman(tier), Strings.autoFixed(power() * 60f, 1))
+            + (heat > 0f ? ", " + Core.bundle.format("eclipse-recipe.heat", Strings.autoFixed(heat, 1)) : "")
+            + (pressure > 0f ? ", " + Core.bundle.format("eclipse-recipe.pressure", (int)(pressure * 100)) : "");
+    }
+
+    /** Needs one {@code item} in the machine, used up once every {@code crafts} crafts. */
+    public Recipe catalyst(Item item, int crafts){
+        catalyst = item;
+        craftsPerCatalyst = crafts;
+        return this;
+    }
+
+    /** The liquid outputs are exhaust: vented when nothing takes them, so they never stop the machine. */
+    public Recipe vented(){
+        vented = true;
+        return this;
+    }
+
+    /** Must reach this pressure (fraction of maximum, built up with power) before it runs. */
+    public Recipe pressure(float level){
+        pressure = level;
+        return this;
+    }
+
+    /** Fixed sides for the liquid outputs, in output order (0 front, 1 left, 2 back, 3 right). */
+    public Recipe sides(int... dirs){
+        liquidSides = dirs;
+        return this;
+    }
+
+    public int sideOf(int liquidOutput){
+        return liquidOutput < liquidSides.length ? liquidSides[liquidOutput] : -1;
+    }
+
+    /** Needs this much heat from adjacent heaters; the machine stops below it. */
+    public Recipe heat(float amount){
+        heat = amount;
+        return this;
+    }
+
+    /** Liquid inputs as liquid/amount-per-tick pairs. */
+    public Recipe liquidsIn(Object... stacks){
+        liquidInputs = LiquidStack.with(stacks);
+        return this;
+    }
+
+    /** Liquid outputs as liquid/amount-per-tick pairs. */
+    public Recipe liquidsOut(Object... stacks){
+        liquidOutputs = LiquidStack.with(stacks);
+        return this;
+    }
+
+    public boolean usesLiquid(Liquid liquid){
+        return Structs.contains(liquidInputs, s -> s.liquid == liquid);
+    }
+
+    public boolean makesLiquid(Liquid liquid){
+        return Structs.contains(liquidOutputs, s -> s.liquid == liquid);
+    }
+
+    /** The acid this recipe consumes (a corrosive liquid input that isn't waste), or null. */
+    public @Nullable Liquid acid(){
+        for(LiquidStack s : liquidInputs) if(s.liquid instanceof CorrosiveLiquid && !AugmentationCoupler.wasteLiquids.contains(s.liquid)) return s.liquid;
+        return null;
+    }
+
+    /** Makes waste a Waste Recovery module can turn back into its acid. */
+    public boolean makesWaste(){
+        return acid() != null && Structs.contains(liquidOutputs, s -> AugmentationCoupler.wasteLiquids.contains(s.liquid));
+    }
+
+    /** What names this recipe: its first item output, or its first liquid output for liquid-only recipes. */
+    public UnlockableContent output(){
+        return outputs.length > 0 ? outputs[0].item : liquidOutputs[0].liquid;
+    }
+
+    /** Power per tick at overclock 0. */
+    public float power(){
+        return RecipeCrafter.tierPower[tier];
+    }
+
+    /** Whether this recipe makes the item or liquid. */
+    public boolean makes(UnlockableContent c){
+        return Structs.contains(outputs, s -> s.item == c) || Structs.contains(liquidOutputs, s -> s.liquid == c);
+    }
+
+    /** Whether this recipe takes the item or liquid: as an input, or as its catalyst. */
+    public boolean needs(UnlockableContent c){
+        return catalyst == c || Structs.contains(inputs, s -> s.item == c) || Structs.contains(liquidInputs, s -> s.liquid == c);
+    }
+
+    public boolean uses(Item item){
+        return Structs.contains(inputs, s -> s.item == item);
+    }
+
+    /** Shown in the recipe menu once every ingredient is unlocked (always, outside the campaign). */
+    public boolean available(){
+        return !Structs.contains(inputs, s -> !s.item.unlockedNow());
+    }
+}

@@ -4,19 +4,20 @@ import arc.*;
 import arc.func.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
-import arc.input.*;
 import arc.math.*;
 import arc.math.geom.*;
 import arc.scene.*;
 import arc.scene.event.*;
+import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import arc.util.pooling.*;
+import eclipse.systems.*;
 import mindustry.ctype.*;
-import mindustry.graphics.*;
-import mindustry.type.*;
 import mindustry.ui.*;
+
+import static eclipse.ui.EclipseStyles.*;
 
 /**
  * The production calculator drawn as a flow: raw materials on the left, the product on the right; each node is an item
@@ -30,6 +31,10 @@ public class ChainGraph extends Element{
         int col;
         float nx, ny;
         @Nullable Node parent;
+        /** The rate line and the machines line (null for raw materials), and the name and machines line cut to fit at {@link #fitZoom}. */
+        String rate, fitName;
+        @Nullable String machines, fitMachines;
+        float fitZoom = -1f;
     }
 
     final Seq<Node> nodes = new Seq<>();
@@ -50,20 +55,20 @@ public class ChainGraph extends Element{
         IntIntMap perCol = new IntIntMap();
         add(root, null, 0, depth, perCol);
         for(var e : perCol) rows = Math.max(rows, e.value);
-        //centre each column vertically
         for(Node n : nodes){
             int inCol = perCol.get(n.col);
             n.ny += (rows - inCol) * (nodeH + gapY) / 2f;
         }
-        addListener(new InputListener(){
+        //a tap on a node opens it; a drag anywhere moves the scroll pane around the graph, which cancels the tap
+        addListener(new ClickListener(){
             @Override
-            public boolean touchDown(InputEvent event, float x, float y, int pointer, KeyCode button){
+            public void clicked(InputEvent event, float x, float y){
                 Node n = hit(x, y);
                 //opening rebuilds the panel and removes this graph: do it after the touch event is done
                 if(n != null) Core.app.post(() -> open.get(n.step.item));
-                return n != null;
             }
-
+        });
+        addListener(new InputListener(){
             @Override
             public boolean mouseMoved(InputEvent event, float x, float y){
                 hovered = hit(x, y);
@@ -79,10 +84,10 @@ public class ChainGraph extends Element{
             @Override
             public void exit(InputEvent event, float x, float y, int pointer, Element toActor){
                 hovered = null;
-                if(pointer != -1 || toActor != null && toActor.isDescendantOf(ChainGraph.this)) return;
+                if(pointer != -1 || (toActor != null && toActor.isDescendantOf(ChainGraph.this))) return;
                 if(Core.scene.getScrollFocus() == ChainGraph.this){
                     Element pane = parent;
-                    while(pane != null && !(pane instanceof arc.scene.ui.ScrollPane)) pane = pane.parent;
+                    while(pane != null && !(pane instanceof ScrollPane)) pane = pane.parent;
                     Core.scene.setScrollFocus(pane);
                 }
             }
@@ -103,7 +108,7 @@ public class ChainGraph extends Element{
         //the production panel rebuilds every second, which drops the scroll focus: take it again while under the mouse
         if(onZoom == null || Core.scene == null) return;
         Element focus = Core.scene.getScrollFocus();
-        if(focus == this || focus != null && !(focus instanceof arc.scene.ui.ScrollPane)) return;
+        if(focus == this || (focus != null && !(focus instanceof ScrollPane))) return;
         Vec2 m = screenToLocalCoordinates(Tmp.v1.set(Core.input.mouseX(), Core.input.mouseY()));
         if(hit(m.x, m.y, true) == this) Core.scene.setScrollFocus(this);
     }
@@ -134,6 +139,9 @@ public class ChainGraph extends Element{
         perCol.put(n.col, row + 1);
         n.nx = n.col * (nodeW + gapX);
         n.ny = row * (nodeH + gapY);
+        n.rate = Numbers.rate(s.perSecond) + (s.source == null ? "  " + Core.bundle.get("eclipse-wiki.chain.raw") : "");
+        if(s.source != null) n.machines = "×" + Strings.autoFixed(s.machines, 2) + " " + s.source.io.block.localizedName
+            + (s.liquids.isEmpty() ? "" : "  + " + s.liquids.first().liquid.localizedName);
         nodes.add(n);
         for(RecipeTree.Step in : s.inputs) add(in, n, level + 1, depth, perCol);
     }
@@ -174,7 +182,7 @@ public class ChainGraph extends Element{
         for(Node n : nodes){
             if(n.parent == null) continue;
             float x1 = nx(n) + w, y1 = ny(n) + h / 2f, x2 = nx(n.parent), y2 = ny(n.parent) + h / 2f, mx = (x1 + x2) / 2f;
-            Draw.color(Color.valueOf("45454f"), parentAlpha);
+            Draw.color(outline, parentAlpha);
             Lines.curve(x1, y1, mx, y1, mx, y2, x2, y2, 20);
             Fill.tri(x2, y2, x2 - s(7f), y2 + s(4f), x2 - s(7f), y2 - s(4f));
         }
@@ -182,26 +190,32 @@ public class ChainGraph extends Element{
         GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
         for(Node n : nodes){
             float ax = nx(n), ay = ny(n);
-            boolean product = n.parent == null, raw = n.step.source == null;
-            Draw.color(Color.valueOf("101015"), parentAlpha);
+            boolean product = n.parent == null;
+            if(n.fitZoom != zoom){
+                n.fitZoom = zoom;
+                font.getData().setScale(0.85f * zoom);
+                n.fitName = fit(font, layout, n.step.item.localizedName, w - s(48f));
+                font.getData().setScale(0.75f * zoom);
+                n.fitMachines = n.machines == null ? null : fit(font, layout, n.machines, w - s(30f));
+            }
+            Draw.color(well, parentAlpha);
             Fill.crect(ax, ay, w, h);
-            Draw.color(product ? Pal.accent : n == hovered ? Color.valueOf("5a5a68") : Color.valueOf("30303b"), parentAlpha);
+            Draw.color(product ? accent : n == hovered ? faint : frameDim, parentAlpha);
             Lines.stroke(s(2f));
             Lines.rect(ax, ay, w, h);
             Draw.color(1f, 1f, 1f, parentAlpha);
             Draw.rect(n.step.item.uiIcon, ax + s(22f), ay + h - s(22f), s(30f), s(30f));
             font.getData().setScale(0.85f * zoom);
-            font.setColor(product ? Pal.accent : Color.white);
-            font.draw(fit(font, layout, n.step.item.localizedName, w - s(48f)), ax + s(42f), ay + h - s(10f));
+            font.setColor(product ? accent : Color.white);
+            font.draw(n.fitName, ax + s(42f), ay + h - s(10f));
             font.getData().setScale(0.75f * zoom);
-            font.setColor(WikiUI.cyan);
-            font.draw(Strings.autoFixed(n.step.perSecond, 2) + "/s" + (raw ? "  " + Core.bundle.get("eclipse-wiki.chain.raw") : ""), ax + s(42f), ay + h - s(30f));
+            font.setColor(cyan);
+            font.draw(n.rate, ax + s(42f), ay + h - s(30f));
             if(n.step.source != null){
                 Draw.color(1f, 1f, 1f, parentAlpha);
-                Draw.rect(n.step.source.block.uiIcon, ax + s(14f), ay + s(13f), s(18f), s(18f));
-                font.setColor(Color.lightGray);
-                String liq = n.step.liquids.isEmpty() ? "" : "  + " + n.step.liquids.first().liquid.localizedName;
-                font.draw(fit(font, layout, "×" + Strings.autoFixed(n.step.machines, 2) + " " + n.step.source.block.localizedName + liq, w - s(30f)), ax + s(27f), ay + s(19f));
+                Draw.rect(n.step.source.io.block.uiIcon, ax + s(14f), ay + s(13f), s(18f), s(18f));
+                font.setColor(subtle);
+                font.draw(n.fitMachines, ax + s(27f), ay + s(19f));
             }
         }
         font.getData().setScale(1f);

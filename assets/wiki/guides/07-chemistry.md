@@ -1,0 +1,18 @@
+---
+title: Chemistry and Corrosion
+icon: eclipse-sulfuric-acid
+related: eclipse-sulfuric-acid, eclipse-acidic-waste, eclipse-polymer-conduit
+---
+The chemical industry starts with water. The [accent]Water Treatment Plant[] makes purified water and brine. The [accent]Electrolyzer[] splits purified water into hydrogen and oxygen, and turns brine into chlorine, hydrogen and sodium hydroxide. Crude oil goes into the [accent]Distillation Column[] for naphtha, methane, diesel, sulfur and petroleum coke; the [accent]Air Separation Unit[] gives nitrogen, oxygen and argon. From these come acids, plastics, fertilizer and explosives.
+
+[scarlet]Corrosion:[] acids, chlorine, sodium hydroxide and acidic waste slowly destroy ordinary liquid blocks (about 1% of their health per second). Every ECLIPSE liquid block and the vanilla plated conduit resist it. Use [accent]polymer conduits, routers, bridges and tanks[], or the metal conduits from aluminium up.
+
+[accent]Outputs by side:[] machines with two or three liquid products send each out of a fixed side (left, right or front). Their descriptions say which.
+
+[accent]Waste must go somewhere.[] Acidic waste, wastewater and flue gas back up and stall the machine that makes them. Neutralize acidic waste in the [accent]Chemical Reactor[] (it becomes brine, back to the Electrolyzer), treat wastewater, and scrub or separate flue gas. Exhaust gases such as the CO2 of arc furnaces are vented when nothing takes them.
+
+[accent]The Pressure Reactor:[] some recipes need a [accent]catalyst[] item that is only used up every few crafts (platinum gauze for nitric acid, molybdenum for acrylonitrile, the polymer catalyst for plastics); others must first be [accent]pressurized[] with power, and lose pressure when idle.
+
+[accent]Real chemistry:[] ECLIPSE follows the real processes (Haber-Bosch, Ostwald, chlor-alkali, Bayer, Hall-Heroult, Kroll, Dow, PUREX), with real ratios and byproducts. Every byproduct has somewhere to go.
+
+[accent]When a machine stops:[] select it. Its status bar says why, for example which output has nowhere to go, which input is missing, or that it needs heat or a catalyst. While placing a machine, coloured arrows show which liquid leaves which side.

@@ -1,0 +1,59 @@
+package eclipse.content.machines.biofuelengine;
+
+import arc.graphics.*;
+import eclipse.content.machines.*;
+import eclipse.content.machines.Polish.*;
+import eclipse.content.machines.biochemicalfermenter.*;
+import eclipse.content.machines.combinedcycleturbine.*;
+import mindustry.content.*;
+import mindustry.ctype.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.blocks.power.*;
+import mindustry.world.consumers.*;
+import mindustry.world.draw.*;
+
+import static eclipse.content.materials.biology.Biology.*;
+import static eclipse.content.materials.copper.Copper.*;
+import static eclipse.content.materials.petrochemicals.Petrochemicals.*;
+import static eclipse.content.materials.titanium.Titanium.*;
+import static mindustry.type.ItemStack.*;
+
+public class BiofuelEngine extends Machine{
+    public static Block biofuelEngine;
+
+    public BiofuelEngine(){
+        name = "Biofuel Engine";
+        description = "Burns biofuel or diesel for power. Exhaust leaves as flue gas; pipe it away to use it, or it is vented.";
+        kind = Kind.combustion;
+        wiki = """
+            Burns biofuel or diesel for power (150/s either way). Biofuel is renewable if you run biomass growers and a fermenter; diesel is the Distillation Column's surplus, which little else uses.
+            """;
+    }
+
+    @Override
+    public Block create(){
+        return biofuelEngine = new ConsumeGenerator("biofuel-engine"){{
+            requirements(Category.power, with(Items.copper, 50, Items.lead, 40, Items.graphite, 30, Items.silicon, 20, copperGear, 15, titaniumRod, 5));
+            size = 2;
+            health = 300;
+            liquidCapacity = 20f;
+            powerProduction = 2.5f;
+            consume(new ConsumeLiquidFilter(l -> l == biofuel || l == diesel, 4f / 60f)); //diesel too: the distillation column makes more than anything else uses
+            outputLiquid = new LiquidStack(flueGas, 6f / 60f);
+            generateEffect = Fx.generatespark;
+            effectChance = 0.05f;
+            drawer = new DrawMulti(new DrawDefault(), Animations.spin("-flywheel", 6f, 4.75f, -3f), new DrawGlowRegion(){{ color = Color.valueOf("f0c64a"); }});
+        }};
+    }
+
+    @Override
+    public UnlockableContent researchAfter(){
+        return BiochemicalFermenter.biochemicalFermenter;
+    }
+
+    @Override
+    public Content menuAfter(){
+        return CombinedCycleTurbineDefinition.combinedCycleTurbine;
+    }
+}
