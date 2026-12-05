@@ -68,7 +68,7 @@ public class EclipseLoading extends LoadRenderer{
 
     /** Draws the loading video's current frame, or returns false while the mod's files are not available yet. */
     boolean drawVideo(float progress, float w, float h){
-        LoadedMod mod = EclipseMod.loaded();
+        LoadedMod mod = findMod();
         if(video == null){
             if(mod == null) return false;
             int index = frameIndex(progress);
@@ -89,12 +89,18 @@ public class EclipseLoading extends LoadRenderer{
         }
         float scale = Math.max(w / video.width, h / video.height);
         float dw = video.width * scale, dh = video.height * scale;
-        float dx = (w - dw) / 2f, dy = (h - dh) / 2f;
+        float cx = w / 2f, cy = h / 2f;
         //on a portrait window the eclipse would be cropped off: keep it at the screen centre
-        if(w < h) dx = w / 2f - 0.7724f * dw;
+        if(w < h) cx = w / 2f - 0.2724f * dw;
         Draw.color(Color.white);
-        Draw.rect(videoRegion, dx, dy, dw, dh);
+        Draw.rect(videoRegion, cx, cy, dw, dh);
         return true;
+    }
+
+    static LoadedMod findMod(){
+        LoadedMod mod = EclipseMod.loaded();
+        if(mod != null) return mod;
+        return Vars.mods == null ? null : Vars.mods.locateMod("eclipse");
     }
 
     Pixmap readFrame(LoadedMod mod, int index){
