@@ -98,7 +98,7 @@ public class EclipseLoading extends LoadRenderer{
     }
 
     Pixmap readFrame(LoadedMod mod, int index){
-        Fi file = mod.root.child("sprites/loading/f" + Integer.toString(1000 + index).substring(1) + ".png");
+        Fi file = mod.root.child("sprites").child("loading").child("f" + Integer.toString(1000 + index).substring(1) + ".png");
         Pixmap pixmap = PixmapIO.readPNG(file);
         if(pixmap == null) throw new ArcRuntimeException("missing loading frame: " + file);
         return pixmap;
@@ -116,8 +116,8 @@ public class EclipseLoading extends LoadRenderer{
             if(logo == null && logoTries++ < 1200){
                 LoadedMod mod = EclipseMod.loaded();
                 if(mod != null){
-                    logo = region(mod.root.child("sprites/logo.png"));
-                    glow = region(mod.root.child("sprites/logo-glow.png"));
+                    logo = region(mod.root.child("sprites").child("logo.png"));
+                    glow = region(mod.root.child("sprites").child("logo-glow.png"));
                     logoTries = 1200;
                 }
             }
