@@ -16,9 +16,9 @@ import static mindustry.Vars.*;
 
 /**
  * The startup loading screen in ECLIPSE's look, from the moment ECLIPSE itself is loaded (the first moments, before
- * mods load, stay the game's own): the menu's grid and logo, the eclipse where the menu has it, forming as loading
- * goes on (the sun at 0%, the moon almost over it at 100%), and a thin gold progress bar under the logo. The menu's
- * intro then goes on from there: the diamond ring, the corona, the menu fading in.
+ * mods load, stay the game's own): a video of the moon covering the sun, a frame per step of the loading (the sun at
+ * 0%, the ring at 100%), the ECLIPSE logo and a thin gold progress bar under it. The menu's intro then goes on from
+ * the ring: the corona, the menu fading in.
  * <p>
  * It takes the place of the game's load renderer (a private field of the launcher); off with the ECLIPSE menu
  * backdrop, and back to the game's own screen if anything fails.
@@ -26,8 +26,12 @@ import static mindustry.Vars.*;
 public class EclipseLoading extends LoadRenderer{
     /** Set once this screen has drawn: the menu's intro goes on from where it ended. */
     static boolean drawn;
+    static final int frames = 56;
 
     @Nullable TextureRegion logo, glow;
+    Texture video;
+    TextureRegion videoRegion;
+    int videoFrame = -1;
     /** Frames spent looking for the logo: ECLIPSE joins the game's mod list a little after this screen starts. */
     int logoTries;
     float progress;
@@ -51,11 +55,53 @@ public class EclipseLoading extends LoadRenderer{
         });
     }
 
+    static int frameIndex(float progress){
+        return Math.max(0, Math.min(frames - 1, Math.round(progress * (frames - 1))));
+    }
+
     static @Nullable TextureRegion region(Fi file){
         if(!file.exists()) return null;
         Texture t = new Texture(file);
         t.setFilter(Texture.TextureFilter.nearest);
         return new TextureRegion(t);
+    }
+
+    /** Draws the loading video's current frame, or returns false while the mod's files are not available yet. */
+    boolean drawVideo(float progress, float w, float h){
+        LoadedMod mod = EclipseMod.loaded();
+        if(video == null){
+            if(mod == null) return false;
+            int index = frameIndex(progress);
+            Pixmap pixmap = readFrame(mod, index);
+            video = new Texture(pixmap);
+            pixmap.dispose();
+            video.setFilter(Texture.TextureFilter.linear);
+            videoRegion = new TextureRegion(video);
+            videoFrame = index;
+        }else if(mod != null){
+            int index = frameIndex(progress);
+            if(index != videoFrame){
+                Pixmap pixmap = readFrame(mod, index);
+                video.draw(pixmap);
+                pixmap.dispose();
+                videoFrame = index;
+            }
+        }
+        float scale = Math.max(w / video.width, h / video.height);
+        float dw = video.width * scale, dh = video.height * scale;
+        float dx = (w - dw) / 2f, dy = (h - dh) / 2f;
+        //on a portrait window the eclipse would be cropped off: keep it at the screen centre
+        if(w < h) dx = w / 2f - 0.7724f * dw;
+        Draw.color(Color.white);
+        Draw.rect(videoRegion, dx, dy, dw, dh);
+        return true;
+    }
+
+    Pixmap readFrame(LoadedMod mod, int index){
+        Fi file = mod.root.child("sprites/loading/f" + Integer.toString(1000 + index).substring(1) + ".png");
+        Pixmap pixmap = PixmapIO.readPNG(file);
+        if(pixmap == null) throw new ArcRuntimeException("missing loading frame: " + file);
+        return pixmap;
     }
 
     @Override
@@ -77,15 +123,7 @@ public class EclipseLoading extends LoadRenderer{
             }
             Core.graphics.clear(background);
             Draw.proj(0f, 0f, w, h);
-            MenuBackdrop.gridLines(0f, 0f, w, h);
-            //the eclipse forming with the loading; at 100% the moon is where the menu's intro picks it up (1 s in)
-            EclipseArt.loadingScreen = true;
-            try{
-                EclipseArt.drawIntro(EclipseArt.eclipseX(w), EclipseArt.eclipseY(w, h), EclipseArt.eclipseR(w, h), Time.globalTime, progress, px);
-            }finally{
-                EclipseArt.loadingScreen = false;
-            }
-            MenuBackdrop.atmosphere(0f, 0f, w, h);
+            if(drawVideo(progress, w, h)) drawn = true;
             float aspect = logo == null ? 0.194f : (float)logo.height / logo.width;
             float[] at = MenuBackdrop.logoPlace(w, h, aspect);
             float lw = at[2], lh = lw * aspect, left = at[0] - lw / 2f, below = at[1] - lh / 2f;
@@ -107,6 +145,7 @@ public class EclipseLoading extends LoadRenderer{
     @Override
     public void dispose(){
         super.dispose();
+        if(video != null) video.dispose();
         if(logo != null) logo.texture.dispose();
         if(glow != null) glow.texture.dispose();
     }
