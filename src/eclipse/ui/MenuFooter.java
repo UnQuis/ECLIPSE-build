@@ -27,14 +27,14 @@ class MenuFooter{
         news.background(chamfer(deepGlass, steel, 10f));
         news.margin(18f, 20f, 18f, 20f);
         news.defaults().left();
-        news.add(Core.bundle.format("eclipse-menu.news.label", EclipseMod.version())).fontScale(0.7f).color(accent).row();
+        EclipseFonts.crisp(news.add(Core.bundle.format("eclipse-menu.news.label", EclipseMod.version())), 0.7f).color(accent).row();
         news.add(Core.bundle.get("eclipse-menu.news.title")).wrap().width(384f).padTop(6f).row();
         for(int i = 1; Core.bundle.has("eclipse-menu.news." + i); i++){
             String line = Core.bundle.get("eclipse-menu.news." + i);
             news.table(li -> {
                 li.left().top();
                 li.image().color(accent).size(7f).padRight(10f).padTop(9f).top();
-                li.add(line).fontScale(0.75f).color(light).wrap().width(364f);
+                EclipseFonts.crisp(li.add(line), 0.75f).color(light).wrap().width(364f);
             }).padTop(4f).row();
         }
         //the news card is not part of the keyboard order
@@ -64,8 +64,8 @@ class MenuFooter{
         linksCell = EclipseMenu.footer.table(row -> {
             row.left();
             if(tips.isEmpty()) return;
-            row.add(Core.bundle.get("eclipse-menu.tip")).fontScale(0.75f).color(accent).padRight(12f);
-            tipLabel = row.add(tips.get(EclipseMenu.tip % tips.size)).fontScale(0.75f).color(light).maxWidth(Core.graphics.getWidth() / Scl.scl(1f) * 0.55f).get();
+            EclipseFonts.crisp(row.add(Core.bundle.get("eclipse-menu.tip")), 0.75f).color(accent).padRight(12f);
+            tipLabel = EclipseFonts.crisp(row.add(tips.get(EclipseMenu.tip % tips.size)), 0.75f).color(light).maxWidth(Core.graphics.getWidth() / Scl.scl(1f) * 0.55f).get();
             tipLabel.setEllipsis(true);
             link(row, Core.bundle.get("eclipse-menu.tip.next") + " >", null, () -> {
                 EclipseMenu.tip = (EclipseMenu.tip + 1) % tips.size;
@@ -91,7 +91,7 @@ class MenuFooter{
                 Log.warn("[ECLIPSE] build date unreadable: @", t.toString());
             }
             String version = "ECLIPSE v" + EclipseMod.version() + (date == null || date.isEmpty() ? "" : "  [#a1a1aa]" + Core.bundle.format("eclipse-menu.footer.build", date));
-            right.table(chamfer(chipFill, steel, 4f), v -> v.add(version).fontScale(0.75f).color(accent).pad(0f, 12f, 0f, 12f)).height(28f).padLeft(22f);
+            right.table(chamfer(chipFill, steel, 4f), v -> EclipseFonts.crisp(v.add(version), 0.75f).color(accent).pad(0f, 12f, 0f, 12f)).height(28f).padLeft(22f);
         }).padRight(24f);
     }
 
@@ -107,7 +107,7 @@ class MenuFooter{
             b.add(image).size(15f).padRight(8f);
         }
         Label label = new Label(text);
-        label.setFontScale(0.75f);
+        EclipseFonts.crisp(label, 0.75f);
         b.add(label);
         b.clicked(run);
         Element fimage = image;

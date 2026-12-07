@@ -242,7 +242,7 @@ public class EclipseWiki extends BaseDialog{
     void navButton(Drawable icon, String key, Runnable action, Boolp here){
         bottomNav.button(b -> {
             b.image(icon).size(22f).update(i -> i.setColor(here.get() ? accent : dim)).row();
-            b.add(Core.bundle.get(key)).fontScale(0.75f).update(l -> l.setColor(here.get() ? accent : dim));
+            EclipseFonts.crisp(b.add(Core.bundle.get(key)), 0.75f).update(l -> l.setColor(here.get() ? accent : dim));
         }, sideRow(), action);
     }
 

@@ -317,20 +317,20 @@ public class EclipseMenu{
             grid.add(button(b, Kind.cell, cellWidth, tag)).size(cellWidth, Kind.cell.height).padRight(i % 2 == 0 ? gap : 0f).padBottom(gap);
             if(i % 2 == 1) grid.row();
         }
-        //Settings and Quit share the next grid slot, half a button each
+        //Settings and Quit share the next grid slot, half a button each, with the same gap as the other cells
         Table util = new Table();
         float halfWidth = (cellWidth - gap) / 2f;
+        int n = 0;
         for(MenuButton b : all){
             String k = key(b);
             //Settings opens ECLIPSE's settings screen, the same one the pause menu opens
             if("settings".equals(k) && EclipseSettingsDialog.instance != null) b = new MenuButton(b.text, b.icon, () -> EclipseSettingsDialog.instance.show());
-            if("settings".equals(k) || "quit".equals(k)) util.add(button(b, Kind.small, halfWidth, null)).size(halfWidth, Kind.small.height)
-                .padRight(util.getChildren().isEmpty() ? gap : 0f);
+            if("settings".equals(k) || "quit".equals(k)) util.add(button(b, Kind.small, halfWidth, null)).size(halfWidth, Kind.small.height).padRight(n++ == 0 ? gap : 0f);
         }
         if(util.hasChildren()) grid.add(util).size(cellWidth, Kind.cell.height).padRight(cells.size % 2 == 0 ? gap : 0f).padBottom(gap).left();
         column.add(grid).left().padBottom(16f - gap).row();
 
-        column.add(Core.bundle.get("eclipse-menu.keys")).fontScale(0.65f).color(dim).left();
+        EclipseFonts.crisp(column.add(Core.bundle.get("eclipse-menu.keys")), 0.65f).color(dim).left();
     }
 
     /** Vanilla's bundle key of a button ("play" for "@play", "database" for "@database.button", "wiki" for ours), or null for a plain text (another mod's). */
@@ -397,12 +397,12 @@ public class EclipseMenu{
     static Label texts(Button button, MenuButton b, Kind kind, float width, @Nullable String tag){
         String subtitle = kind == Kind.small ? null : subtitle(b);
         Label title = new Label(text(b).toUpperCase());
-        title.setFontScale(kind.title);
+        EclipseFonts.crisp(title, kind.title);
         float textWidth = width < 0f ? -1f : width - iconPadLeft - kind.box - kind.iconGap
             - (kind.arrow ? arrowPadLeft + arrowSize + arrowPadRight : textPadRight) - (tag != null ? tagWidth : 0f);
         //a half-width button: shrink a long title (or a long translation) to fit before cutting it off
         if(kind == Kind.small && textWidth > 0f){
-            for(float scale = kind.title; title.getPrefWidth() > Scl.scl(textWidth) && scale > 0.55f; scale -= 0.05f) title.setFontScale(scale - 0.05f);
+            for(float scale = kind.title; title.getPrefWidth() > Scl.scl(textWidth) && scale > 0.55f; scale -= 0.05f) EclipseFonts.crisp(title, scale - 0.05f);
         }
         if(textWidth > 0f && tag == null) title.setEllipsis(true);
         button.table(texts -> {
@@ -414,7 +414,7 @@ public class EclipseMenu{
                 if(tag != null) tag(head, tag).padLeft(10f);
             }).left().row();
             if(subtitle != null){
-                Label s = texts.add(subtitle).fontScale(kind == Kind.cell ? 0.65f : 0.75f).color(muted).left().get();
+                Label s = EclipseFonts.crisp(texts.add(subtitle), kind == Kind.cell ? 0.65f : 0.75f).color(muted).left().get();
                 if(textWidth > 0f){
                     texts.getCell(s).width(textWidth + (tag != null ? tagWidth : 0f));
                     s.setEllipsis(true);
@@ -454,7 +454,7 @@ public class EclipseMenu{
     static Button action(@Nullable Drawable icon, String text, Runnable run, @Nullable Seq<Button> nav){
         LitButton b = new LitButton(LitButton.style(chamfer(fill, steel, 6f), chamfer(fillLit, accent, 6f)), EclipseMenu::focused);
         Element image = icon == null ? null : b.add(new SizedIcon(icon)).size(16f).padLeft(14f).padRight(8f).get();
-        Label label = b.add(text).fontScale(0.75f).padLeft(icon == null ? 14f : 0f).padRight(14f).get();
+        Label label = EclipseFonts.crisp(b.add(text), 0.75f).padLeft(icon == null ? 14f : 0f).padRight(14f).get();
         b.update(() -> {
             label.setColor(b.lit() ? accent : Color.white);
             if(image != null) image.setColor(b.lit() ? accent : Color.white);

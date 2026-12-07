@@ -73,7 +73,7 @@ public class PauseMenu{
             }
             for(TextButton b : extras) if(b instanceof CheckBox) f.add(b).height(40f).padRight(10f);
             f.add().growX();
-            f.add("ECLIPSE v" + EclipseMod.version()).fontScale(0.6f).color(quiet).right().bottom();
+            EclipseFonts.crisp(f.add("ECLIPSE v" + EclipseMod.version()), 0.6f).color(quiet).right().bottom();
         }).growX().pad(0f, 72f, 28f, 72f);
         cont.add(page).size(1280f, 720f);
         page.update(() -> {
@@ -113,8 +113,8 @@ public class PauseMenu{
         t.top().left();
         t.table(head -> {
             head.left();
-            head.table(solid(accent), c -> c.add(Core.bundle.get("eclipse-pause.paused")).fontScale(0.65f).color(ink).pad(3f, 10f, 2f, 10f));
-            head.add(headline()).fontScale(0.7f).color(muted).padLeft(12f);
+            head.table(solid(accent), c -> EclipseFonts.crisp(c.add(Core.bundle.get("eclipse-pause.paused")), 0.65f).color(ink).pad(3f, 10f, 2f, 10f));
+            EclipseFonts.crisp(head.add(headline()), 0.7f).color(muted).padLeft(12f);
         }).left().padBottom(14f).row();
 
         t.add(tile(icon("resume"), Core.bundle.get("eclipse-pause.resume"), Core.bundle.get("eclipse-pause.resume.sub"), "Esc", true, () -> ui.paused.hide()))
@@ -196,7 +196,7 @@ public class PauseMenu{
         LitButton b = new LitButton(LitButton.style(chamfer(fill, steel, 10f), chamfer(fillLit, accent, 10f)));
         b.left();
         Element image = b.add(new SizedIcon(icon)).size(20f).padLeft(14f).padRight(12f).get();
-        Label label = b.add(text).fontScale(0.85f).left().padRight(18f).get();
+        Label label = EclipseFonts.crisp(b.add(text), 0.85f).left().padRight(18f).get();
         b.update(() -> {
             label.setColor(b.lit() ? accent : Color.white);
             image.setColor(b.lit() ? accent : muted);
@@ -265,18 +265,18 @@ public class PauseMenu{
         b.left();
         Element image = b.add(new SizedIcon(icon)).size(big ? 30f : 22f).padLeft(big ? 22f : 14f).padRight(big ? 16f : 12f).get();
         Label titleLabel = new Label(big ? title.toUpperCase() : title);
-        titleLabel.setFontScale(big ? 1.35f : 0.9f);
+        EclipseFonts.crisp(titleLabel, big ? 1.35f : 0.9f);
         Color iconColor = accent.cpy();
         b.userObject = iconColor; //stallTile turns it orange
         b.table(t -> {
             t.left();
             t.add(titleLabel).left();
             t.row();
-            Cell<Label> c = t.add(sub).fontScale(big ? 0.7f : 0.62f).color(big ? sand : quiet).left().name("sub");
+            Cell<Label> c = EclipseFonts.crisp(t.add(sub), big ? 0.7f : 0.62f).color(big ? sand : quiet).left().name("sub");
             //a long subtitle (or translation) is cut with "..." instead of widening the tile
             if(!big) c.width(half - (keyName != null ? 110f : 70f)).get().setEllipsis(true);
         }).growX().left();
-        if(keyName != null) b.table(chamfer(chipFill, steel, 5f), c -> c.add(keyName).fontScale(0.6f).color(muted).pad(2f, 8f, 2f, 8f)).padRight(16f);
+        if(keyName != null) b.table(chamfer(chipFill, steel, 5f), c -> EclipseFonts.crisp(c.add(keyName), 0.6f).color(muted).pad(2f, 8f, 2f, 8f)).padRight(16f);
         b.update(() -> {
             titleLabel.setColor(b.isDisabled() ? muted : big || b.lit() ? accent : Color.white);
             image.setColor(b.isDisabled() ? muted : iconColor);
