@@ -55,10 +55,10 @@ public class EclipseSettingsDialog extends BaseDialog{
                 head.table(t -> {
                     t.left();
                     heading.setColor(accent);
-                    heading.setFontScale(1.3f);
+                    EclipseFonts.crisp(heading, 1.3f);
                     t.add(heading).left().row();
                     subheading.setColor(muted);
-                    subheading.setFontScale(0.75f);
+                    EclipseFonts.crisp(subheading, 0.75f);
                     t.add(subheading).left();
                 }).growX().left();
                 search.setMessageText(Core.bundle.get("eclipse-settings.search"));
@@ -95,7 +95,7 @@ public class EclipseSettingsDialog extends BaseDialog{
     void rebuildNav(){
         nav.clear();
         nav.top().left().margin(36f, 36f, 24f, 18f);
-        nav.add(Core.bundle.get("eclipse-settings.rail")).fontScale(0.65f).color(muted).left().padBottom(10f).row();
+        EclipseFonts.crisp(nav.add(Core.bundle.get("eclipse-settings.rail")), 0.65f).color(muted).left().padBottom(10f).row();
         for(String id : tabs){
             boolean opensDialog = id.equals("controls") || id.equals("language") || id.equals("data");
             String hint = id.equals("eclipse") ? Core.bundle.format("eclipse-settings.count", EclipseSettings.all.size) : opensDialog ? "↗" : null;
@@ -129,8 +129,8 @@ public class EclipseSettingsDialog extends BaseDialog{
     static Button tabButton(String text, @Nullable String hint, boolean chosen, Runnable run){
         LitButton b = new LitButton(LitButton.style(chamfer(fill, steel, 10f), chamfer(fillLit, accent, 10f)), x -> chosen);
         b.left();
-        Label label = b.add(text).fontScale(0.9f).left().growX().padLeft(16f).get();
-        if(hint != null) b.add(hint).fontScale(0.6f).color(muted).padRight(14f);
+        Label label = EclipseFonts.crisp(b.add(text), 0.9f).left().growX().padLeft(16f).get();
+        if(hint != null) EclipseFonts.crisp(b.add(hint), 0.6f).color(muted).padRight(14f);
         b.update(() -> label.setColor(b.lit() ? accent : Color.white));
         b.clicked(run);
         return b;
@@ -316,7 +316,7 @@ public class EclipseSettingsDialog extends BaseDialog{
             keysSection();
             section("gameplay");
             row(Core.bundle.get("eclipse-settings.factions"), Core.bundle.get("eclipse-settings.factions.description"),
-                t -> t.table(chamfer(chipFill, steel, 6f), c -> c.add(Core.bundle.get("eclipse-settings.factions.always")).fontScale(0.75f).color(muted).pad(6f, 12f, 6f, 12f)));
+                t -> t.table(chamfer(chipFill, steel, 6f), c -> EclipseFonts.crisp(c.add(Core.bundle.get("eclipse-settings.factions.always")), 0.75f).color(muted).pad(6f, 12f, 6f, 12f)));
             section("data");
             actionRow("eclipse-settings.wiki-history", Core.bundle.get("eclipse-settings.wiki-history.button"), () -> {
                 EclipseSettings.clearWikiHistory();
@@ -337,7 +337,7 @@ public class EclipseSettingsDialog extends BaseDialog{
     }
 
     void section(String id){
-        content.add(Core.bundle.get("eclipse-settings.section." + id)).fontScale(0.7f).color(muted).left().padTop(content.hasChildren() ? 26f : 4f).padBottom(4f).row();
+        EclipseFonts.crisp(content.add(Core.bundle.get("eclipse-settings.section." + id)), 0.7f).color(muted).left().padTop(content.hasChildren() ? 26f : 4f).padBottom(4f).row();
     }
 
     /** One setting: name and description on the left, its control on the right, a thin line under it. */
@@ -347,7 +347,7 @@ public class EclipseSettingsDialog extends BaseDialog{
             r.table(t -> {
                 t.left();
                 t.add(name).left().row();
-                Label d = t.add(text).fontScale(0.72f).color(description).left().wrap().growX().get();
+                Label d = EclipseFonts.crisp(t.add(text), 0.72f).color(description).left().wrap().growX().get();
                 d.setAlignment(Align.left);
             }).growX().left().padRight(24f);
             r.table(control).right();
@@ -416,8 +416,8 @@ public class EclipseSettingsDialog extends BaseDialog{
     /** A key binding as a gold chip, and what it does. Nothing for a key that isn't registered (mobile). */
     static void keyChip(Table row, @Nullable KeyBind key, String label){
         if(key == null) return;
-        row.table(chamfer(chipFill, steel, 5f), c -> c.add(EclipseWiki.keyName(key)).fontScale(0.75f).color(accent).pad(3f, 9f, 3f, 9f)).padRight(8f);
-        row.add(Core.bundle.get(label)).fontScale(0.8f).padRight(26f);
+        row.table(chamfer(chipFill, steel, 5f), c -> EclipseFonts.crisp(c.add(EclipseWiki.keyName(key)), 0.75f).color(accent).pad(3f, 9f, 3f, 9f)).padRight(8f);
+        EclipseFonts.crisp(row.add(Core.bundle.get(label)), 0.8f).padRight(26f);
     }
 
     /** An on/off switch: a gold track with the knob on the right when on. */

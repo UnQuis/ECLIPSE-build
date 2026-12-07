@@ -40,7 +40,7 @@ class WikiHeader{
             picture(EclipseWiki.guideIcon(id));
             wiki.head.table(n -> {
                 n.top().left().defaults().left();
-                n.add(WikiTexts.guide(id).title).color(Color.white).fontScale(1.4f).row();
+                EclipseFonts.crisp(n.add(WikiTexts.guide(id).title).color(Color.white), 1.4f).row();
                 n.table(tags -> {
                     tags.left();
                     EclipseWidgets.tag(tags, Core.bundle.get("eclipse-wiki.tag.guide"), muted);
@@ -56,7 +56,7 @@ class WikiHeader{
         picture(new TextureRegionDrawable(c.uiIcon));
         wiki.head.table(n -> {
             n.top().left().defaults().left();
-            n.add(c.localizedName).color(Color.white).fontScale(1.4f).row();
+            EclipseFonts.crisp(n.add(c.localizedName).color(Color.white), 1.4f).row();
             n.add(WikiUI.kindLine(c)).color(dim).row();
             n.table(tags -> {
                 tags.left();
@@ -198,7 +198,7 @@ class WikiHeader{
     void fact(Table t, String key, Cons<Table> value){
         t.table(box(well, steel, 1f, 6f), f -> {
             f.left().defaults().left();
-            f.add(Core.bundle.get(key)).color(dim).fontScale(0.75f).ellipsis(true).width(factWidth() - 16f).row();
+            EclipseFonts.crisp(f.add(Core.bundle.get(key)).color(dim), 0.75f).ellipsis(true).width(factWidth() - 16f).row();
             value.get(f);
         }).width(factWidth()).pad(0f, 0f, 2f, 2f);
         if(t.getChildren().size % factColumns() == 0) t.row();

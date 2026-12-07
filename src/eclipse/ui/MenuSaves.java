@@ -80,21 +80,21 @@ public class MenuSaves{
             t.left().defaults().left();
             t.table(head -> {
                 head.left();
-                head.add(Core.bundle.get("eclipse-menu.continue")).fontScale(0.75f).color(accent);
-                head.table(chamfer(chipFill, frameLit, 3f), k -> k.add(Core.bundle.get("eclipse-menu.enter")).fontScale(0.6f)
+                EclipseFonts.crisp(head.add(Core.bundle.get("eclipse-menu.continue")), 0.75f).color(accent);
+                head.table(chamfer(chipFill, frameLit, 3f), k -> EclipseFonts.crisp(k.add(Core.bundle.get("eclipse-menu.enter")), 0.6f)
                     .color(muted).pad(1f, 6f, 1f, 6f)).padLeft(10f);
             }).row();
-            Label name = t.add(saveName(s)).fontScale(1.3f).width(textWidth).get();
+            Label name = EclipseFonts.crisp(t.add(saveName(s)), 1.3f).width(textWidth).get();
             name.setEllipsis(true);
             t.row();
-            t.add(saveMeta(s)).fontScale(0.75f).color(light).width(textWidth).get().setEllipsis(true);
+            EclipseFonts.crisp(t.add(saveMeta(s)), 0.75f).color(light).width(textWidth).get().setEllipsis(true);
             String eclipse = eclipseLine(s);
             if(eclipse != null){
                 t.row();
                 t.table(e -> {
                     e.left();
                     e.add(new EclipseMark()).size(14f).padRight(8f);
-                    e.add(eclipse).fontScale(0.7f).color(orange).width(textWidth - 22f).get().setEllipsis(true);
+                    EclipseFonts.crisp(e.add(eclipse), 0.7f).color(orange).width(textWidth - 22f).get().setEllipsis(true);
                 });
             }
         }).width(textWidth).left();

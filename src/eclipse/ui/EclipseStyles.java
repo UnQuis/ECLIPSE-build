@@ -123,7 +123,7 @@ public class EclipseStyles{
 
     /** A small gold tag with dark text, such as NEW. */
     public static Cell<Table> tag(Table table, String text){
-        return table.table(solid(accent), x -> x.add(text).fontScale(0.55f).color(ink).pad(1f, 6f, 0f, 6f));
+        return table.table(solid(accent), x -> EclipseFonts.crisp(x.add(text), 0.55f).color(ink).pad(1f, 6f, 0f, 6f));
     }
 
     /** A flat panel with a frame, padded inside. */
