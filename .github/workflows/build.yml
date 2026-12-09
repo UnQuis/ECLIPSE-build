@@ -1,0 +1,110 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Bootstrap Gradle build (if missing)
+        run: |
+          if [ ! -f build.gradle ]; then
+            cat > settings.gradle << 'EOF'
+          rootProject.name = "eclipse"
+          EOF
+            cat > gradle.properties << 'EOF'
+          org.gradle.jvmargs=-Xmx2g
+          mindustryVersion = v160.8
+          arcVersion = v160.8
+          EOF
+            cat > build.gradle << 'EOF'
+          plugins {
+              id "java"
+          }
+
+          def modHjsonText = file("mod.hjson").text
+          def modVersionMatcher = modHjsonText =~ /(?m)^\s*version:\s*"([^"]+)"/
+          if (!modVersionMatcher.find()) {
+              throw new GradleException("mod.hjson has no parseable 'version' field")
+          }
+          version = modVersionMatcher.group(1)
+
+          sourceSets.main.java.srcDirs = ["src"]
+
+          repositories {
+              mavenCentral()
+              maven { url "https://jitpack.io" }
+          }
+
+          ext {
+              mindustryVersion = project.findProperty("mindustryVersion")
+              arcVersion = project.findProperty("arcVersion")
+              if (!mindustryVersion || !arcVersion) {
+                  throw new GradleException("mindustryVersion and arcVersion must be set in gradle.properties")
+              }
+          }
+
+          configurations.all {
+              resolutionStrategy {
+                  force "com.github.Anuken.Arc:arc-core:$arcVersion"
+                  force "com.github.Anuken.Arc:flabel:$arcVersion"
+                  force "com.github.Anuken.Arc:freetype:$arcVersion"
+                  force "com.github.Anuken.Arc:g3d:$arcVersion"
+                  force "com.github.Anuken.Arc:fx:$arcVersion"
+                  force "com.github.Anuken.Arc:arcnet:$arcVersion"
+              }
+          }
+
+          tasks.withType(JavaCompile) {
+              options.encoding = "UTF-8"
+              options.compilerArgs.addAll(["--release", "17"])
+          }
+
+          dependencies {
+              compileOnly "com.github.Anuken.Mindustry:core:$mindustryVersion"
+          }
+
+          jar {
+              archiveFileName = "Eclipse.jar"
+              from sourceSets.main.output
+              from files("mod.hjson")
+              from fileTree("assets")
+              duplicatesStrategy = DuplicatesStrategy.INCLUDE
+          }
+          EOF
+          fi
+
+      - name: Build mod jar
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon jar
+          else
+            gradle --no-daemon jar
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Eclipse
+          path: build/libs/*.jar
+          if-no-files-found: error
