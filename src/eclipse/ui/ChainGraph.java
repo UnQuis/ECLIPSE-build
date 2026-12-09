@@ -15,7 +15,6 @@ import arc.util.*;
 import arc.util.pooling.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
-import mindustry.ui.*;
 
 import static eclipse.ui.EclipseStyles.*;
 
@@ -186,8 +185,7 @@ public class ChainGraph extends Element{
             Lines.curve(x1, y1, mx, y1, mx, y2, x2, y2, 20);
             Fill.tri(x2, y2, x2 - s(7f), y2 + s(4f), x2 - s(7f), y2 - s(4f));
         }
-        Font nameFont = EclipseFonts.get(EclipseFonts.Kind.plain, EclipseFonts.basePx() * 0.85f * zoom);
-        Font rateFont = EclipseFonts.get(EclipseFonts.Kind.plain, EclipseFonts.basePx() * 0.75f * zoom);
+        Font nameFont = EclipseFonts.get(EclipseFonts.Kind.plain, 0.85f * zoom), rateFont = EclipseFonts.get(EclipseFonts.Kind.plain, 0.75f * zoom);
         GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
         for(Node n : nodes){
             float ax = nx(n), ay = ny(n);
