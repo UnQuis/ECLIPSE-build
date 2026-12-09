@@ -25,6 +25,9 @@ jobs:
         with:
           gradle-version: '8.12'
 
+      - name: Generate DefinitionList and stage content sprites
+        run: python3 .github/scripts/prepare_build.py
+
       - name: Bootstrap Gradle build (if missing)
         run: |
           if [ ! -f build.gradle ]; then
@@ -48,7 +51,7 @@ jobs:
           }
           version = modVersionMatcher.group(1)
 
-          sourceSets.main.java.srcDirs = ["src"]
+          sourceSets.main.java.srcDirs = ["src", "build-gen/src"]
 
           repositories {
               mavenCentral()
@@ -87,7 +90,8 @@ jobs:
               archiveFileName = "Eclipse.jar"
               from sourceSets.main.output
               from files("mod.hjson")
-              from fileTree("assets")
+              from fileTree("assets") { exclude "Languages/translation_blueprint.properties" }
+              from "build-gen/stage"
               duplicatesStrategy = DuplicatesStrategy.INCLUDE
           }
           EOF
