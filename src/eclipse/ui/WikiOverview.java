@@ -65,7 +65,9 @@ class WikiOverview{
             wiki.link(t, c.techNode.parent.content, null);
             wiki.page.add(t).left().row();
         }
-        wiki.page.button("@eclipse-wiki.stats", Icon.info, Styles.flatt, () -> ui.content.show(c)).size(240f, 44f).padTop(14f).row();
+        wiki.page.button("@eclipse-wiki.stats", Icon.info, Styles.flatt, () -> ui.content.show(c)).minWidth(240f).height(44f).padTop(14f)
+            .left().get().getLabel().setWrap(false);
+        wiki.page.row();
     }
 
     static @Nullable String fixGuide(MachineStatus.Kind k){

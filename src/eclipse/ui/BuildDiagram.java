@@ -13,7 +13,6 @@ import arc.util.pooling.*;
 import eclipse.ui.BuildLayout.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
-import mindustry.ui.*;
 import mindustry.world.*;
 import mindustry.world.blocks.distribution.*;
 import mindustry.world.blocks.heat.*;
@@ -228,7 +227,7 @@ public class BuildDiagram extends Element{
 
     void drawLabel(Label l){
         float scale = Mathf.clamp(ts / Scl.scl(40f), 0.55f, 0.85f);
-        Font font = EclipseFonts.get(EclipseFonts.Kind.outline, EclipseFonts.basePx() * scale);
+        Font font = EclipseFonts.get(EclipseFonts.Kind.outline, scale);
         GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
         layout.setText(font, l.text);
         float w = layout.width + ts * 0.35f, h = layout.height + ts * 0.3f;
@@ -241,7 +240,9 @@ public class BuildDiagram extends Element{
         Draw.color(c, parentAlpha);
         Lines.stroke(1.5f);
         Lines.rect(lx, ly, w, h);
-        font.draw(l.text, lx + ts * 0.17f, ly + h / 2f + layout.height / 2f, c, 1f, true, Align.left);
+        font.setColor(c);
+        font.draw(l.text, lx + ts * 0.17f, ly + h / 2f + layout.height / 2f);
+        font.setColor(Color.white);
         Pools.free(layout);
     }
 
@@ -252,7 +253,7 @@ public class BuildDiagram extends Element{
         int lx = Mathf.floor(m.x / ts), ly = Mathf.floor(m.y / ts);
         Part p = lay.at(lx, ly);
         if(p == null || !shown(p.step) || p.info.isEmpty()) return;
-        Font font = EclipseFonts.get(EclipseFonts.Kind.plain, EclipseFonts.basePx() * 0.85f);
+        Font font = EclipseFonts.get(EclipseFonts.Kind.plain, 0.85f);
         GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
         String[] lines = p.lines();
         float w = 0f, lh = font.getLineHeight();
@@ -273,6 +274,7 @@ public class BuildDiagram extends Element{
         for(int i = 0; i < lines.length; i++){
             font.draw(lines[i], bx + pad, by + bh - pad - i * lh, i == 0 ? accent : Color.white, 1f, true, Align.left);
         }
+        font.setColor(Color.white);
         Pools.free(layout);
     }
 }

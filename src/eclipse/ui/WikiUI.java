@@ -46,7 +46,7 @@ public class WikiUI{
         b.add(program).color(cyan).left().top().growX();
         b.table(c -> {
             c.image(Icon.copySmall).size(16f).color(subtle).padRight(4f);
-            EclipseFonts.crisp(c.add(Core.bundle.get("eclipse-wiki.copy")).color(subtle), 0.8f);
+            c.add(Core.bundle.get("eclipse-wiki.copy")).color(subtle).with(EclipseFonts.crisp(0.8f));
         }).top().right().padLeft(24f);
         b.clicked(() -> {
             Core.app.setClipboardText(program);
@@ -98,12 +98,12 @@ public class WikiUI{
                 row.table(n -> {
                     n.left().defaults().left();
                     n.add(c.localizedName).color(accent).row();
-                    EclipseFonts.crisp(n.add(kindLine(c)).color(subtle), 0.85f);
+                    n.add(kindLine(c)).color(subtle).with(EclipseFonts.crisp(0.85f));
                 });
             }).left().row();
             String d = firstSentence(c);
             if(!d.isEmpty()) t.add(d).wrap().width(300f).left().padTop(6f).row();
-            EclipseFonts.crisp(t.add(Core.bundle.get(EclipseWiki.hasPage(c) ? "eclipse-wiki.hover.open" : "eclipse-wiki.hover.database")).color(dim), 0.8f).left().padTop(4f);
+            t.add(Core.bundle.get(EclipseWiki.hasPage(c) ? "eclipse-wiki.hover.open" : "eclipse-wiki.hover.database")).color(dim).with(EclipseFonts.crisp(0.8f)).left().padTop(4f);
         }){{
             allowMobile = false;
         }});
@@ -142,8 +142,8 @@ public class WikiUI{
             bt.image(c.uiIcon).size(28f).padRight(6f);
             bt.table(txt -> {
                 txt.left().defaults().left();
-                EclipseFonts.crisp(txt.add(amount + c.localizedName), 0.9f).row();
-                EclipseFonts.crisp(txt.add(perSecond).color(cyan), 0.75f);
+                txt.add(amount + c.localizedName).with(EclipseFonts.crisp(0.9f)).row();
+                txt.add(perSecond).color(cyan).with(EclipseFonts.crisp(0.75f));
             });
         }, new Button.ButtonStyle(){{
             up = box(well, chipFrame, 2f, 4f);
@@ -171,8 +171,8 @@ public class WikiUI{
         for(LiquidStack s : liqOut){ chip(outs, s.liquid, "", rate(s.amount * 60f), open); if(++n % 2 == 0) outs.row(); }
         card.add(ins).left();
         card.table(a -> {
-            EclipseFonts.crisp(a.add("→").color(subtle), 1.4f).row();
-            EclipseFonts.crisp(a.add(Strings.autoFixed(seconds, 2) + " s").color(subtle), 0.8f);
+            a.add("→").color(subtle).with(EclipseFonts.crisp(1.4f)).row();
+            a.add(Strings.autoFixed(seconds, 2) + " s").color(subtle).with(EclipseFonts.crisp(0.8f));
         }).pad(0f, 10f, 0f, 10f);
         card.add(outs).left().growX();
         card.row();

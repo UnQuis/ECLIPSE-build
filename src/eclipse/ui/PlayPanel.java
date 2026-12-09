@@ -81,9 +81,9 @@ class PlayPanel{
         t.defaults().left();
         t.table(h -> {
             h.left();
-            EclipseFonts.crisp(h.add(title.toUpperCase()), 1.3f).color(accent);
+            h.add(title.toUpperCase()).with(EclipseFonts.crisp(1.3f)).color(accent);
             h.add().growX();
-            EclipseFonts.crisp(h.add(Core.bundle.get("eclipse-menu.panel.esc")), 0.7f).color(muted).padRight(14f);
+            h.add(Core.bundle.get("eclipse-menu.panel.esc")).with(EclipseFonts.crisp(0.7f)).color(muted).padRight(14f);
             h.button(Icon.cancel, Styles.cleari, EclipseMenu::close).size(40f);
         }).width(width).padBottom(14f).row();
     }
@@ -100,7 +100,7 @@ class PlayPanel{
             h.table(tx -> {
                 tx.left().defaults().left();
                 tx.add(title.toUpperCase());
-                if(sub != null) EclipseFonts.crisp(tx.row().add(sub), 0.7f).color(muted).wrap().width(inner - 48f);
+                if(sub != null) tx.row().add(sub).with(EclipseFonts.crisp(0.7f)).color(muted).wrap().width(inner - 48f);
             }).growX();
         }).width(inner).row();
         return c;
@@ -128,9 +128,9 @@ class PlayPanel{
             int ft = total, fd = done;
             c.table(r -> {
                 r.left();
-                EclipseFonts.crisp(r.add(Core.bundle.get("eclipse-menu.research")), 0.75f).color(light).padRight(14f);
+                r.add(Core.bundle.get("eclipse-menu.research")).with(EclipseFonts.crisp(0.75f)).color(light).padRight(14f);
                 r.add(new ProductionGraphs.Bar(fd / (float)ft, good)).size(420f, 8f).padRight(14f);
-                EclipseFonts.crisp(r.add(Core.bundle.format("eclipse-menu.research.count", fd, ft)), 0.75f).color(light);
+                r.add(Core.bundle.format("eclipse-menu.research.count", fd, ft)).with(EclipseFonts.crisp(0.75f)).color(light);
             }).left().padTop(2f);
         }
         return c;
@@ -141,16 +141,16 @@ class PlayPanel{
         LitButton b = new LitButton(LitButton.style(chamfer(planetFill, here ? hereFrame : steel, 8f), chamfer(fillLit, accent, 8f)), EclipseMenu::focused);
         b.top();
         b.add(new Image(pixelPlanet(p))).size(96f).padTop(10f).row();
-        Label name = EclipseFonts.crisp(b.add(p.localizedName), 0.95f).padTop(6f).get();
+        Label name = b.add(p.localizedName).with(EclipseFonts.crisp(0.95f)).padTop(6f).get();
         b.row();
-        EclipseFonts.crisp(b.add(Core.bundle.has("eclipse-menu.planet." + p.name) ? Core.bundle.get("eclipse-menu.planet." + p.name) : ""), 0.65f).color(muted).row();
+        b.add(Core.bundle.has("eclipse-menu.planet." + p.name) ? Core.bundle.get("eclipse-menu.planet." + p.name) : "").with(EclipseFonts.crisp(0.65f)).color(muted).row();
         if(here){
             tag(b, Core.bundle.get("eclipse-menu.planet.here")).padTop(4f);
         }else{
             int held = p.sectors.count(Sector::hasBase);
             String text = held == 0 ? Core.bundle.get("eclipse-menu.planet.none") : held == 1
                 ? Core.bundle.get("eclipse-menu.planet.one") : Core.bundle.format("eclipse-menu.planet.held", held);
-            EclipseFonts.crisp(b.add(text), 0.65f).color(held > 0 ? good : dim).padTop(2f);
+            b.add(text).with(EclipseFonts.crisp(0.65f)).color(held > 0 ? good : dim).padTop(2f);
         }
         b.update(() -> name.setColor(b.lit() ? accent : Color.white));
         //the planet view, opened on this planet (vanilla's Campaign button, with its own checks)
@@ -245,8 +245,8 @@ class PlayPanel{
         Table c = card(icon, text(b), null, w);
         float inner = w - 36f;
         String sub = subtitle(b);
-        if(sub != null) EclipseFonts.crisp(c.add(sub), 0.75f).color(light).wrap().width(inner).padTop(12f).row();
-        EclipseFonts.crisp(c.add(Core.bundle.get(noteKey)), 0.75f).color(light).wrap().width(inner).padTop(8f).row();
+        if(sub != null) c.add(sub).with(EclipseFonts.crisp(0.75f)).color(light).wrap().width(inner).padTop(12f).row();
+        c.add(Core.bundle.get(noteKey)).with(EclipseFonts.crisp(0.75f)).color(light).wrap().width(inner).padTop(8f).row();
         c.add().growY().row();
         c.add(action(null, Core.bundle.get(goKey) + " >", () -> run(b), panelNav)).height(40f);
         return c;
@@ -258,7 +258,7 @@ class PlayPanel{
         float inner = w - 36f;
         Seq<SaveSlot> recent = control.saves.getSaveSlots().select(s -> !s.isHidden() && s.meta != null)
             .sort((a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
-        if(recent.isEmpty()) EclipseFonts.crisp(c.add(Core.bundle.get("eclipse-menu.load.none")), 0.75f).color(muted).padTop(12f).row();
+        if(recent.isEmpty()) c.add(Core.bundle.get("eclipse-menu.load.none")).with(EclipseFonts.crisp(0.75f)).color(muted).padTop(12f).row();
         for(int i = 0; i < Math.min(3, recent.size); i++) c.add(saveRow(recent.get(i), inner)).size(inner, 50f).padTop(i == 0 ? 12f : 4f).row();
         c.add().growY().row();
         c.add(action(null, Core.bundle.get("eclipse-menu.load.all") + " >", () -> run(load), panelNav)).height(40f).padTop(8f);
@@ -277,9 +277,9 @@ class PlayPanel{
         b.table(t -> {
             t.left();
             t.add(name).width(w - 16f - 110f).left();
-            EclipseFonts.crisp(t.add(when), 0.6f).color(dim).right().growX();
+            t.add(when).with(EclipseFonts.crisp(0.6f)).color(dim).right().growX();
             t.row();
-            EclipseFonts.crisp(t.add(detail), 0.6f).color(muted).left().colspan(2);
+            t.add(detail).with(EclipseFonts.crisp(0.6f)).color(muted).left().colspan(2);
         }).grow();
         b.update(() -> name.setColor(b.lit() ? accent : Color.white));
         b.clicked(() -> {
