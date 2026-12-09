@@ -1,0 +1,12 @@
+build/
+*.class
+steam/
+test/
+*.ps1
+*.md
+.gitignore
+!README.md
+!assets/wiki/guides/*.md
+!docs/*.md
+art/
+tools/
