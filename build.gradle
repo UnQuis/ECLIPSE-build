@@ -1,0 +1,124 @@
+plugins {
+    id "java"
+}
+
+// Single source of truth for the mod version: mod.hjson (shipped inside the jar).
+def modHjsonText = file("mod.hjson").text
+def modVersionMatcher = modHjsonText =~ /(?m)^\s*version:\s*"([^"]+)"/
+if (!modVersionMatcher.find()) {
+    throw new GradleException("mod.hjson has no parseable 'version' field")
+}
+version = modVersionMatcher.group(1)
+
+sourceSets.main.java.srcDirs = ["src", "build-gen/src"]
+
+repositories {
+    mavenCentral()
+    maven { url "https://jitpack.io" }
+}
+
+ext {
+    // Single source of truth: gradle.properties. No silent fallback - a missing pin must fail loudly.
+    mindustryVersion = project.findProperty("mindustryVersion")
+    arcVersion = project.findProperty("arcVersion")
+    if (!mindustryVersion || !arcVersion) {
+        throw new GradleException("mindustryVersion and arcVersion must be set in gradle.properties")
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force "com.github.Anuken.Arc:arc-core:$arcVersion"
+        force "com.github.Anuken.Arc:flabel:$arcVersion"
+        force "com.github.Anuken.Arc:freetype:$arcVersion"
+        force "com.github.Anuken.Arc:g3d:$arcVersion"
+        force "com.github.Anuken.Arc:fx:$arcVersion"
+        force "com.github.Anuken.Arc:arcnet:$arcVersion"
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(["--release", "17"])
+}
+
+dependencies {
+    compileOnly "com.github.Anuken.Mindustry:core:$mindustryVersion"
+}
+
+jar {
+    archiveFileName = "Eclipse.jar"
+    from sourceSets.main.output
+    from files("mod.hjson")
+    from fileTree("assets") { exclude "Languages/translation_blueprint.properties" }
+    from "build-gen/stage"
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+// --- Local client run for testing ---
+
+def runDir = file("run")
+def clientFile = new File(runDir, "client-${mindustryVersion}.jar")
+
+tasks.register("downloadClient") {
+    group = "mindustry"
+    description = "Download the Mindustry client jar into run/ (skipped if already present)"
+    outputs.file(clientFile)
+    onlyIf { !clientFile.exists() }
+    doLast {
+        runDir.mkdirs()
+        String url = "https://github.com/Anuken/Mindustry/releases/download/${mindustryVersion}/Mindustry.jar"
+        println "Downloading Mindustry ${mindustryVersion} -> ${clientFile}"
+        URLConnection connection = new URL(url).openConnection()
+        long contentLength = connection.contentLengthLong
+        InputStream input = connection.getInputStream()
+        FileOutputStream output = new FileOutputStream(clientFile)
+        byte[] buffer = new byte[8192]
+        long totalRead = 0
+        int bytesRead
+        int prevPercent = -1
+        while ((bytesRead = input.read(buffer)) != -1) {
+            output.write(buffer, 0, bytesRead)
+            totalRead += bytesRead
+            if (contentLength > 0) {
+                int percent = (int) ((totalRead * 100) / contentLength)
+                if (percent != prevPercent) {
+                    print "\r> Downloading: ${percent}%"
+                    System.out.flush()
+                    prevPercent = percent
+                }
+            }
+        }
+        input.close()
+        output.close()
+        println "\nSaved to '${clientFile}'"
+    }
+}
+
+tasks.register("installMod", DefaultTask) {
+    group = "mindustry"
+    description = "Copy the built mod jar into run/mods/"
+    dependsOn jar
+    inputs.file(jar.archiveFile)
+    outputs.dir(new File(runDir, "mods"))
+    doLast {
+        File modsDir = new File(runDir, "mods")
+        modsDir.mkdirs()
+        File dest = new File(modsDir, jar.archiveFileName.get())
+        if (dest.exists()) dest.delete()
+        java.nio.file.Files.copy(jar.archiveFile.get().asFile.toPath(), dest.toPath())
+        println "Copied '${dest.name}' to '${modsDir}'"
+    }
+}
+
+tasks.register("runClient", JavaExec) {
+    group = "mindustry"
+    description = "Run Mindustry client with the mod installed (isolated data dir in run/)"
+    dependsOn downloadClient, installMod
+    workingDir = runDir
+    classpath = files(clientFile)
+    mainClass = "mindustry.desktop.DesktopLauncher"
+    jvmArgs "-Xmx2g", "-Dfile.encoding=UTF-8"
+    environment "MINDUSTRY_DATA_DIR", runDir.absolutePath
+    environment "DEVELOPMENT", "true"
+}
