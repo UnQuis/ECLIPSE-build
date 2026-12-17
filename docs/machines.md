@@ -169,6 +169,7 @@ Optional parts, chained after `recipe(...)`:
 | `.filter(ironOxide, 30, 1.5f)` | Optional: while iron oxide is in the machine the recipe runs 1.5x as fast, using one every 30 crafts. Without it, normal speed. |
 | `.pressure(0.8f)` | Builds up 80% pressure with power before it runs; loses it slowly while idle. |
 | `.named(cooperite)` | Names the recipe by other content (usually its input) when two recipes share a first output: the Platinum Refinery dissolves three ores into the same acid. |
+| `.erekir()` | Made from Erekir's own materials (beryllium, oxide, ozone): offered only on Erekir. Its product must have another recipe for the other planets (a test checks it); a machine already set to it keeps running it. |
 
 > [!WARNING]
 > A full liquid output stops the machine, unless the recipe is `.vented()` or vents that output. Every waste liquid needs
