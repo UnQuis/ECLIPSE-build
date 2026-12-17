@@ -41,7 +41,7 @@ public class Lathe extends Machine{
             recipe(2, 20f, with(titaniumBolt, 1), with(titaniumScrew, 1));
             recipe(2, 40f, with(titaniumRod, 1), with(titaniumRing, 1));
             recipe(2, 40f, with(titaniumRod, 1), with(titaniumSpring, 2));
-            recipe(2, 60f, with(Items.beryllium, 1, Items.copper, 2), with(industrialBearing, 2)); //Erekir-native
+            recipe(2, 60f, with(Items.beryllium, 1, Items.copper, 2), with(industrialBearing, 2)).erekir();
             craftEffect = Fx.pulverizeSmall;
         }};
     }

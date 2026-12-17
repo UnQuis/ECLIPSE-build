@@ -145,6 +145,7 @@ public class RecipeTree{
             for(MachineIO job : MachineIO.jobs(b)){
                 //a random output (a separator) has no fixed rate to plan a chain with
                 if(job.randomOutput) continue;
+                if(job.recipe != null && !job.recipe.onThisPlanet()) continue;
                 //a metal's mineral that can't be mined here is no way to get the metal
                 if(!minable.isEmpty() && job.in.contains(s -> Minerals.isMineral(s.item) && !minable.contains(s.item))) continue;
                 Source s = Source.of(job, item);

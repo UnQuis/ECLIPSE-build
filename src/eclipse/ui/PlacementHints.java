@@ -111,7 +111,7 @@ public class PlacementHints{
         Recipe picked = block instanceof RecipeCrafter rc ? rc.recipeOf(rc.lastConfig) : null;
         Seq<Recipe> candidates = new Seq<>();
         if(block instanceof RecipeCrafter rc){
-            candidates.addAll(picked != null ? Seq.with(picked) : rc.recipes);
+            candidates.addAll(picked != null ? Seq.with(picked) : rc.recipes.select(Recipe::onThisPlanet));
         }else{
             candidates.add((Recipe)null);
         }

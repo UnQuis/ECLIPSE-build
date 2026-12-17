@@ -43,7 +43,7 @@ public class Extruder extends Machine{
             recipe(3, 60f, with(tungsten, 2, Items.graphite, 1), with(tungstenRod, 2));
             recipe(3, 30f, with(aluminium, 1), with(aluminiumWire, 2));
             recipe(3, 40f, with(copperWire, 2, epoxyResin, 1), with(magnetWire, 2));
-            recipe(3, 40f, with(copperWire, 2, Items.oxide, 1), with(insulatedCable, 2)); //Erekir-native
+            recipe(3, 40f, with(copperWire, 2, Items.oxide, 1), with(insulatedCable, 2)).erekir();
             craftEffect = Fx.pulverizeSmall;
         }};
     }

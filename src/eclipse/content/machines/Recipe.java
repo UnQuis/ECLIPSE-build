@@ -6,8 +6,11 @@ import eclipse.content.augments.*;
 import eclipse.content.materials.*;
 import eclipse.content.materials.acids.*;
 import eclipse.content.materials.nitrogenchemistry.*;
+import mindustry.content.*;
 import mindustry.ctype.*;
 import mindustry.type.*;
+
+import static mindustry.Vars.*;
 
 /**
  * One recipe of a universal machine ({@link RecipeCrafter}): its power tier, time, inputs and outputs, and the optional
@@ -51,6 +54,8 @@ public class Recipe{
     public @Nullable String milestone;
     /** Runs only once the team has crafted a milestone recipe of the same name elsewhere (see {@link #learned()}). */
     public boolean learned;
+    /** Made from Erekir's own materials: offered only on Erekir (see {@link #erekir()}). */
+    public boolean erekir;
     /** Single liquid outputs vented that way (see {@link #vented(Liquid...)}); the others still stop the machine when full. */
     public Liquid[] ventedLiquids = {};
     /** Names the recipe instead of its first output (see {@link #named}). */
@@ -119,6 +124,21 @@ public class Recipe{
     public Recipe learned(){
         learned = true;
         return this;
+    }
+
+    /**
+     * Made from Erekir's own materials (beryllium, oxide, ozone): offered only on Erekir and on maps open to every planet.
+     * Elsewhere the product must come from another recipe, and a machine already set to it keeps running it.
+     */
+    public Recipe erekir(){
+        erekir = true;
+        return this;
+    }
+
+    /** Offered on the loaded map: an {@link #erekir()} recipe only on Erekir (always outside a game). */
+    public boolean onThisPlanet(){
+        Planet p = state.rules.planet;
+        return !erekir || !state.isGame() || p == null || p == Planets.erekir || p == Planets.sun;
     }
 
     /** The per-team record a milestone recipe leaves, which {@link #learned()} recipes of the same name wait for. */
@@ -251,8 +271,8 @@ public class Recipe{
         return Structs.contains(inputs, s -> s.item == item);
     }
 
-    /** Shown in the recipe menu once every ingredient is unlocked (always, outside the campaign). */
+    /** Shown in the recipe menu on its planet, once every ingredient is unlocked (always, outside the campaign). */
     public boolean available(){
-        return !Structs.contains(inputs, s -> !s.item.unlockedNow());
+        return onThisPlanet() && !Structs.contains(inputs, s -> !s.item.unlockedNow());
     }
 }

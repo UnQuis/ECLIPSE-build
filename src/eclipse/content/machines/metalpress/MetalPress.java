@@ -51,7 +51,7 @@ public class MetalPress extends Machine{
             recipe(3, 60f, with(tungsten, 2), with(tungstenPlate, 1));
             recipe(1, 30f, with(copperPlate, 1), with(copperFoil, 2));
             recipe(3, 30f, with(aluminiumPlate, 1), with(aluminiumFoil, 2));
-            recipe(2, 40f, with(Items.beryllium, 1, Items.copper, 2), with(titaniumSpring, 2)); //Erekir-native
+            recipe(2, 40f, with(Items.beryllium, 1, Items.copper, 2), with(titaniumSpring, 2)).erekir();
             craftEffect = Fx.pulverizeSmall;
         }};
     }

@@ -70,6 +70,7 @@ class WikiRecipes{
             EclipseWidgets.tierTag(t, r.tier);
             if(r.heat > 0f) EclipseWidgets.tag(t, Core.bundle.format("eclipse-wiki.tag.heat", Strings.autoFixed(r.heat, 1)), heat);
             if(r.pressure > 0f) EclipseWidgets.tag(t, Core.bundle.format("eclipse-wiki.tag.pressure", (int)(r.pressure * 100)), cyan);
+            if(r.erekir) EclipseWidgets.tag(t, Core.bundle.get("eclipse-wiki.tag.erekir"), subtle);
             if(r.catalyst != null) EclipseWidgets.tag(t, Core.bundle.format("eclipse-wiki.tag.catalyst", r.catalyst.localizedName, r.craftsPerCatalyst), subtle);
             if(r.outputs.length > 0 && r.outputs[0].item.name.startsWith("eclipse-hot-")) EclipseWidgets.tag(t, Core.bundle.get("eclipse-wiki.tag.comes-hot"), heat);
         }, !buttons ? null : bt -> {
