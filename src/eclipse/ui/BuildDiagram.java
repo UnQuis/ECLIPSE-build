@@ -272,8 +272,7 @@ public class BuildDiagram extends Element{
         Lines.rect(bx, by, bw, bh);
         Lines.rect(tx(p.minX()), ty(p.minY()), p.block.size * ts, p.block.size * ts);
         for(int i = 0; i < lines.length; i++){
-            font.setColor(i == 0 ? accent : Color.white);
-            font.draw(lines[i], bx + pad, by + bh - pad - i * lh);
+            font.draw(lines[i], bx + pad, by + bh - pad - i * lh, i == 0 ? accent : Color.white, 1f, true, Align.left);
         }
         font.setColor(Color.white);
         Pools.free(layout);

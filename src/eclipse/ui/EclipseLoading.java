@@ -116,7 +116,7 @@ public class EclipseLoading extends LoadRenderer{
 
     /** Loads the baked layers: the static backdrop, eight Sun phases and eight Moon phases. */
     boolean load(LoadedMod mod){
-        Fi loading = mod.root.child("sprites").child("loading");
+        Fi loading = mod.root.child("loading"); //outside sprites/, so the game does not pack these big images into its atlas
         logo = region(mod.root.child("sprites").child("logo.png"));
         glow = region(mod.root.child("sprites").child("logo-glow.png"));
         backdrop = region(loading.child("eclipse-bg.png"));
