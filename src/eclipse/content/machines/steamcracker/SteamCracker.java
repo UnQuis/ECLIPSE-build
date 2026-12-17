@@ -1,6 +1,5 @@
 package eclipse.content.machines.steamcracker;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.industrialheater.*;
@@ -46,10 +45,9 @@ public class SteamCracker extends Machine{
                 .heat(10f, 2f).named(hydrotreatedNaphtha);
             recipe(3, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(ethylene, 3f / 60f, chlorine, 3f / 60f)
                 .liquidsOut(vinylChloride, 3f / 60f, hydrochloricAcid, 3f / 60f).sides(1, 3).heat(8f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(naphtha, 4f),
-                new DrawBubbles(Color.valueOf("f3e0b8")){{ amount = 14; radius = 1.4f; spread = 5f; timeScl = 25f; }},
-                new DrawDefault(), new DrawGlowRegion("-flame"){{ color = EclipsePal.heatGlow; alpha = 0.9f; glowScale = 2.5f; glowIntensity = 0.6f; }},
-                new DrawHeatInput());
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-product"),
+                new DrawFrames(){{ frames = 32; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = EclipsePal.heatGlow; }}, new DrawHeatInput());
         }};
     }
 

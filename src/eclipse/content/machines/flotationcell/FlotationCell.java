@@ -1,6 +1,5 @@
 package eclipse.content.machines.flotationcell;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.orecrusher.*;
@@ -59,7 +58,7 @@ public class FlotationCell extends Machine{
             recipe(1, 120f, with(monazite, 4), with(Items.thorium, 5)).liquidsIn(Liquids.water, 12f / 120f).liquidsOut(wastewater, 12f / 120f);
             recipe(1, 120f, with(beryl, 4), with(Items.beryllium, 5)).liquidsIn(Liquids.water, 12f / 120f).liquidsOut(wastewater, 12f / 120f);
             drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.water, 3f),
-                new DrawBubbles(Color.white){{ amount = 22; radius = 1.1f; spread = 3f; timeScl = 30f; }}, new DrawDefault());
+                new DrawFrames(){{ frames = 4; interval = 5f; sine = false; }}, new DrawDefault(), new DrawRegion("-top"));
         }};
     }
 

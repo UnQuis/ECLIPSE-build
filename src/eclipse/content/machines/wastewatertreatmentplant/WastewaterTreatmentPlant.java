@@ -23,7 +23,6 @@ public class WastewaterTreatmentPlant extends Machine{
         name = "Wastewater Treatment Plant";
         description = "Settles and filters wastewater into purified water, leaving industrial sludge.";
         kind = Kind.chemical;
-        rotorSpeed = 0.6f;
         wiki = """
             Settles wastewater into purified water and industrial sludge. Put one after scrubbers and the methanol route.
 
@@ -47,7 +46,7 @@ public class WastewaterTreatmentPlant extends Machine{
                 .filter(activatedCarbon, 20, 1.5f);
             //chitosan clumps the dirt: twice the water per batch
             recipe(1, 120f, with(chitosan, 1), with(industrialSludge, 2)).liquidsIn(wastewater, 16f / 60f).liquidsOut(purifiedWater, 12f / 60f).named(chitosan);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(wastewater, 3f), new DrawDefault());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }});
         }};
     }
 

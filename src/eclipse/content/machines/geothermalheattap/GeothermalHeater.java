@@ -50,6 +50,7 @@ public class GeothermalHeater extends HeatProducer{
         @Override
         public void updateTile(){
             heat = Mathf.approachDelta(heat, enabled ? heatOutput * attrSum : 0f, warmupRate);
+            totalProgress += Mathf.clamp(heat / heatOutput) * Time.delta;
         }
     }
 }

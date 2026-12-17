@@ -40,8 +40,8 @@ public class GasSeparator extends Machine{
             consumePower(1.5f);
             outputLiquids = LiquidStack.with(Liquids.nitrogen, 8f / 60f, carbonDioxide, 3f / 60f);
             liquidOutputDirections = new int[]{1, 3};
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(flueGas, 4f), new DrawDefault(),
-                Animations.spin("-fan", 8f, -8.5f, 0f), new Animations.DrawMove("-needle"){{ pivotX = -8.5f; pivotY = 8f; swing = 35f; period = 150f; }},
+            drawer = new DrawMulti(new DrawDefault(), Animations.spin("-fan", 8f, -8.5f, 0f),
+                new DrawFrames(){{ frames = 16; interval = 3f; sine = false; }}, new Animations.DrawMove("-needle"){{ pivotX = -8.5f; pivotY = 8f; swing = 35f; period = 150f; }},
                 new DrawLiquidOutputs());
         }};
     }

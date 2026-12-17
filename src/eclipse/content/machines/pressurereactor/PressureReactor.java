@@ -1,6 +1,5 @@
 package eclipse.content.machines.pressurereactor;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.airseparationunit.*;
@@ -127,9 +126,9 @@ public class PressureReactor extends Machine{
                 .liquidsOut(chloroplatinicAcid, 24f / 120f, nitrogenDioxide, 6f / 120f, sulfuricAcid, 3f / 120f).sides(1, 3, 0).pressure(0.8f).named(cooperite).milestone("refinery");
             recipe(4, 120f, with(goldBearingQuartz, 2), ItemStack.empty).liquidsIn(aquaRegia, 6f / 120f)
                 .liquidsOut(chloroauricAcid, 9f / 120f, nitrogenDioxide, 3f / 120f).sides(1, 3).pressure(0.8f).named(goldBearingQuartz).milestone("refinery");
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(),
-                new DrawBubbles(Color.white){{ amount = 5; radius = 0.8f; spread = 1.4f; timeScl = 30f; }}, new DrawDefault(),
-                new Animations.DrawMove("-needle"){{ pivotX = 8f; pivotY = 8f; swing = 40f; period = 120f; }});
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-product"),
+                new DrawFrames(){{ frames = 16; interval = 3f; sine = false; }},
+                new Animations.DrawMove("-needle"){{ pivotX = -7f; pivotY = -7.5f; swing = 40f; period = 120f; }});
         }};
     }
 

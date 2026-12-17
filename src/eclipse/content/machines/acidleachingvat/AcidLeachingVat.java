@@ -1,6 +1,5 @@
 package eclipse.content.machines.acidleachingvat;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.chemicalreactor.*;
@@ -99,9 +98,7 @@ public class AcidLeachingVat extends Machine{
             recipe(3, 90f, with(molybdenite, 4), with(sulfur, 8)).liquidsIn(sodiumHydroxide, 48f / 90f, oxygen, 36f / 90f)
                 .liquidsOut(sodiumMolybdateSolution, 24f / 90f).named(molybdenite);
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(hydrochloricAcid, 4f),
-                new DrawBubbles(Color.valueOf("f4f7c8")){{ amount = 14; radius = 1.5f; spread = 4.5f; timeScl = 30f; }},
-                new DrawDefault());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 32; interval = 3f; sine = false; }});
         }};
     }
 

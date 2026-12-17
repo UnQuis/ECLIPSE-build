@@ -5,7 +5,6 @@ import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.compositepress.*;
 import eclipse.content.machines.distillationcolumn.*;
-import eclipse.setup.*;
 import mindustry.content.*;
 import mindustry.ctype.*;
 import mindustry.type.*;
@@ -52,9 +51,9 @@ public class SulfuricAcidPlant extends Machine{
             recipe(1, 60f, with(sulfur, 1), ItemStack.empty).liquidsIn(oxygen, 3f / 60f).liquidsOut(sulfurDioxide, 3f / 60f).heatOut(0.9f);
             recipe(3, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(spentSulfuricAcid, 6f / 60f, methane, 2f / 60f)
                 .liquidsOut(sulfurDioxide, 6f / 60f, flueGas, 4f / 60f).sides(1, 3).vented(flueGas).named(spentSulfuricAcid);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(sulfuricAcid, 3f),
-                new DrawBubbles(Color.valueOf("fff4b0")){{ amount = 8; radius = 1f; spread = 2.4f; timeScl = 30f; }}, new DrawDefault(),
-                new DrawGlowRegion("-flame"){{ color = EclipsePal.heatGlow; alpha = 0.9f; glowScale = 2f; glowIntensity = 0.5f; }}, new DrawHeatOutput());
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-pool"),
+                new DrawFrames(){{ frames = 8; interval = 4f; sine = false; }},
+                new DrawGlowRegion("-flame"){{ color = Color.valueOf("7a8cff"); alpha = 0.9f; glowScale = 2f; glowIntensity = 0.5f; }}, new DrawHeatOutput());
         }};
     }
 

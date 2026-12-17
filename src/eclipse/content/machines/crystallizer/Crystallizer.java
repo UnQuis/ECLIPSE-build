@@ -59,7 +59,8 @@ public class Crystallizer extends Machine{
             //Na2WO4 / Na2MoO4 + 2HCl -> the oxide's acid + 2NaCl: the brine goes back to the Electrolyzer for sodium hydroxide and chlorine
             recipe(3, 60f, ItemStack.empty, with(tungstenTrioxide, 8)).liquidsIn(sodiumTungstateSolution, 24f / 60f, hydrochloricAcid, 48f / 60f).liquidsOut(brine, 48f / 60f);
             recipe(3, 60f, ItemStack.empty, with(molybdenumTrioxide, 8)).liquidsIn(sodiumMolybdateSolution, 24f / 60f, hydrochloricAcid, 48f / 60f).liquidsOut(brine, 48f / 60f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(), new DrawDefault());
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-pile"),
+                new DrawFrames(){{ frames = 16; interval = 4f; sine = false; }});
         }};
     }
 

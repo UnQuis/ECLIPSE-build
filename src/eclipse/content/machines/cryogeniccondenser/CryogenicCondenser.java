@@ -1,6 +1,5 @@
 package eclipse.content.machines.cryogeniccondenser;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.airseparationunit.*;
@@ -42,10 +41,8 @@ public class CryogenicCondenser extends Machine{
             consumeLiquids(LiquidStack.with(Liquids.nitrogen, 6f / 60f, Liquids.cryofluid, 1f / 60f));
             consumePower(2f);
             outputLiquid = new LiquidStack(liquidNitrogen, 4f / 60f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(liquidNitrogen, 3f), new DrawDefault(),
-                Animations.spin("-fan", 8f, -4.5f, 4.5f),
-                new DrawParticles(){{ color = Color.valueOf("e8f6ff"); x = 0.5f; y = -1f; particles = 6; particleRad = 3f;
-                    particleSize = 1f; particleLife = 80f; alpha = 0.45f; }});
+            drawer = new DrawMulti(new DrawDefault(), Animations.spin("-fan", 8f, -3.875f, -2.75f),
+                new DrawFrames(){{ frames = 16; interval = 3f; sine = false; }});
         }};
     }
 

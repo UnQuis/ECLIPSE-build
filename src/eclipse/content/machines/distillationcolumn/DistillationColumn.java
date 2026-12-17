@@ -1,9 +1,9 @@
 package eclipse.content.machines.distillationcolumn;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.watertreatmentplant.*;
+import eclipse.setup.*;
 import mindustry.content.*;
 import mindustry.ctype.*;
 import mindustry.type.*;
@@ -40,9 +40,9 @@ public class DistillationColumn extends Machine{
             autoSelect = true;
             recipe(1, 60f, ItemStack.empty, with(sulfur, 1, petroleumCoke, 1)).liquidsIn(Liquids.oil, 12f / 60f)
                 .liquidsOut(naphtha, 6f / 60f, methane, 4f / 60f, diesel, 3f / 60f, hydrogenSulfide, 3f / 60f).sides(1, 3, 0, 2).vented(hydrogenSulfide);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.oil, 4f),
-                new DrawBubbles(Color.valueOf("8a8a8a")){{ amount = 10; radius = 1.6f; spread = 4f; timeScl = 40f; }},
-                new DrawDefault(), new DrawRecipeOutputs());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 16; interval = 2f; sine = false; }},
+                Animations.spin("-fan", 8f, 6.75f, 6.75f), Animations.spin("-fan", 8f, 6.75f, -6.75f),
+                new DrawGlowRegion(){{ color = EclipsePal.heatGlow; }}, new DrawRecipeOutputs());
         }};
     }
 

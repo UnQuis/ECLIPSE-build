@@ -1,6 +1,5 @@
 package eclipse.content.machines.electrolyzer;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.watertreatmentplant.*;
@@ -98,8 +97,7 @@ public class Electrolyzer extends Machine{
                 .liquidsOut(sulfuricAcid, 21f / 90f, spentSulfuricAcid, 3f / 90f, oxygen, 12f / 90f).sides(1, 3, 0).named(copperSulfateSolution);
             //molten PbCl2 -> Pb + Cl2: most of the chlorine goes back to the leach
             recipe(3, 90f, with(leadChloride, 8), with(Items.lead, 8)).liquidsOut(chlorine, 21f / 90f).named(leadChloride);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(purifiedWater, 4f),
-                new DrawBubbles(Color.white){{ amount = 24; radius = 1.4f; spread = 9f; timeScl = 30f; }}, new DrawDefault(),
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 16; interval = 2f; sine = false; }},
                 new DrawGlowRegion(){{ color = EclipsePal.electric; }});
         }};
     }

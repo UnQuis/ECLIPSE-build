@@ -1,6 +1,5 @@
 package eclipse.content.machines.watertreatmentplant;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.coolingtower.*;
@@ -40,9 +39,8 @@ public class WaterTreatmentPlant extends Machine{
             autoSelect = true;
             recipe(1, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(Liquids.water, 18f / 60f).liquidsOut(purifiedWater, 13f / 60f, brine, 5f / 60f)
                 .sides(1, 3).filter(activatedCarbon, 20, 1.5f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(purifiedWater, 3f),
-                new DrawBubbles(Color.white){{ amount = 10; radius = 0.9f; spread = 4f; timeScl = 35f; }}, new DrawDefault(),
-                Animations.spin("-pump", 6f, -5.5f, 0f), new DrawRecipeOutputs());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 16; interval = 2f; sine = false; }},
+                Animations.spin("-pump", 6f, -5.25f, 0f), new DrawRecipeOutputs());
         }};
     }
 

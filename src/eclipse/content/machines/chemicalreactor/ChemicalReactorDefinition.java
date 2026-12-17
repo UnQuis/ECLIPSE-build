@@ -1,6 +1,5 @@
 package eclipse.content.machines.chemicalreactor;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.electrolyzer.*;
@@ -127,8 +126,8 @@ public class ChemicalReactorDefinition extends Machine{
             recipe(2, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(Liquids.ozone, 2f / 60f).liquidsOut(oxygen, 3f / 60f);
             recipe(3, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(Liquids.arkycite, 8f / 60f)
                 .liquidsOut(naphtha, 4f / 60f, methane, 3f / 60f).sides(1, 3);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(),
-                new DrawBubbles(Color.white){{ amount = 10; radius = 1f; spread = 3f; timeScl = 30f; }}, new DrawDefault());
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-contents"),
+                new DrawFrames(){{ frames = 16; interval = 4f; sine = false; }});
         }};
     }
 

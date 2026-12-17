@@ -89,8 +89,7 @@ public class BlastFurnace extends Machine{
                 .heat(10f).named(titaniumDioxide).milestone("refinery");
             recipe(3, 60f, with(berylliumHydroxide, 1, magnesium, 1), with(Items.beryllium, 2)).heat(6f).milestone("refinery");
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawDefault(),
-                new DrawParticles(){{ color = Color.valueOf("ffb060"); particles = 10; particleRad = 4f; particleSize = 1f; particleLife = 45f; alpha = 0.8f; }},
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 32; interval = 3f; sine = false; }},
                 new DrawGlowRegion(){{ color = Color.valueOf("ffb46b"); }}, new DrawHeatInput());
         }};
     }

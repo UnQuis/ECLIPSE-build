@@ -1,6 +1,5 @@
 package eclipse.content.machines.orewasher;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.flotationcell.*;
@@ -52,9 +51,8 @@ public class OreWasher extends Machine{
             consumeItem(crushedOre, 1);
             consumeLiquid(Liquids.water, 6f / 60f);
             consumePower(0.6f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.water, 3f),
-                new DrawBubbles(Color.white){{ amount = 10; radius = 0.9f; spread = 4f; timeScl = 30f; }}, new DrawDefault(),
-                Animations.spin("-wheel", 3f, 0f, 2f));
+            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.water, 2f), new DrawDefault(),
+                new DrawFrames(){{ frames = 4; interval = 4f; sine = false; }});
         }};
     }
 
