@@ -126,7 +126,8 @@ name in guide files and logic, and the short one in Java. Other code reaches the
 - units through `r.reconstructorLine(factory, tiers...)`: the first unit after its factory, each next one after the one
   before and its reconstructor, the way vanilla units are researched.
 
-Items and liquids left out of `research` are unlocked by producing them, like vanilla's. Research costs come from the
+Items and liquids are unlocked by producing them, like vanilla's; upgrade modules are the exception, researched for
+a cost from their recipe. Research costs come from the
 build costs, as in vanilla. The three ECLIPSE planets and Erekir show the same Serpulo tree, so research is shared.
 
 ## Menu order

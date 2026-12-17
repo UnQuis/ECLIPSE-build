@@ -86,6 +86,8 @@ public class ProductionAccelerator extends ModuleFamily{
 
 - Each tier's sprite is named after it: `production-accelerator-1.png` to `-5.png`.
 - Tier I usually comes after the Basic Module Assembler in research, and tier II after the Advanced one.
+- Modules are researched in the tech tree, not unlocked by producing them like other items (the assemblers only offer
+  unlocked modules). The research cost comes from the module's recipe, the way a block's comes from its build cost.
 - `AugmentContent.module(id, category, tier, flatCost, time, inputs, setup)` makes any module in one line, with `setup`
   setting its effect and `fit`.
 - `AugmentContent.load()` runs after all module families and adds a component to every module's recipe.
