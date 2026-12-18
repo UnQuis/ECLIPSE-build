@@ -4,7 +4,6 @@ import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.biochemicalfermenter.*;
 import eclipse.content.machines.wastewatertreatmentplant.*;
-import eclipse.setup.*;
 import mindustry.content.*;
 import mindustry.ctype.*;
 import mindustry.type.*;
@@ -43,8 +42,8 @@ public class AnaerobicDigester extends Machine{
             consumeItems(with(industrialSludge, 2, biomass, 1));
             outputItem = new ItemStack(fertilizer, 1);
             outputLiquid = new LiquidStack(methane, 4f / 60f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(methane, 4f), new DrawDefault(),
-                new DrawGlowRegion("-flame"){{ color = EclipsePal.heatGlow; alpha = 0.9f; glowScale = 2f; glowIntensity = 0.5f; }});
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = methane.color; }});
         }};
     }
 

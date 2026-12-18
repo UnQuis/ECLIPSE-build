@@ -1,5 +1,6 @@
 package eclipse.content.machines.mineralseparator;
 
+import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import mindustry.content.*;
@@ -43,7 +44,8 @@ public class MineralSeparator extends Machine{
             results = with(vanadium, 3, chromium, 2, fluorite, 1);
             consumeLiquids(LiquidStack.with(Liquids.slag, 4f / 60f, sulfuricAcid, 2f / 60f));
             consumePower(1.1f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.slag, 3f), new DrawDefault(), new DrawRegion("-rotator", 4f, true));
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 20; interval = 2f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ff9a4a"); }});
         }};
     }
 

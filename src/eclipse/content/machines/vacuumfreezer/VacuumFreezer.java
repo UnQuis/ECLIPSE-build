@@ -63,10 +63,8 @@ public class VacuumFreezer extends Machine{
             recipe(2, 30f, with(hotMetaglass, 3), with(Items.metaglass, 3)).liquidsIn(Liquids.cryofluid, 1f / 60f);
             recipe(2, 30f, with(hotReinforcedGlass, 1), with(reinforcedGlass, 1)).liquidsIn(Liquids.cryofluid, 1f / 60f);
             craftEffect = Fx.freezing;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.cryofluid, 4f), new DrawDefault(),
-                Animations.spin("-pump", 9f, -9f, -9f),
-                    new DrawParticles(){{ color = Color.valueOf("e8f6ff"); x = 0f; particles = 8; particleRad = 4.5f; particleSize = 1.3f;
-                    particleLife = 90f; alpha = 0.45f; }});
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-product"),
+                new DrawFrames(){{ frames = 24; interval = 2f; sine = false; }}, new DrawGlowRegion(){{ color = Color.valueOf("ff9a4a"); }});
         }};
     }
 

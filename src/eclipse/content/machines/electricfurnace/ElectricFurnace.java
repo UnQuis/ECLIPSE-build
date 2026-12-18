@@ -89,8 +89,9 @@ public class ElectricFurnace extends Machine{
             recipe(3, 60f, with(thoriumNitrate, 1, Items.graphite, 1), with(Items.thorium, 4)).liquidsOut(nitrogenDioxide, 12f / 60f, oxygen, 3f / 60f)
                 .sides(1, 3).vented(nitrogenDioxide, oxygen).named(thoriumNitrate).milestone("refinery");
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawDefault(), new DrawGlowRegion(){{ color = Color.valueOf("ff6a3d"); }},
-                new DrawArcSmelt(){{ x = -1f; particles = 14; particleRad = 3.5f; particleLen = 2f; alpha = 0.6f; }});
+            //the crane serves one furnace per craft: 96 frames x 5 ticks is four crafts of 120
+            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-product"),
+                new DrawFrames(){{ frames = 96; interval = 5f; sine = false; }}, new DrawGlowRegion(){{ color = Color.valueOf("ff6a3d"); }});
         }};
     }
 

@@ -52,7 +52,8 @@ public class BiofuelEngine extends Machine{
             outputLiquid = new LiquidStack(flueGas, 6f / 60f);
             generateEffect = Fx.generatespark;
             effectChance = 0.05f;
-            drawer = new DrawMulti(new DrawDefault(), Animations.spin("-flywheel", 6f, 4.75f, -3f), new DrawGlowRegion(){{ color = Color.valueOf("f0c64a"); }});
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 16; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("f0c64a"); }});
         }};
     }
 

@@ -41,8 +41,9 @@ public class FissionReactor extends Machine{
             warmupRate = 0.05f;
             consumeItem(thoriumFuelRod, 1);
             outputItem = new ItemStack(spentFuelRod, 1);
-            drawer = new DrawMulti(new DrawDefault(), new DrawGlowRegion("-core"){{ color = Color.valueOf("ff7ad1"); glowScale = 8f; }},
-                new DrawRegion("-bridge", 0.3f, true), new DrawHeatOutput());
+            //the refuelling machine swaps a channel once per rod: 80 frames x 7.5 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 80; interval = 7.5f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ff9a4a"); }}, new DrawHeatOutput());
         }};
     }
 

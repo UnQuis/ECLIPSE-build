@@ -1,6 +1,5 @@
 package eclipse.content.machines.methanepyrolysisreactor;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.setup.*;
@@ -44,10 +43,8 @@ public class MethanePyrolysisReactor extends Machine{
             outputItem = new ItemStack(Items.graphite, 2);
             outputLiquid = new LiquidStack(Liquids.hydrogen, 8f / 60f);
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawDefault(),
-                new DrawParticles(){{ color = Color.valueOf("ffb060"); x = -0.5f; y = -0.5f; particles = 14; particleRad = 3.6f;
-                    particleSize = 0.9f; particleLife = 50f; reverse = true; alpha = 0.8f; }},
-                Animations.spin("-fan", 8f, 8f, 8.5f), Animations.spin("-fan", 8f, 10f, 6.5f), Animations.spin("-fan", 8f, 8f, 4.5f),
+            //the crust goes over the weir every two crafts: 40 frames x 3 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
                 new DrawGlowRegion(){{ color = EclipsePal.heatGlow; }}, new DrawHeatInput());
         }};
     }

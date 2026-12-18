@@ -47,7 +47,8 @@ public class CarbonFiberFurnace extends Machine{
             outputLiquid = new LiquidStack(flueGas, 2f / 60f);
             ignoreLiquidFullness = true;
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawDefault(), Animations.spin("-spool-in", 3f, -8f, 0f), Animations.spin("-spool-out", 3f, 8f, 0f),
+            //the spool fills over four crafts: 60 frames x 4 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 60; interval = 4f; sine = false; }},
                 new DrawGlowRegion(){{ color = EclipsePal.heatGlow; }}, new DrawHeatInput());
         }};
     }

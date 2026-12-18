@@ -42,9 +42,9 @@ public class SiliconRefinery extends Machine{
             consumePower(1.5f);
             outputItem = new ItemStack(highPuritySilicon, 1);
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(hydrochloricAcid, 3f),
-                new DrawBubbles(Color.valueOf("fff8d0")){{ amount = 8; radius = 1f; spread = 3f; timeScl = 30f; }}, new DrawDefault(),
-                new DrawGlowRegion("-rods"){{ color = Color.valueOf("ffb070"); alpha = 0.9f; glowScale = 6f; glowIntensity = 0.4f; }});
+            //the rods grow and are swapped every two crafts: 40 frames x 3 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ffb070"); }});
         }};
     }
 

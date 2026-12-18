@@ -39,7 +39,9 @@ public class CompositePress extends Machine{
             consumePower(1.5f);
             outputItem = new ItemStack(carbonComposite, 1);
             craftEffect = Fx.pulverizeMedium;
-            drawer = new DrawMulti(new DrawDefault(), new DrawGlowRegion(){{ color = Color.valueOf("8fb8ff"); }});
+            //one mould per two crafts: 45 frames x 4 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 45; interval = 4f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ff8a3d"); }});
         }};
     }
 
