@@ -62,7 +62,9 @@ public class EclipseTechTree{
      * parent ({@link BlockDefinition#researchAfter()}, {@link ContentFamily#research}).
      */
     static TechNode find(UnlockableContent content){
-        TechNode node = TechTree.all.find(n -> n.content == content);
+        //tungsten and carbide are in Erekir's tree too: what goes under that node is shown on Erekir only
+        TechNode node = TechTree.all.find(n -> n.content == content && root(n) == Planets.serpulo.techTree);
+        if(node == null) node = TechTree.all.find(n -> n.content == content);
         if(node != null) return node;
         BlockDefinition d = Definitions.of(content);
         UnlockableContent parent = d != null ? d.researchAfter() : familyParents.get(content);
@@ -73,6 +75,11 @@ public class EclipseTechTree{
             return node;
         }
         throw new IllegalStateException("ECLIPSE: tech node not found for " + content.name);
+    }
+
+    static TechNode root(TechNode node){
+        while(node.parent != null) node = node.parent;
+        return node;
     }
 
     static TechNode child(TechNode parent, UnlockableContent content){
