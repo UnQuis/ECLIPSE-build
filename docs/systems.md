@@ -25,7 +25,7 @@ flowchart LR
     S --> O["StallOverlay<br/>marks on the map"]
     S --> L["Logic status field"]
     P --> D["Production panel"]
-    T --> W["Wiki Chain tab"]
+    T --> W["Codex Chain tab"]
     T --> D
 ```
 

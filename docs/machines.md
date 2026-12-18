@@ -22,7 +22,7 @@ from its kind of work.
 
 ```
 src/eclipse/content/machines/wiredrawer/
-├── WireDrawer.java          block, texts, wiki page, kind, research and menu place
+├── WireDrawer.java          block, texts, Codex page, kind, research and menu place
 ├── wire-drawer.png          its sprite
 └── wire-drawer-glow.png     optional layers (see Animations)
 ```
@@ -273,7 +273,7 @@ Acids and other corrosive liquids eat ordinary liquid blocks; see [Game systems]
 
 `MachineIO.jobs(block)` is the one answer to "what does this block take and make": one job per recipe of a universal
 machine, the fixed one of any other crafter or generator, none for other blocks. The production panel, recipe chains,
-the wiki's recipe cards and build examples, placement hints and module compatibility all read it. A new kind of crafter
+the Codex's recipe cards and build examples, placement hints and module compatibility all read it. A new kind of crafter
 only needs teaching to `MachineIO.read`.
 
 ## Why a machine stopped
@@ -333,7 +333,7 @@ See [Sprites and sounds](sprites-and-sounds.md) for every sprite name.
 
 `Biomes.load()` runs before every definition, so blocks and planet terrain can use `cold`.
 
-A universal machine's tap menu (recipe grid, chosen recipe, overclock, wiki link) uses `BlockMenu` to stay on screen
+A universal machine's tap menu (recipe grid, chosen recipe, overclock, Codex link) uses `BlockMenu` to stay on screen
 on phones; see [Logistics](logistics.md#block-menus).
 
 ---

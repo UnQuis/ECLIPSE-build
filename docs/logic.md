@@ -2,7 +2,7 @@
 
 # Logic
 
-Three processor instructions for what vanilla sensors (`@heat`, `@progress`, `@config`...) don't cover. The wiki shows
+Three processor instructions for what vanilla sensors (`@heat`, `@progress`, `@config`...) don't cover. The Codex shows
 on every block page what that block answers, and the in-game Logic guide has programs to paste.
 
 **Code** `src/eclipse/logic/EclipseLogic.java` &nbsp;·&nbsp; **Guide** `assets/wiki/guides/17-logic.md`
@@ -142,7 +142,7 @@ What the ECLIPSE machine making an item needs, or `null` when no ECLIPSE machine
 3. Add it at the end of the enum: programs store the field's name, but the order is what the editor shows.
 4. Mention it in the Logic guide's field list.
 
-The wiki lists a block's fields with `EclipseLogic.fields(block)` and its settings with `EclipseLogic.settings(block)`,
+The Codex lists a block's fields with `EclipseLogic.fields(block)` and its settings with `EclipseLogic.settings(block)`,
 so block pages update by themselves.
 
 A new `econtrol` setting works the same way: a constant in `Setting` with the blocks that take it, and its effect in

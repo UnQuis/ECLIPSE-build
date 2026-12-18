@@ -141,4 +141,4 @@ milestone chime at -10 dB.
 
 ---
 
-<sub>[← Wiki and texts](wiki-and-texts.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Drawing sprites →](drawing-sprites.md)</sub>
+<sub>[← Codex and texts](wiki-and-texts.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Drawing sprites →](drawing-sprites.md)</sub>

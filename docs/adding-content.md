@@ -3,7 +3,7 @@
 # Adding content
 
 Everything ECLIPSE adds lives in its own folder under `src/eclipse/content/<kind>/`: one Java file with the definition,
-its texts and wiki page, its sprites, and any class only it uses. To add something, make a folder and put the files in
+its texts and Codex page, its sprites, and any class only it uses. To add something, make a folder and put the files in
 it. Nothing else needs changing.
 
 **Code** `src/eclipse/content/` &nbsp;·&nbsp; **Base classes** `src/eclipse/defs/`
@@ -19,7 +19,7 @@ flowchart LR
     F["Your folder<br/>WireDrawer.java<br/>wire-drawer.png"] --> B["build.ps1<br/>lists the definition,<br/>copies the sprites"]
     B --> L["loadContent()<br/>Definitions.load()"]
     L --> C["create()<br/>makes the block"]
-    L --> T["Texts<br/>name, description, wiki"]
+    L --> T["Texts<br/>name, description, Codex"]
     C --> R["Tech tree<br/>researchAfter()"]
     C --> M["Build menu<br/>menuAfter()"]
     R --> X["test.ps1<br/>checks it all"]
@@ -65,9 +65,9 @@ The constructor sets the texts; three methods do the rest.
 
 | Member | What it is |
 |---|---|
-| `name` | Shown in menus and as the wiki title. Required. |
-| `description` | One or two sentences for the build menu and the top of the wiki page. Required. |
-| `wiki` | The wiki page, in the markup described in [Wiki and texts](wiki-and-texts.md#page-text). |
+| `name` | Shown in menus and as the Codex title. Required. |
+| `description` | One or two sentences for the build menu and the top of the Codex page. Required. |
+| `wiki` | The Codex page, in the markup described in [Codex and texts](wiki-and-texts.md#page-text). |
 | `create()` | Makes the block and stores it in a static field. Runs after every item, liquid, module and unit exists. |
 | `researchAfter()` | What is researched just before it: a vanilla block, another definition's block, or an item. `null` keeps it out of the tech tree. |
 | `menuAfter()` | What it comes right after in the build menu. |
@@ -92,7 +92,7 @@ The constructor gives each piece its texts with `text(name, title, description, 
 > Loading stops with an error if a family gives texts to content it never makes, so a typo in a name shows up the
 > first time you start the game.
 
-A family can also take over vanilla content: the tungsten family gives vanilla tungsten its wiki page with
+A family can also take over vanilla content: the tungsten family gives vanilla tungsten its Codex page with
 `wiki(Items.tungsten, text)`. The item keeps vanilla's name and description.
 
 ## Naming
@@ -154,7 +154,7 @@ Placed content can itself be an anchor, so a row of blocks points each at the on
 For anything new:
 
 - [ ] A folder under the right kind, named after the content, with the `package` line to match.
-- [ ] `name` and `description` (or `text(...)` for each piece of a family), and a wiki page.
+- [ ] `name` and `description` (or `text(...)` for each piece of a family), and a Codex page.
 - [ ] A place in the tech tree (`researchAfter()` or `research(r)`), unless it should be unlocked by producing it.
 - [ ] A place in the menus (`menuAfter()` or `menu(m)`).
 - [ ] An ore drops a mineral, never the metal, declared with `mineral(...)` or `chemistryOnly(...)`: the basic
@@ -165,7 +165,7 @@ For anything new:
 - [ ] A building that saves state raises `version()` for new fields and reads them only for newer revisions.
 - [ ] `test.ps1` passes.
 
-`test.ps1` fails for content without a name, description or wiki page, a building without a tech tree or menu place,
+`test.ps1` fails for content without a name, description or Codex page, a building without a tech tree or menu place,
 and any missing sprite.
 
 ---

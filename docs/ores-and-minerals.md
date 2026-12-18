@@ -9,7 +9,7 @@
 
 In ECLIPSE no drill gives metal. Every ore gives the real mineral it is made of, and machines refine the mineral into
 metal: a little for free from the first minute, more per ore the further you take it. Adding an ore is one line on top
-of its items; the basic refining, the drops and the wiki facts follow from it.
+of its items; the basic refining, the drops and the Codex facts follow from it.
 
 **Code** `src/eclipse/setup/Minerals.java` (the registry) &nbsp;·&nbsp; **Declared in** `MaterialFamily`
 &nbsp;·&nbsp; **Generated in** the Stamp Mill and Ore Crusher &nbsp;·&nbsp; **Player guide** `assets/wiki/guides/05-metallurgy.md`
@@ -132,8 +132,8 @@ Mistakes stop the game at startup, naming the content:
 | An **Ore Crusher** recipe: the same, twice as fast; tier I for hardness 1, tier II for harder | `OreCrusher`, `generate` |
 | Ores dropping the bare metal (vanilla's, other mods') drop the mineral | `Minerals.finish()` |
 | Units that mined the metal mine the mineral | `Minerals.finish()` |
-| The wiki's "Mined as a mineral" note on the mineral's and the metal's pages | `WikiTexts.mineralFacts` |
-| Wiki recipe tabs, the chain calculator, the production panel, logic, search | read from the recipes |
+| The Codex's "Mined as a mineral" note on the mineral's and the metal's pages | `WikiTexts.mineralFacts` |
+| Codex recipe tabs, the chain calculator, the production panel, logic, search | read from the recipes |
 | Its lines in the translation blueprint | `test.ps1` |
 
 A chemistry-only mineral gets everything but the two recipes. When a metal already has a crushable mineral, the
@@ -224,7 +224,7 @@ Minerals.add(zincblende, zinc);              //or add(m, metal, perTwo), chemist
 |---|---|
 | Public methods | `add`, `chemistryOnly`, `minedAsIs`; reading: `isMineral`, `metalOf`, `basicYield`, `fallbackMineral`, `minerals`, `crushable`, `namedByMineral`, `allowedDrop`, `isMinedAsIs`, `finished`, `problem`. The registry's collections are private; the lists returned are copies. |
 | When | In `loadContent`. After `ModContentLoadEvent` it throws `declared too late`. |
-| Same rules | Your minerals are validated like ECLIPSE's and get the same generated recipes, drop rewriting and wiki facts. |
+| Same rules | Your minerals are validated like ECLIPSE's and get the same generated recipes, drop rewriting and Codex facts. |
 | Your ores | Make them drop your mineral. Only an ore that drops a *declared* metal is rewritten; your own metals are never touched (an ore dropping an undeclared metal only logs a warning). ECLIPSE doesn't place your ores; your map generation does. |
 | Stability | Public from ECLIPSE 1.2. Changes to these methods are announced in the release notes. |
 
@@ -235,9 +235,9 @@ All in `test.ps1` (`ChemistryTests`, `LateMineralMod`):
 | Check | Fails when |
 |---|---|
 | `metals are mined as minerals, by drills and units` | An ore drops something that is neither a declared mineral nor `minedAsIs`, or a crushable mineral lacks its Stamp Mill or Ore Crusher recipe (or a chemistry-only one has one). |
-| `mineral registry rejects mistakes` | A duplicate, a mixed-up pair or a yield of 0 is accepted; the wiki facts are missing or wrong. |
+| `mineral registry rejects mistakes` | A duplicate, a mixed-up pair or a yield of 0 is accepted; the Codex facts are missing or wrong. |
 | `no recipe makes a mineral, so refining can't loop` | Any machine, any mod, outputs a declared mineral. |
-| `a dependent mod's mineral gets the generated recipes, drops and mining` | A stand-in mod's mineral, declared after ECLIPSE's `loadContent`, misses its recipes, its drop rewrite, mining or wiki facts; its second copper mineral renames chalcocite's recipe; or a declaration after the event is accepted. |
+| `a dependent mod's mineral gets the generated recipes, drops and mining` | A stand-in mod's mineral, declared after ECLIPSE's `loadContent`, misses its recipes, its drop rewrite, mining or Codex facts; its second copper mineral renames chalcocite's recipe; or a declaration after the event is accepted. |
 | `the first refinery can be built on every planet` | The Stamp Mill costs anything, needs research, is hidden on a planet, doesn't take from the core, or a vanilla metal's mineral can't be refined by it; or a mill against a core with chalcocite makes no copper. |
 | `refining routes: metal per mined ore` | A route's yield, multiplied through the real recipes, isn't what it should be. |
 

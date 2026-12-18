@@ -38,7 +38,7 @@ already started.
 
 ## Getting started
 
-The mod comes with its own wiki. Open it from the pause menu (or press I over any ECLIPSE block on desktop) and start
+The mod comes with its own Codex. Open it from the pause menu (or press I over any ECLIPSE block on desktop) and start
 with the Getting Started guide. Its checklists tick themselves off as you build, so it doubles as a to-do list.
 
 A good first order:
@@ -49,7 +49,7 @@ A good first order:
 4. Once titanium flows, add a Metal Press, a Lathe and an Assembler for the parts the mid game is built from.
 
 When something stops, the machine tells you why ("Brine has nowhere to go", "No heat", "Underpowered: needs 480/s").
-The production panel (O, or the button in the wiki) shows what your base makes and uses, what runs short and which
+The production panel (O, or the button in the Codex) shows what your base makes and uses, what runs short and which
 machines are stuck. K marks every stopped machine on the map.
 
 All of the mod's options are under Settings → ECLIPSE.
@@ -179,8 +179,8 @@ times their usual strength.
 ## Phones
 
 ECLIPSE is made to be played on Android held upright. Machine menus stay on screen, and the screens you would open with
-a key on desktop have buttons: the wiki is in the pause menu, and the production panel and the stopped-machine marks
-are reached from the wiki. The Upgrade Section shortcut and the placement hints are desktop only.
+a key on desktop have buttons: the Codex is in the pause menu, and the production panel and the stopped-machine marks
+are reached from the Codex. The Upgrade Section shortcut and the placement hints are desktop only.
 
 ## Multiplayer
 

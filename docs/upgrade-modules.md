@@ -40,7 +40,7 @@ flowchart LR
 
 ## A module family
 
-All tiers of one module go in one `ModuleFamily` file in `src/eclipse/content/augments/<family>/` and share one wiki
+All tiers of one module go in one `ModuleFamily` file in `src/eclipse/content/augments/<family>/` and share one Codex
 page. Shortened from `productionaccelerator/ProductionAccelerator.java`:
 
 ```java

@@ -78,8 +78,8 @@ public class Rivet extends BlockDefinition{
 ```
 
 > [!TIP]
-> Put the real numbers in the wiki page: damage per second compared with a Duo, range, what each ammo does. Players
-> compare turrets there, and the wiki's comparison table reads the rest from the game data.
+> Put the real numbers in the Codex page: damage per second compared with a Duo, range, what each ammo does. Players
+> compare turrets there, and the Codex's comparison table reads the rest from the game data.
 
 ## Shared turret code
 
