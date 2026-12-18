@@ -20,6 +20,8 @@ public class DrawRecipeOutputs extends DrawBlock{
 
     @Override
     public void load(Block block){
+        //the game loads blocks again once mod sprites are packed: regions kept from the first load draw black
+        regions.clear();
         for(Recipe r : ((RecipeCrafter)block).recipes){
             for(LiquidStack s : r.liquidOutputs){
                 if(regions.containsKey(s.liquid)) continue;

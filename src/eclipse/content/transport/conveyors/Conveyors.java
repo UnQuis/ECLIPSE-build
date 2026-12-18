@@ -165,6 +165,7 @@ public class Conveyors extends ContentFamily{
             range = vanilla.range;
             fadeIn = moveArrows = false;
             arrowSpacing = vanilla.arrowSpacing;
+            hasPower = false;
         }};
     }
 

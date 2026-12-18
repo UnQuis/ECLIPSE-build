@@ -93,6 +93,7 @@ public class PolymerLiquidBlocks extends ContentFamily{
             liquidCapacity = 16f;
             fadeIn = moveArrows = false;
             arrowSpacing = 6f;
+            hasPower = false;
             ((Conduit)polymerConduit).bridgeReplacement = this;
         }};
 
