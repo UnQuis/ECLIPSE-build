@@ -77,8 +77,8 @@ public class EclipseTechTree{
 
     static TechNode child(TechNode parent, UnlockableContent content){
         TechNode node = new TechNode(parent, content, content.researchRequirements());
-        //resources are unlocked by producing them
-        if(content instanceof Liquid || content instanceof Item) node.objectives.add(new Produce(content));
+        //resources are unlocked by producing them, unless they have a research cost (upgrade modules)
+        if((content instanceof Liquid || content instanceof Item) && content.researchRequirements().length == 0) node.objectives.add(new Produce(content));
         return node;
     }
 }

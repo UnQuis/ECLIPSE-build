@@ -34,7 +34,8 @@ public class GeothermalHeatTap extends Machine{
             size = 2;
             health = 400;
             heatOutput = 3f; //per unit of floor heat: about 6 on full hot rock, 9 on full magma rock
-            drawer = new DrawMulti(new DrawDefault(), new DrawHeatRegion("-core"){{ color = EclipsePal.heatGlow; pulse = 0.3f; }}, new DrawHeatOutput());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 32; interval = 3f; sine = false; }},
+                new DrawHeatRegion("-core"){{ color = EclipsePal.heatGlow; pulse = 0.3f; }}, new DrawHeatOutput());
         }};
     }
 

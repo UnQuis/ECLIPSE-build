@@ -1,6 +1,5 @@
 package eclipse.content.machines.orewasher;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.flotationcell.*;
@@ -12,10 +11,12 @@ import mindustry.world.*;
 import mindustry.world.blocks.production.*;
 import mindustry.world.draw.*;
 
+import static eclipse.content.materials.rareearths.RareEarths.*;
 import static eclipse.content.materials.EclipseItems.*;
 import static eclipse.content.materials.aetherite.Aetherite.*;
 import static eclipse.content.materials.chromium.Chromium.*;
 import static eclipse.content.materials.cobalt.Cobalt.*;
+import static eclipse.content.materials.gold.Gold.*;
 import static eclipse.content.materials.machineparts.MachineParts.*;
 import static eclipse.content.materials.molybdenum.Molybdenum.*;
 import static eclipse.content.materials.nickel.Nickel.*;
@@ -30,10 +31,10 @@ public class OreWasher extends Machine{
 
     public OreWasher(){
         name = "Ore Washer";
-        description = "Washes crushed ore with water and separates the metals by density: nickel, chromium, cobalt, molybdenum, vanadium, tungsten, a little platinum and, rarely, aetherite.";
+        description = "Washes crushed ore with water and separates the metals by density: nickel, chromium, cobalt, molybdenum, vanadium, tungsten, a little platinum, heavy concentrate (gold and the platinum metals) and, rarely, aetherite.";
         kind = Kind.grind;
         wiki = """
-            Washes crushed ore with water and separates nickel, chromium, cobalt, molybdenum, vanadium, tungsten, some platinum and rarely aetherite. Sort its mixed output with a Three-Way Sorter or Advanced Item Filter.
+            Washes crushed ore with water and separates nickel, chromium, cobalt, molybdenum, vanadium, tungsten, some platinum, heavy concentrate (gold, palladium and platinum, for the Platinum Refinery: precious metals on any map) and rarely aetherite. Sort its mixed output with a Three-Way Sorter or Advanced Item Filter.
             """;
     }
 
@@ -46,13 +47,12 @@ public class OreWasher extends Machine{
             craftTime = 30f;
             itemCapacity = 20;
             liquidCapacity = 30f;
-            results = with(nickel, 8, chromium, 6, cobalt, 6, molybdenum, 4, vanadium, 4, tungsten, 4, platinum, 2, aetherite, 1);
+            results = with(nickel, 8, chromium, 6, cobalt, 6, molybdenum, 4, vanadium, 4, heavyConcentrate, 4, tungsten, 4, platinum, 2, neodymiumOxide, 2, aetherite, 1);
             consumeItem(crushedOre, 1);
             consumeLiquid(Liquids.water, 6f / 60f);
             consumePower(0.6f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.water, 3f),
-                new DrawBubbles(Color.white){{ amount = 10; radius = 0.9f; spread = 4f; timeScl = 30f; }}, new DrawDefault(),
-                Animations.spin("-wheel", 3f, 0f, 2f));
+            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.water, 2f), new DrawDefault(),
+                new DrawFrames(){{ frames = 4; interval = 4f; sine = false; }});
         }};
     }
 

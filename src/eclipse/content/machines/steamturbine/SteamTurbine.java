@@ -43,7 +43,8 @@ public class SteamTurbine extends Machine{
             outputLiquid = new LiquidStack(purifiedWater, 5f / 60f);
             generateEffect = Fx.steam;
             effectChance = 0.04f;
-            drawer = new DrawMulti(new DrawDefault(), new DrawRegion("-rotor", 8f, true), new DrawGlowRegion(){{ color = Color.valueOf("9fd8ff"); }});
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 24; interval = 2f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("9fd8ff"); }});
         }};
     }
 

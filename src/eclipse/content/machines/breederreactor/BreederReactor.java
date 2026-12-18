@@ -45,8 +45,9 @@ public class BreederReactor extends Machine{
             consumeItem(thoriumFuelRod, 1);
             consumeLiquid(liquidSodium, 2f / 60f);
             outputItem = new ItemStack(spentFuelRod, 2);
-            drawer = new DrawMulti(new DrawDefault(), new DrawGlowRegion("-core"){{ color = Color.valueOf("ff7ad1"); glowScale = 8f; }},
-                Animations.spin("-pump", 9f, -7.5f, -7f), Animations.spin("-pump", 9f, 7.5f, 7.5f), new DrawHeatOutput());
+            //the transfer crane swaps one assembly per rod: 100 frames x 6 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 100; interval = 6f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ff7ad1"); }}, new DrawHeatOutput());
         }};
     }
 

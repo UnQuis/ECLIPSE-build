@@ -35,7 +35,7 @@ public class Extruder extends Machine{
         return extruder = new RecipeCrafter("extruder"){{
             requirements(Category.crafting, with(Items.copper, 60, Items.lead, 40, Items.graphite, 20, copperGear, 10));
             size = 2;
-            drawer = new DrawMulti(new DrawDefault(), new Animations.DrawMove("-ram"){{ slideX = 1.5f; period = 60f; }}, Animations.spin("-spool", 4f, 4f, 0f));
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 4; interval = 3f; sine = false; }}); //the screw turning in its slot
             health = 260;
             itemCapacity = 10;
             recipe(1, 30f, with(Items.copper, 1), with(copperWire, 2));
@@ -43,7 +43,7 @@ public class Extruder extends Machine{
             recipe(3, 60f, with(tungsten, 2, Items.graphite, 1), with(tungstenRod, 2));
             recipe(3, 30f, with(aluminium, 1), with(aluminiumWire, 2));
             recipe(3, 40f, with(copperWire, 2, epoxyResin, 1), with(magnetWire, 2));
-            recipe(3, 40f, with(copperWire, 2, Items.oxide, 1), with(insulatedCable, 2)); //Erekir-native
+            recipe(3, 40f, with(copperWire, 2, Items.oxide, 1), with(insulatedCable, 2)).erekir();
             craftEffect = Fx.pulverizeSmall;
         }};
     }

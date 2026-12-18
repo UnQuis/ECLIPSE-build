@@ -266,7 +266,7 @@ class ProductionChains{
         for(Block b : content.blocks()){
             if(!EclipseMod.owns(b) || !b.isVisible()) continue;
             for(MachineIO job : MachineIO.jobs(b)){
-                if(!job.needs(c)) continue;
+                if(!job.needs(c) || job.recipe != null && !job.recipe.onThisPlanet()) continue;
                 for(ItemStack o : job.out) products.addUnique(o.item);
                 for(LiquidStack o : job.liqOut) products.addUnique(o.liquid);
             }

@@ -22,7 +22,7 @@ from its kind of work.
 
 ```
 src/eclipse/content/machines/wiredrawer/
-├── WireDrawer.java          block, texts, wiki page, kind, research and menu place
+├── WireDrawer.java          block, texts, Codex page, kind, research and menu place
 ├── wire-drawer.png          its sprite
 └── wire-drawer-glow.png     optional layers (see Animations)
 ```
@@ -89,6 +89,16 @@ Besides what every definition has (see [Adding content](adding-content.md)), a m
 | `kind` | The kind of work: sets the working sound, light and effects. Required; loading stops without it. |
 | `rotorSpeed` | Only if the `-rotator` sprite should turn slower than the default (for example `0.6f`). |
 
+A universal machine with `powered = false` runs without power: its recipes are tier 0 (`recipe(0, ...)`) and it has no
+overclock. With `feedsFromCore = true` it takes its inputs out of a core it touches, and its products go back in. Only
+the Stamp Mill, the first machine of a game, does either: it is also free, so a game that starts with an empty core
+(Erekir's first sector) can refine what reaches the core.
+
+Recipes can also come from a registry: `generate = self -> {...}` runs when the block initializes, after every mod has
+loaded its content. The Stamp Mill and Ore Crusher make one recipe per declared mineral this way (see
+[Ores and minerals](ores-and-minerals.md)), so a new ore, from ECLIPSE or another mod, needs no recipe written there. The Plasma Torch makes one per
+waste and spent catalyst marked with `Chemistry.markWaste`, the same way.
+
 ## Kinds of work
 
 `Polish.load()` gives every ECLIPSE machine, by its `kind`:
@@ -139,7 +149,8 @@ return wireDrawer = new RecipeCrafter("wire-drawer"){{
 
 > [!IMPORTANT]
 > Each recipe is named by its first output, so two recipes of one machine can't share a first output. A recipe with
-> only liquid outputs passes `ItemStack.empty` and is named by its first liquid output.
+> only liquid outputs passes `ItemStack.empty` and is named by its first liquid output. When two recipes must share
+> one, `.named(...)` names one by something else.
 
 Optional parts, chained after `recipe(...)`:
 
@@ -149,12 +160,33 @@ Optional parts, chained after `recipe(...)`:
 | `.liquidsOut(waste, 1f / 60f)` | Liquid outputs, per tick. |
 | `.sides(1, 3)` | Each liquid output leaves from a fixed side, in output order: 0 front, 1 left, 2 back, 3 right, relative to the machine's rotation. |
 | `.vented()` | The liquid outputs are exhaust: vented when nothing takes them, so they never stop the machine. |
+| `.vented(hydrogenSulfide)` | Only these outputs vent; the others still stop the machine when full. A toxic gas that vents shows leak feedback. |
 | `.heat(8f)` | Needs that much heat from adjacent heaters; stops below it. |
+| `.heat(10f, 2f)` | Heat scales the speed instead, as a vanilla heat crafter: half speed at 5 heat, double at 20 (the cap). The Steam Cracker's ethylene recipe keeps its 1.1 behaviour this way. |
+| `.heatOut(4f)` | Gives that much heat out of the machine's front while it runs, like a heater. Unused heat is lost; it never stops the machine. Can't be combined with `.heat()`. |
 | `.catalyst(platinum, 60)` | Needs one platinum in the machine, used up every 60 crafts. |
+| `.catalyst(platinum, 60, spentPlatinum)` | The same, and the worn-out catalyst leaves the machine as spent platinum. |
+| `.filter(ironOxide, 30, 1.5f)` | Optional: while iron oxide is in the machine the recipe runs 1.5x as fast, using one every 30 crafts. Without it, normal speed. |
 | `.pressure(0.8f)` | Builds up 80% pressure with power before it runs; loses it slowly while idle. |
+| `.named(cooperite)` | Names the recipe by other content (usually its input) when two recipes share a first output: the Platinum Refinery dissolves three ores into the same acid. |
+| `.erekir()` | Made from Erekir's own materials (beryllium, oxide, ozone): offered only on Erekir. Its product must have another recipe for the other planets (a test checks it); a machine already set to it keeps running it. |
 
 > [!WARNING]
-> A full liquid output stops the machine, unless the recipe is `.vented()`. Every waste liquid needs somewhere to go.
+> A full liquid output stops the machine, unless the recipe is `.vented()` or vents that output. Every waste liquid needs
+> somewhere to go.
+
+### Moving a recipe to another machine
+
+When an update moves a recipe (the Chemical Reactor's gas recipes went to the Absorption Tower), note it in the old
+machine's `create()`: `moved(nitricAcid, "eclipse-absorption-tower")`, with the new machine's full name (looked up
+when needed, so it doesn't matter which definition loads first).
+
+When a recipe keeps its place but its product changes (Ostwald made nitric acid in 1.1 and nitrogen dioxide since
+1.2), keep old configurations working with `alias(nitricAcid, recipe(...))`: a configuration naming the old product finds
+the recipe. A save or schematic that still
+names the recipe on the old machine then clears it there, and the status line says "This recipe moved to the Absorption
+Tower". A recipe keeps its name (its product, or its `.named(...)` content) when it moves, so schematics re-pointed at
+the new machine still find it.
 
 A recipe appears in the recipe menu once all its ingredients are unlocked (always, outside the campaign).
 
@@ -223,6 +255,14 @@ The shared mechanics are in `Chemistry`, used by `ChemicalReactor` (fixed machin
 | Catalyst | An item that must be in the machine, used up once every `craftsPerCatalyst` crafts. Counted, never random, so the server and clients agree. | Catalyst Optimizer: lasts longer |
 | Pressure | Built up with power while the machine wants to run (`pressurizeSpeed`, 1/300 per tick), lost while idle (`depressurizeSpeed`, 1/600). | Pressure Stabilizer: faster both ways |
 | Waste | A full waste output stops the machine. | Waste Recovery: turns part of the waste back into the acid the machine consumes |
+| Spent catalyst | A catalyst named with a spent item becomes that item when it wears out. It stays in the machine (up to its item capacity; more is thrown away) for an unloader to take out and regenerate or recycle. It is never dumped with the products, so it can't jam a product belt. A Catalyst Bank next to the machine takes it out, and keeps the machine stocked with its catalyst and filter. | |
+| Filter | An optional item that speeds a recipe up while it lasts. | |
+| Heat output | `heatOut` recipes are heat sources for Heat Exchangers, Thermal Storage and boilers; the logic `heat` field reads it. | Thermal Recovery: power from the heat |
+| Discharge | `.discharge()` on a recipe that throws something away (flaring, neutralizing waste); vented outputs that overflow count by themselves. Either resets the zero-discharge milestone (`systems/ZeroDischarge.java`). | Flare Stack |
+| Crucible | `crucible = iridium; crucibleHeat = 2f;` on a `RecipeCrafter`: while the item is in the machine its heated recipes need that much less heat; one wears out every `craftsPerCrucible` heated crafts. | |
+| Cryogen | `consume(new ConsumeCryogen(liquidNitrogen, amount))` on a fixed machine (and liquid nitrogen in any recipe): a coupled Superconducting Busbar removes the need. | Superconducting Busbar |
+| Leaks | `Chemistry.markToxic(gas)` marks a gas; when a machine vents it, coloured puffs rise and the status says "Venting …". The Leak sound setting adds a quiet hiss. | |
+| Recovery | `Chemistry.markWaste(...)` marks wastes and spent catalysts. A recipe that takes one (and isn't `.discharge()`) recovers: the production panel shows what it makes as Recovered. | |
 
 `ChemicalReactor` fields for a fixed machine: `catalyst`, `craftsPerCatalyst` (10), `catalystOptional` with
 `catalystBoost` (runs without the catalyst, faster with it), and `pressureRequired` (0 turns pressure off).
@@ -233,7 +273,7 @@ Acids and other corrosive liquids eat ordinary liquid blocks; see [Game systems]
 
 `MachineIO.jobs(block)` is the one answer to "what does this block take and make": one job per recipe of a universal
 machine, the fixed one of any other crafter or generator, none for other blocks. The production panel, recipe chains,
-the wiki's recipe cards and build examples, placement hints and module compatibility all read it. A new kind of crafter
+the Codex's recipe cards and build examples, placement hints and module compatibility all read it. A new kind of crafter
 only needs teaching to `MachineIO.read`.
 
 ## Why a machine stopped
@@ -253,8 +293,9 @@ flowchart TD
     D -- yes --> W["Working"]
 ```
 
-The same status feeds the stall marks, the production panel and the logic `status` field. The Machine status line
-setting hides the bar.
+Two more lines never stop a machine: "Venting …" (a toxic gas leaks because nothing takes it) and "This recipe
+moved to …". A working machine with a filter shows how many crafts it has left. The same status feeds the stall marks,
+the production panel and the logic `status` field. The Machine status line setting hides the bar.
 
 ## Animations
 
@@ -292,9 +333,9 @@ See [Sprites and sounds](sprites-and-sounds.md) for every sprite name.
 
 `Biomes.load()` runs before every definition, so blocks and planet terrain can use `cold`.
 
-A universal machine's tap menu (recipe grid, chosen recipe, overclock, wiki link) uses `BlockMenu` to stay on screen
+A universal machine's tap menu (recipe grid, chosen recipe, overclock, Codex link) uses `BlockMenu` to stay on screen
 on phones; see [Logistics](logistics.md#block-menus).
 
 ---
 
-<sub>[← Adding content](adding-content.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Turrets and combat →](turrets-and-combat.md)</sub>
+<sub>[← Adding content](adding-content.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Ores and minerals →](ores-and-minerals.md)</sub>

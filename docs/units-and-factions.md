@@ -33,7 +33,7 @@ public class StrikeLine extends UnitLine{
 
     public StrikeLine(){
         unit("wraith", "Wraith", "A fast scout that marks targets.", """
-            The wiki page.
+            The Codex page.
             """);
         unit("interceptor", "Interceptor", "...", """
             ...
@@ -109,7 +109,7 @@ A unit only an enemy faction sends is never researched or built. Give it a count
 counter("wasp", "Fast flyers with an acid sting. Anti-air that hits several at once (Thunderhead, Cloudbreaker, Scatter) beats them.");
 ```
 
-It shows as a tip on the unit's wiki page, next to when the unit comes (read from the faction's wave lists by
+It shows as a tip on the unit's Codex page, next to when the unit comes (read from the faction's wave lists by
 `GuideChapters.schedule`).
 
 ## The factions

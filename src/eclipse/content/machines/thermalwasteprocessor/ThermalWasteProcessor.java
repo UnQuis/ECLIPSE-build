@@ -1,6 +1,5 @@
 package eclipse.content.machines.thermalwasteprocessor;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.wastewatertreatmentplant.*;
@@ -45,8 +44,7 @@ public class ThermalWasteProcessor extends Machine{
             outputLiquid = new LiquidStack(flueGas, 2f / 60f);
             ignoreLiquidFullness = true;
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawDefault(),
-                new DrawParticles(){{ color = Color.valueOf("ffb060"); x = -0.5f; particles = 8; particleRad = 2.4f; particleSize = 0.8f; particleLife = 40f; alpha = 0.8f; }},
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 30; interval = 3f; sine = false; }},
                 new DrawGlowRegion(){{ color = EclipsePal.heatGlow; }}, new DrawHeatInput());
         }};
     }

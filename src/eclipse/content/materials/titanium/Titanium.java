@@ -1,6 +1,7 @@
 package eclipse.content.materials.titanium;
 
 import arc.graphics.*;
+import eclipse.content.materials.*;
 import eclipse.content.materials.platinum.*;
 import eclipse.defs.*;
 import mindustry.content.*;
@@ -8,9 +9,29 @@ import mindustry.type.*;
 
 /** Titanium from the Kroll process and the parts machined from it. */
 public class Titanium extends MaterialFamily{
-    public static Item hotTitanium, titaniumRod, titaniumGear, titaniumPlate, titaniumBolt, titaniumScrew, titaniumRing, titaniumSpring;
+    public static Item ilmenite, titaniumDioxide, hotTitanium, titaniumRod, titaniumGear, titaniumPlate, titaniumBolt, titaniumScrew, titaniumRing, titaniumSpring;
+    public static Liquid titanylSulfateSolution;
 
     public Titanium(){
+        text("ilmenite", "Ilmenite",
+            "Iron-titanium oxide, what titanium ore is mined as. Refined into titanium in the Ore Crusher, and with more titanium per ore in the refining line.", """
+            Iron-titanium oxide (FeTiO3): every drill on titanium ore mines this, not titanium. Refine it for metal:
+            - [accent]Ore Crusher[]: 1 titanium per ore, anywhere.
+            - [accent]Flotation Cell[] (tier I): 1.25 per ore, with water.
+            - [accent]Electric Furnace[] (tier II): 1.5 per ore, with graphite; the iron comes out as iron oxide.
+            - [accent]Acid Leaching Vat[] (sulfuric acid), [accent]Crystallizer[] (hydrolysis to titanium dioxide), [accent]Blast Furnace[] (chlorine and magnesium) and [accent]Vacuum Freezer[]: 2.5 per ore. The most expensive line: its spent acid needs regeneration.
+            """);
+        text("titanyl-sulfate-solution", "Titanyl Sulfate Solution",
+            "Ilmenite dissolved in sulfuric acid. Hydrolysed with steam into titanium dioxide.", """
+            Ilmenite leached with sulfuric acid in the Acid Leaching Vat (the iron settles out as iron oxide). Steam in the Crystallizer hydrolyses it into titanium dioxide, freeing the acid again as spent sulfuric acid.
+            """);
+        text("titanium-dioxide", "Titanium Dioxide",
+            "Pure white titanium oxide. Reduced to titanium with chlorine and magnesium.", """
+            Hydrolysed out of titanyl sulfate solution in the Crystallizer. The Blast Furnace reduces it to hot titanium with chlorine, coal, magnesium and argon, a simplified Kroll process (the titanium tetrachloride step is folded into the furnace).
+            """);
+        wiki(Items.titanium, """
+            !tip More titanium from the same drills|Refining further gets more metal per ore: up to 2.5 per ore through the sulfate process. See the Ores and Metals guide.
+            """);
         text("hot-titanium", "Hot Titanium",
             "Titanium sponge fresh from the chloride titanium plant. Cool it in a vacuum freezer before use.", """
             Titanium from the Blast Furnace, too hot to use. A Vacuum Freezer cools it (tier II power). Titanium from ore is never hot.
@@ -48,6 +69,14 @@ public class Titanium extends MaterialFamily{
     @Override
     public void create(){
         //tier II: only the ECLIPSE routes make these hot; vanilla titanium, silicon and metaglass stay as they are
+        ilmenite = new Item("ilmenite", Color.valueOf("3d393b")){{ hardness = Items.titanium.hardness; cost = Items.titanium.cost * 0.6f; }};
+        mineral(ilmenite, Items.titanium);
+        titaniumDioxide = new Item("titanium-dioxide", Color.valueOf("f3f3f0")){{ cost = 1f; }};
+        titanylSulfateSolution = new CorrosiveLiquid("titanyl-sulfate-solution", Color.valueOf("d9d29a")){{
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+
         hotTitanium = new Item("hot-titanium", Color.valueOf("e8906a")){{
             cost = 1f;
         }};
@@ -75,7 +104,7 @@ public class Titanium extends MaterialFamily{
 
     @Override
     public void menu(Menu m){
-        m.after(Platinum.sperrylite, hotTitanium);
+        m.after(Platinum.cooperite, hotTitanium);
         m.after(hotTitanium, titaniumRod);
         m.after(titaniumRod, titaniumGear);
         m.after(titaniumGear, titaniumPlate);

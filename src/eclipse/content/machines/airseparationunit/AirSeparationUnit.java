@@ -1,6 +1,5 @@
 package eclipse.content.machines.airseparationunit;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.electrolyzer.*;
@@ -42,10 +41,8 @@ public class AirSeparationUnit extends Machine{
             consumePower(3f);
             outputLiquids = LiquidStack.with(Liquids.nitrogen, 8f / 60f, oxygen, 2f / 60f, argon, 0.5f / 60f);
             liquidOutputDirections = new int[]{1, 3, 0};
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.cryofluid, 4f), new DrawDefault(),
-                Animations.spin("-fan", 8f, -8f, 0f),
-                    new DrawParticles(){{ color = Color.valueOf("e8f6ff"); x = 1.25f; particles = 8; particleRad = 4.5f;
-                    particleSize = 1.3f; particleLife = 90f; alpha = 0.45f; }}, new DrawLiquidOutputs());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 32; interval = 2f; sine = false; }},
+                Animations.spin("-fan", 10f, -5.25f, 0f), new DrawLiquidOutputs());
         }};
     }
 

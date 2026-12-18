@@ -25,7 +25,7 @@ flowchart LR
     S --> O["StallOverlay<br/>marks on the map"]
     S --> L["Logic status field"]
     P --> D["Production panel"]
-    T --> W["Wiki Chain tab"]
+    T --> W["Codex Chain tab"]
     T --> D
 ```
 
@@ -68,6 +68,7 @@ chime (`assets/sounds/milestone.ogg`).
 | <img src="../src/eclipse/content/materials/surgesuperalloy/surge-superalloy.png" height="24" alt=""> | `surge-superalloy` | Surge superalloy | Surge superalloy: the strongest metal yet. |
 | <img src="../src/eclipse/content/materials/machineparts/experimental-core.png" height="24" alt=""> | `experimental-core` | Experimental core | First experimental core assembled! |
 | <img src="../src/eclipse/content/materials/aetherite/superconductor.png" height="24" alt=""> | `superconductor` | Superconductor | Superconductors: the World Engine is within reach. |
+| | `refinery` | The first craft of a metal's top refining recipe (`.milestone("refinery")`): any Advanced Refining recipe, or titanium's, thorium's or beryllium's last step | Full refinery: the most metal a mined ore can give! |
 
 > [!TIP]
 > To add a milestone, add a row to `Milestones.list` (an id and the material's name, in progression order) and a
@@ -88,7 +89,7 @@ chime (`assets/sounds/milestone.ogg`).
 | Class | Answers |
 |---|---|
 | `Rates` | Items and liquids per second one machine makes and uses. `Rates.of(building, in, out)` is a running building's actual rate (speed, overclock, power and modules included); `Rates.base(block, recipe, in, out)` is a block's base rate for a recipe, used while placing it. |
-| `ProductionStats` | The production panel's data. Twice a second, on every client, it samples the player's team in one pass over its buildings: per item and liquid, how much is made and used per second, a minute of history (120 samples) and totals since the world loaded; power made, used and stored, by block; and the stopped machines grouped by block and reason. |
+| `ProductionStats` | The production panel's data. Twice a second, on every client, it samples the player's team in one pass over its buildings: per item and liquid, how much is made and used per second, a minute of history (120 samples) and totals since the world loaded; power made, used and stored, by block; the part of what is made that recipes recover from wastes and spent catalysts; and the stopped machines grouped by block and reason. |
 | `RecipeTree` | The whole production chain of an item down to raw materials, for a target rate: `RecipeTree.plan(item, perSecond)`. Machines run at base speed. |
 | `MaterialUse` | Whether a block makes or uses one material, ammo included. |
 
@@ -149,6 +150,7 @@ hooks into, it stays off and the log says why (see [Interface](ui.md#hooking-int
 | `Munitions` | ECLIPSE ammo for vanilla turrets (see [Turrets and combat](turrets-and-combat.md#ammunition-for-vanilla-turrets)). |
 | `Conveyors` | The vanilla junction, bridge and phase conveyor sped up to keep up with ECLIPSE belts. |
 | `EclipseItems` | Vanilla tungsten and carbide used on Serpulo and the ECLIPSE planets too. |
+| `Minerals` (setup) | The mineral registry: every ore drops a mineral, never a metal. Ore drops and mining units are finished on `ModContentLoadEvent`; the Stamp Mill and Ore Crusher generate their recipes from it. See [Ores and minerals](ores-and-minerals.md). |
 
 ## Colours
 

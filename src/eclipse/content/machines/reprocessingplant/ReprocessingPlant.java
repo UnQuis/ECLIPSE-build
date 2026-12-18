@@ -1,6 +1,5 @@
 package eclipse.content.machines.reprocessingplant;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.fissionreactor.*;
@@ -45,8 +44,8 @@ public class ReprocessingPlant extends Machine{
             consumePower(2f);
             outputItem = new ItemStack(Items.thorium, 2);
             outputLiquid = new LiquidStack(acidicWaste, 3f / 60f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(nitricAcid, 4f),
-                new DrawBubbles(Color.valueOf("fff4cc")){{ amount = 10; radius = 1.4f; spread = 3.5f; timeScl = 30f; }}, new DrawDefault());
+            //the arm lays in one rod per craft and the shear chops it: 40 frames x 3 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }});
         }};
     }
 

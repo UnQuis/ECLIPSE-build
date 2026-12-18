@@ -66,7 +66,7 @@ public abstract class ContentFamily{
 
     /** How a family goes into the tech tree. */
     public interface Research{
-        /** The content is researched after this one (an item or liquid is also unlocked by producing it). */
+        /** The content is researched after this one (an item or liquid without a research cost is unlocked by producing it). */
         void after(UnlockableContent parent, UnlockableContent content);
 
         /**

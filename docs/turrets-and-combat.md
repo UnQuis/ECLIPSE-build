@@ -78,8 +78,8 @@ public class Rivet extends BlockDefinition{
 ```
 
 > [!TIP]
-> Put the real numbers in the wiki page: damage per second compared with a Duo, range, what each ammo does. Players
-> compare turrets there, and the wiki's comparison table reads the rest from the game data.
+> Put the real numbers in the Codex page: damage per second compared with a Duo, range, what each ammo does. Players
+> compare turrets there, and the Codex's comparison table reads the rest from the game data.
 
 ## Shared turret code
 
@@ -166,4 +166,4 @@ Walls are `ContentFamily`s in `src/eclipse/content/walls/<family>/`, a wall and 
 
 ---
 
-<sub>[← Machines](machines.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Units and factions →](units-and-factions.md)</sub>
+<sub>[← Ores and minerals](ores-and-minerals.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Units and factions →](units-and-factions.md)</sub>

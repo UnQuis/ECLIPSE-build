@@ -276,6 +276,17 @@ public class EclipseStyles{
         }};
     }
 
+    /** A framed dark tile, as the wiki's recipe inputs and outputs are drawn; also its links and buttons. */
+    public static TextButton.TextButtonStyle tileStyle(){
+        return new TextButton.TextButtonStyle(){{
+            font = Fonts.def;
+            fontColor = Color.white;
+            up = box(well, chipFrame, 2f, 4f);
+            over = box(raised, frameLit, 2f, 4f);
+            down = over;
+        }};
+    }
+
     /** A flat toggle-looking button for small controls (Rates, Steps, recipe chips). */
     public static TextButton.TextButtonStyle chipStyle(){
         return new TextButton.TextButtonStyle(){{

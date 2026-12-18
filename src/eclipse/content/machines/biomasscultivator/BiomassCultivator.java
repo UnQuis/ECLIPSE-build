@@ -24,7 +24,6 @@ public class BiomassCultivator extends Machine{
         name = "Biomass Cultivator";
         description = "Grows biomass under artificial light from purified water and fertilizer. Works on any ground.";
         kind = Kind.bio;
-        rotorSpeed = 1f;
         wiki = """
             Grows biomass from purified water and fertilizer under artificial light. Works anywhere, faster on moss and spore moss.
             """;
@@ -47,8 +46,7 @@ public class BiomassCultivator extends Machine{
             consumeLiquid(purifiedWater, 6f / 60f);
             consumePower(0.6f);
             outputItem = new ItemStack(biomass, 3);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(purifiedWater, 3f),
-                new DrawCultivator(){{ plantColor = Color.valueOf("4f9a3e"); plantColorLight = Color.valueOf("9fe07a"); }}, new DrawDefault(),
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
                 new DrawGlowRegion("-lights"){{ color = Color.valueOf("f0c8ff"); alpha = 0.9f; glowScale = 12f; glowIntensity = 0.3f; }});
         }};
     }

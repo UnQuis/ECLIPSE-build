@@ -44,11 +44,8 @@ public class AlgaePhotobioreactor extends Machine{
             consumePower(1f);
             outputItem = new ItemStack(biomass, 3);
             outputLiquid = new LiquidStack(oxygen, 3f / 60f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(Liquids.water, 4f),
-                new DrawBubbles(Color.valueOf("7bd96a")){{ amount = 18; radius = 1.2f; spread = 7f; timeScl = 40f; }},
-                new DrawDefault(),
-                new DrawGlowRegion("-algae"){{ color = Color.valueOf("5fbf4a"); alpha = 0.55f; blending = Blending.normal; glowIntensity = 0.15f; glowScale = 25f; }},
-                new DrawGlowRegion("-lights"){{ color = Color.valueOf("f0c8ff"); alpha = 0.9f; glowScale = 12f; glowIntensity = 0.3f; }});
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 30; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("6fae4a"); }});
         }};
     }
 
