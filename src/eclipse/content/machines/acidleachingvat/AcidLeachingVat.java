@@ -78,23 +78,20 @@ public class AcidLeachingVat extends Machine{
                 .liquidsOut(titanylSulfateSolution, 15f / 90f).named(ilmenite);
             recipe(3, 90f, with(monazite, 4), ItemStack.empty).liquidsIn(nitricAcid, 24f / 90f)
                 .liquidsOut(thoriumNitrateSolution, 6f / 90f, rareEarthSolution, 12f / 90f).sides(-1, 3).vented(rareEarthSolution).named(monazite);
-            //apatite + sulfuric acid -> phosphoric acid + gypsum; its fluoride leaves as hydrogen fluoride
+            //the rock's fluoride leaves as hydrogen fluoride
             recipe(3, 90f, with(phosphateRock, 2), with(gypsum, 3)).liquidsIn(sulfuricAcid, 15f / 90f)
                 .liquidsOut(phosphoricAcid, 9f / 90f, hydrogenFluoride, 3f / 90f).sides(1, 3).vented(hydrogenFluoride).named(phosphateRock);
             recipe(3, 90f, with(beryl, 4), with(Items.sand, 2)).liquidsIn(sulfuricAcid, 15f / 90f)
                 .liquidsOut(berylliumSulfateSolution, 15f / 90f).named(beryl);
-            //NiS / CoS + H2SO4 + 1/2 O2 -> sulfate + S + H2O, as chalcocite
             recipe(3, 90f, with(pentlandite, 4), with(sulfur, 4)).liquidsIn(sulfuricAcid, 24f / 90f, oxygen, 12f / 90f)
                 .liquidsOut(nickelSulfateSolution, 24f / 90f).named(pentlandite);
             recipe(3, 90f, with(cobaltite, 4), with(sulfur, 4)).liquidsIn(sulfuricAcid, 24f / 90f, oxygen, 12f / 90f)
                 .liquidsOut(cobaltSulfateSolution, 24f / 90f).named(cobaltite);
-            //Cr2(SO4)3 takes 1.5 sulfuric acid per chromium; the iron settles out as iron oxide
+            //1.5 sulfuric acid per chromium; the iron settles out as iron oxide
             recipe(3, 90f, with(chromite, 4), with(ironOxide, 2)).liquidsIn(sulfuricAcid, 36f / 90f)
                 .liquidsOut(chromiumSulfateSolution, 24f / 90f).named(chromite);
-            //FeWO4 + 2NaOH -> Na2WO4 + Fe(OH)2
             recipe(3, 90f, with(wolframite, 4), with(ironOxide, 2)).liquidsIn(sodiumHydroxide, 48f / 90f)
                 .liquidsOut(sodiumTungstateSolution, 24f / 90f).named(wolframite);
-            //MoS2 + 2NaOH + 1.5 O2 -> Na2MoO4 + 2S + H2O (simplified: the sulfur taken off as sulfur)
             recipe(3, 90f, with(molybdenite, 4), with(sulfur, 8)).liquidsIn(sodiumHydroxide, 48f / 90f, oxygen, 36f / 90f)
                 .liquidsOut(sodiumMolybdateSolution, 24f / 90f).named(molybdenite);
             craftEffect = Fx.smeltsmoke;

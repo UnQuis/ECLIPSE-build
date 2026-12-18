@@ -63,13 +63,12 @@ public class ElectricFurnace extends Machine{
             health = 700;
             itemCapacity = 20;
             recipe(3, 60f, with(aluminium, 1, nickel, 1, cobalt, 1), with(alnicoMagnet, 2));
-            //H3PO4 reduced by carbon: P + CO + water, both leaving as flue gas
+            //the carbon monoxide and water leave as flue gas
             recipe(3, 60f, with(petroleumCoke, 2), with(phosphorus, 2)).liquidsIn(phosphoricAcid, 6f / 60f).liquidsOut(flueGas, 6f / 60f).vented();
-            //CaF2 + H2SO4 -> CaSO4 + 2HF, roasted
             recipe(2, 60f, with(fluorite, 1), with(gypsum, 1)).liquidsIn(sulfuricAcid, 3f / 60f).liquidsOut(hydrogenFluoride, 6f / 60f);
             recipe(3, 90f, with(insolubleResidue, 2), ItemStack.empty).liquidsIn(sodiumHydroxide, 4f / 90f).liquidsOut(residueSolution, 6f / 90f);
             recipe(3, 60f, with(aluminium, 1, nickel, 1, cobalt, 1, ironOxide, 1, Items.graphite, 1), with(alnicoMagnet, 3)).named(ironOxide);
-            //Nd2Fe14B, mostly iron: the oxide is reduced by the coke in the melt
+            //the magnet is mostly iron: the iron oxide is reduced by the coke in the melt
             recipe(3, 60f, with(neodymium, 1, ironOxide, 2, petroleumCoke, 1), with(neodymiumMagnet, 2)).liquidsOut(carbonDioxide, 3f / 60f).vented();
             recipe(3, 120f, with(tungsten, 2, Items.graphite, 2, cobalt, 1), with(hotTungstenCarbide, 2));
             recipe(2, 60f, with(Items.sand, 2, Items.graphite, 1), with(hotSilicon, 2)).liquidsOut(carbonDioxide, 1f / 60f).vented();
@@ -83,11 +82,10 @@ public class ElectricFurnace extends Machine{
             recipe(2, 60f, with(beryl, 2, Items.graphite, 1), with(Items.beryllium, 3, Items.sand, 1));
             recipe(2, 60f, with(chromite, 2, Items.graphite, 1), with(chromium, 3, ironOxide, 1));
             recipe(2, 60f, with(wolframite, 2, Items.graphite, 1), with(tungsten, 3, ironOxide, 1));
-            //WO3 / MoO3 + 3H2 -> metal + 3H2O
             recipe(3, 60f, with(tungstenTrioxide, 2), with(tungsten, 2)).liquidsIn(Liquids.hydrogen, 18f / 60f).liquidsOut(steam, 18f / 60f).vented()
                 .named(tungstenTrioxide);
             recipe(3, 60f, with(molybdenumTrioxide, 2), with(molybdenum, 2)).liquidsIn(Liquids.hydrogen, 18f / 60f).liquidsOut(steam, 18f / 60f).vented();
-            //Th(NO3)4 -> ThO2 + 4NO2 + O2, then reduced: all the nitrate leaves as nitrogen dioxide for the Absorption Tower
+            //all the nitrate leaves as nitrogen dioxide, for the Absorption Tower
             recipe(3, 60f, with(thoriumNitrate, 1, Items.graphite, 1), with(Items.thorium, 4)).liquidsOut(nitrogenDioxide, 12f / 60f, oxygen, 3f / 60f)
                 .sides(1, 3).vented(nitrogenDioxide, oxygen).named(thoriumNitrate).milestone("refinery");
             craftEffect = Fx.smeltsmoke;

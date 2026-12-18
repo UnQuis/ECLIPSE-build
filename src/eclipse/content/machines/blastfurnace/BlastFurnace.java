@@ -84,7 +84,7 @@ public class BlastFurnace extends Machine{
             recipe(2, 60f, with(cobaltite, 2), with(cobalt, 3)).liquidsOut(sulfurDioxide, 6f / 60f).vented(sulfurDioxide).heat(2f);
             //MoS2: two sulfurs per metal, so twice the sulfur dioxide
             recipe(2, 60f, with(molybdenite, 2), with(molybdenum, 3)).liquidsOut(sulfurDioxide, 12f / 60f).vented(sulfurDioxide).heat(2f);
-            //simplified Kroll (the chlorination to titanium tetrachloride folded in), as the sand route above
+            //the chlorination to titanium tetrachloride is folded in, as in the sand route above
             recipe(3, 60f, with(titaniumDioxide, 2, Items.coal, 2, magnesium, 2), with(hotTitanium, 4)).liquidsIn(chlorine, 8f / 60f, argon, 2f / 60f)
                 .heat(10f).named(titaniumDioxide).milestone("refinery");
             recipe(3, 60f, with(berylliumHydroxide, 1, magnesium, 1), with(Items.beryllium, 2)).heat(6f).milestone("refinery");

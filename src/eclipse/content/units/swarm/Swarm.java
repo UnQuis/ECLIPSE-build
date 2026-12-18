@@ -68,7 +68,6 @@ public class Swarm extends UnitLine{
         text("incubating", "Incubating", "A freshly laid egg: it cannot move or attack and takes double damage until it hatches.", "");
     }
 
-    /** Every Swarm unit. */
     public static UnitType[] all(){
         return new UnitType[]{mite, wasp, spitter, brood, behemoth, scrabba};
     }

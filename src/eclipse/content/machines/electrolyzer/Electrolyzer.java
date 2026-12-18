@@ -72,18 +72,16 @@ public class Electrolyzer extends Machine{
             recipe(3, 90f, ItemStack.empty, with(magnesium, 1)).liquidsIn(brine, 6f / 60f, hydrochloricAcid, 2f / 60f)
                 .liquidsOut(chlorine, 2f / 60f).vented();
             recipe(3, 60f, with(alumina, 2, petroleumCoke, 1), with(hotAluminium, 1)).liquidsOut(carbonDioxide, 1f / 60f).vented().filter(cryolite, 20, 1.5f);
-            //2HF -> F2 + H2
             recipe(3, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(hydrogenFluoride, 6f / 60f).liquidsOut(fluorine, 3f / 60f, Liquids.hydrogen, 3f / 60f).sides(1, 3);
-            //molten-salt electrolysis on a carbon anode, as aluminium
+            //a carbon anode, as for aluminium: the coke burns off as carbon dioxide
             recipe(3, 90f, with(neodymiumOxide, 2, petroleumCoke, 1), with(neodymium, 2)).liquidsOut(carbonDioxide, 3f / 90f).vented();
-            //NiSO4 / CoSO4 + H2O -> metal + H2SO4 + 1/2 O2, as copper. Ores used to be leached here in one step (until 1.2);
+            //ores used to be leached here in one step (until 1.2);
             //configurations naming those recipes find electrowinning, or are told the leach moved to the Acid Leaching Vat
             Recipe nickelWinning = recipe(3, 90f, ItemStack.empty, with(nickel, 8, cobalt, 2, anodeSlime, 1)).liquidsIn(nickelSulfateSolution, 24f / 90f)
                 .liquidsOut(sulfuricAcid, 21f / 90f, spentSulfuricAcid, 3f / 90f, oxygen, 12f / 90f).sides(1, 3, 0);
             alias(anodeSlime, nickelWinning);
             recipe(3, 90f, ItemStack.empty, with(cobalt, 8, nickel, 2)).liquidsIn(cobaltSulfateSolution, 24f / 90f)
                 .liquidsOut(sulfuricAcid, 21f / 90f, spentSulfuricAcid, 3f / 90f, oxygen, 12f / 90f).sides(1, 3, 0);
-            //Cr2(SO4)3 + 3H2O -> 2Cr + 3H2SO4 + 1.5 O2
             recipe(3, 90f, ItemStack.empty, with(chromium, 8)).liquidsIn(chromiumSulfateSolution, 24f / 90f)
                 .liquidsOut(sulfuricAcid, 33f / 90f, spentSulfuricAcid, 3f / 90f, oxygen, 18f / 90f).sides(1, 3, 0);
             moved(tungsten, "eclipse-acid-leaching-vat");
@@ -92,10 +90,10 @@ public class Electrolyzer extends Machine{
                 .liquidsOut(spentSulfuricAcid, 2f / 60f).named(spentMolybdenumCatalyst);
             recipe(3, 120f, with(isoferroplatinum, 4), with(platinum, 8)).liquidsIn(sulfuricAcid, 4f / 60f).liquidsOut(spentSulfuricAcid, 2f / 60f);
             recipe(2, 60f, with(Items.scrap, 2), with(Items.copper, 2, Items.lead, 1)).liquidsIn(sulfuricAcid, 4f / 60f).liquidsOut(spentSulfuricAcid, 1f / 60f).catalyst(leadPlate, 40);
-            //CuSO4 + H2O -> Cu + H2SO4 + O2: the acid goes back to the leach, less a bleed that carries the impurities out
+            //the acid goes back to the leach, less a bleed that carries the impurities out
             recipe(3, 90f, ItemStack.empty, with(Items.copper, 8, anodeSlime, 1)).liquidsIn(copperSulfateSolution, 24f / 90f)
                 .liquidsOut(sulfuricAcid, 21f / 90f, spentSulfuricAcid, 3f / 90f, oxygen, 12f / 90f).sides(1, 3, 0).named(copperSulfateSolution);
-            //molten PbCl2 -> Pb + Cl2: most of the chlorine goes back to the leach
+            //most of the chlorine goes back to the leach
             recipe(3, 90f, with(leadChloride, 8), with(Items.lead, 8)).liquidsOut(chlorine, 21f / 90f).named(leadChloride);
             drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 16; interval = 2f; sine = false; }},
                 new DrawGlowRegion(){{ color = EclipsePal.electric; }});

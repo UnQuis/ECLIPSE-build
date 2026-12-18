@@ -56,7 +56,7 @@ public class Crystallizer extends Machine{
             recipe(3, 60f, ItemStack.empty, with(leadChloride, 8)).liquidsIn(leadChlorideSolution, 24f / 60f, chilledWater, 6f / 60f).liquidsOut(brine, 24f / 60f);
             recipe(3, 60f, ItemStack.empty, with(titaniumDioxide, 5)).liquidsIn(titanylSulfateSolution, 15f / 60f, steam, 6f / 60f).liquidsOut(spentSulfuricAcid, 15f / 60f);
             recipe(3, 60f, ItemStack.empty, with(berylliumHydroxide, 5, fertilizer, 5)).liquidsIn(berylliumSulfateSolution, 15f / 60f, ammonia, 30f / 60f);
-            //Na2WO4 / Na2MoO4 + 2HCl -> the oxide's acid + 2NaCl: the brine goes back to the Electrolyzer for sodium hydroxide and chlorine
+            //the brine goes back to the Electrolyzer for sodium hydroxide and chlorine
             recipe(3, 60f, ItemStack.empty, with(tungstenTrioxide, 8)).liquidsIn(sodiumTungstateSolution, 24f / 60f, hydrochloricAcid, 48f / 60f).liquidsOut(brine, 48f / 60f);
             recipe(3, 60f, ItemStack.empty, with(molybdenumTrioxide, 8)).liquidsIn(sodiumMolybdateSolution, 24f / 60f, hydrochloricAcid, 48f / 60f).liquidsOut(brine, 48f / 60f);
             drawer = new DrawMulti(new DrawDefault(), new Animations.DrawRecipeTint("-pile"),

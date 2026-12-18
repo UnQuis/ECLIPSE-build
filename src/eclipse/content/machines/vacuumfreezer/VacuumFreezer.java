@@ -57,7 +57,6 @@ public class VacuumFreezer extends Machine{
             recipe(5, 60f, with(hotSurgeSuperalloy, 1), with(surgeSuperalloy, 1)).liquidsIn(Liquids.cryofluid, 6f / 60f);
             //tier II: the ECLIPSE routes to vanilla materials
             recipe(2, 30f, with(hotTitanium, 2), with(Items.titanium, 2)).liquidsIn(Liquids.cryofluid, 1f / 60f);
-            //2NO2 -> N2O4 when cooled
             recipe(3, 60f, ItemStack.empty, ItemStack.empty).liquidsIn(nitrogenDioxide, 6f / 60f, Liquids.cryofluid, 1f / 60f).liquidsOut(dinitrogenTetroxide, 3f / 60f);
             recipe(3, 60f, with(petroleumCoke, 2), with(oxyliquit, 2)).liquidsIn(oxygen, 6f / 60f, liquidNitrogen, 2f / 60f);
             recipe(2, 30f, with(hotSilicon, 4), with(Items.silicon, 4)).liquidsIn(Liquids.cryofluid, 1f / 60f);

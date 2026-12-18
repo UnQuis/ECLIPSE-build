@@ -39,7 +39,6 @@ public class OrbitalPlatform extends Block{
     /** Liquids per tick at full charge speed, and the speed. */
     public record Propellant(float speed, LiquidStack[] liquids){}
 
-    /** Whether some propellant burns this liquid. */
     public boolean burns(Liquid liquid){
         return propellants.contains(p -> Structs.contains(p.liquids, s -> s.liquid == liquid));
     }

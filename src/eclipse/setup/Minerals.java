@@ -33,8 +33,6 @@ public class Minerals{
     /** {@link #finish()} has run: the registry is complete and can't change. */
     private static boolean finished;
 
-    //---- declaring ----
-
     /** Declares a mineral that crushing refines two into two (Stamp Mill, Ore Crusher). */
     public static void add(Item mineral, Item metal){
         add(mineral, metal, 2);
@@ -92,9 +90,6 @@ public class Minerals{
         throw new IllegalArgumentException("[ECLIPSE] mineral " + (item == null ? "null" : item.name) + ": " + why);
     }
 
-    //---- reading ----
-
-    /** Whether the item is a declared mineral. */
     public static boolean isMineral(Item item){
         return metals.containsKey(item);
     }
@@ -143,8 +138,6 @@ public class Minerals{
     public static boolean allowedDrop(Item item){
         return isMineral(item) || isMinedAsIs(item);
     }
-
-    //---- applying ----
 
     /** Applies the registry once on ModContentLoadEvent (every mod's content exists, none is initialized yet). */
     public static void init(){
