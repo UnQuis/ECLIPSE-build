@@ -146,6 +146,7 @@ hooks into, it stays off and the log says why (see [Interface](ui.md#hooking-int
 | Class | Change |
 |---|---|
 | `CoreRules` | Vanilla cores refuse upgrade modules. Cores from other mods are left alone. |
+| `EnemyMining` | Vanilla drills of AI teams mine the metal, not its mineral, so enemy bases on attack maps can feed their turrets and factories. On map load, minerals already in AI buildings and belts become their metals. |
 | `VanillaCosts` | Components in the build costs of a few late vanilla buildings. Research costs stay vanilla, so the campaign can't soft-lock, and each component's producer only needs earlier components to build (the test checks it). |
 | `Munitions` | ECLIPSE ammo for vanilla turrets (see [Turrets and combat](turrets-and-combat.md#ammunition-for-vanilla-turrets)). |
 | `Conveyors` | The vanilla junction, bridge and phase conveyor sped up to keep up with ECLIPSE belts. |
