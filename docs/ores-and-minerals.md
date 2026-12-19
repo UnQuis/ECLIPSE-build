@@ -35,6 +35,8 @@ flowchart LR
 4. **Ores may drop something mined as it is** only if it holds no metal to refine: sand, coal, scrap, graphite,
    aetherite, fluorite, phosphate rock.
 
+One exception: AI bases have no Stamp Mill, so vanilla drills of AI teams mine the metal (`systems/EnemyMining`).
+
 | Metal | Mineral | Basic refining (2 minerals into) |
 |---|---|---|
 | Copper, lead, titanium, thorium, beryllium | chalcocite, galena, ilmenite, monazite, beryl | 2 metal |

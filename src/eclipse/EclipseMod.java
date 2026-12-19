@@ -68,6 +68,7 @@ public class EclipseMod extends Mod{
         Events.on(WorldLoadEndEvent.class, e -> {
             EclipseSerpuloGenerator.addToCustomMap();
             ErekirSupport.addOres();
+            EnemyMining.refineEnemyStock();
         });
 
         Events.on(ClientLoadEvent.class, e -> {
@@ -108,6 +109,7 @@ public class EclipseMod extends Mod{
         Biomes.load(); //before the blocks that use its floor attribute and the planets' terrain that copies it
         VanillaCosts.load();
         CoreRules.patchVanillaCores();
+        EnemyMining.patchVanillaDrills();
         Munitions.load();
         Definitions.load(); //everything else defined in its own folder (src/eclipse/content/machines, turrets, augments, units...), once every item, liquid and status effect exists
         AugmentContent.load(); //after the module families: components in every module's recipe
