@@ -2,7 +2,7 @@ name: "production-panel"
 displayName: "Production Panel"
 author: "palle00"
 description: "Press O for what your base makes and uses each second, with graphs, every machine's production chain and your power grid. K marks every stopped machine with the reason, and placing a machine shows supplier ratios and heat."
-version: "1.0.0"
+version: "1.0.1"
 main: "eclipseqol.production.ProductionPanelMod"
 minGameVersion: "160"
 java: true
