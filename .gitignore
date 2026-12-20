@@ -1,11 +1,11 @@
 build/
 *.class
 steam/
-test/
 *.ps1
 *.md
 .gitignore
 !README.md
+!TESTING.md
 !assets/wiki/guides/*.md
 !docs/*.md
 art/

@@ -215,7 +215,7 @@ quicker to track down.
 ## For modders
 
 The [developer docs](docs/README.md) explain how the code is organised and how to add machines, turrets, units,
-modules and planets.
+modules and planets. [TESTING.md](TESTING.md) explains how to run and write the tests.
 
 ## Everything in the mod
 

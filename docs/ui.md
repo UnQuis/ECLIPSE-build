@@ -99,7 +99,7 @@ flowchart LR
     LG --> BL["BuildLayout<br/>blocks on a tile grid"]
     BL --> BD["BuildDiagram<br/>animated picture"]
     BL --> BT["Build this<br/>schematic on the cursor"]
-    BL --> TS["test.ps1<br/>builds it, checks the rate"]
+    BL --> TS["CodexTest<br/>builds it, checks the rate"]
 ```
 
 `LayoutGen` makes a minimal setup per recipe (one machine, each input on its own belt or pipe, heaters facing it, a

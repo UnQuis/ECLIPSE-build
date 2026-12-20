@@ -50,8 +50,8 @@ placeholders. For a phone version: `Core.bundle.get(mobile ? "eclipse-build.hove
 In `bundle.properties`, `\n` is a line break; keep each string on one line, as the file does.
 
 > [!NOTE]
-> `test.ps1` fails if the interface code asks for a key the bundle doesn't have, or if ECLIPSE content has no name or
-> description anywhere.
+> The tests (`CodexTest`, `AssetsTest`) fail if the interface code asks for a key the bundle doesn't have, or if ECLIPSE
+> content has no name or description anywhere.
 
 ## Page text
 
@@ -157,7 +157,8 @@ name, with its description.
 - Keep numbers to the ones that won't change with balance, or check them after a balance pass: unlike the page headers,
   guide text is not read from the game.
 
-`test.ps1` parses every guide and checks the chapters, callouts and checklist rows (`wiki guides parse`).
+`CodexTest` parses every guide and checks the chapters, callouts and checklist rows
+(`guidesSplitIntoChaptersWithWorkingCalloutsAndChecklists`).
 
 ## Search
 
@@ -197,10 +198,11 @@ on Default, the translation's `eclipse.font` is used. A picked font that lacks a
 has no Cyrillic or Hangul) is swapped for the translation's font, or for the game's own font when it names none, so
 text never mixes two fonts. Fonts ship in `assets/fonts` with their licence; the game's FreeType reads TrueType only.
 
-`test.ps1` writes `assets/Languages/translation_blueprint.properties`: every translatable text in English, the
-interface strings and then every content's name, description, page and tip, read from the loaded game. Translators
-start from it, so they never need to read the code. The test also checks every translation reads and reports how
-much of the blueprint it covers (`translations read`). `build.ps1` leaves the blueprint out of the jar.
+`TranslationsTest` checks `assets/Languages/translation_blueprint.properties` against the loaded game and rewrites it
+when it is out of date (that run fails, so the change is seen and committed): every translatable text in English, the
+interface strings and then every content's name, description, page and tip. Translators start from it, so they never
+need to read the code. The test also checks every translation reads and knows lines of the blueprint. `build.ps1` and
+the Gradle jar leave the blueprint out of the jar.
 
 ---
 

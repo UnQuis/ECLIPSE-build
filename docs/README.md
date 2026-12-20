@@ -23,6 +23,7 @@ production panel and logic without being registered anywhere.
 | | Page | Covers |
 |:-:|---|---|
 | ![](../src/eclipse/content/materials/copper/copper-gear.png) | **[Adding content](adding-content.md)** | How one folder becomes a block, a material or a unit, research and menu order, and the checklist for anything new |
+| ![](../src/eclipse/content/materials/electronics/sensor.png) | **[Testing](../TESTING.md)** | Running the tests, where a new test goes and how to write one |
 
 ## Content
 
