@@ -248,14 +248,14 @@ class AugmentationTest{
 
     @Test
     void thermalRecoveryTurnsAMachinesHeatIntoPower(){
-        //a Fission Reactor's 40 heat x 30% x 0.15 = 1.8 power per tick
+        //a Fission Reactor's 80 heat x 30% x 0.15 = 3.6 power per tick
         world(30, 30);
         Building reactor = place(FissionReactor.fissionReactor, 10, 10, 0);
         itemSource(8, 10, thoriumFuelRod);
         place(Blocks.container, 9, 7);
         CouplerBuild c = coupler(10, 12, reactor, thermalRecovery3);
-        step(60 * 24); //the reactor's heat climbs for a while before it reaches 40
-        assertEquals(1.8f, c.getPowerProduction(), 0.01f, "power per tick");
+        step(60 * 30); //the reactor's heat climbs 0.05 per tick, so it takes 27 s to reach 80
+        assertEquals(3.6f, c.getPowerProduction(), 0.01f, "power per tick");
     }
 
     @Test

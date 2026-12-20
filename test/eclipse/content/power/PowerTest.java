@@ -10,6 +10,7 @@ import eclipse.content.machines.electricheater.*;
 import eclipse.content.machines.fissionreactor.*;
 import eclipse.content.machines.fusionreactor.*;
 import eclipse.content.machines.hydrogenfuelcell.*;
+import eclipse.content.machines.industrialboiler.*;
 import eclipse.content.machines.industrialheater.*;
 import eclipse.content.machines.methaneturbine.*;
 import eclipse.content.machines.solarfarm.*;
@@ -30,7 +31,9 @@ import mindustry.type.*;
 import mindustry.world.*;
 import mindustry.world.blocks.heat.*;
 import mindustry.world.blocks.heat.HeatConductor.*;
+import mindustry.world.blocks.power.*;
 import mindustry.world.blocks.power.PowerGenerator.*;
+import mindustry.world.blocks.production.HeatCrafter.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
@@ -135,6 +138,53 @@ class PowerTest{
         Building b = rig(battery, new Object[]{}, true);
         step(60 * 5);
         assertTrue(b.power.status > 0f, "not charging");
+    }
+
+    @Test
+    void aFissionReactorRunsFourSteamTurbinesThroughOneBoiler(){
+        world(40, 30);
+        place(FissionReactor.fissionReactor, 10, 15, 0);
+        itemSource(8, 15, thoriumFuelRod);
+        place(Blocks.itemVoid, 9, 13); //takes the spent rods
+        place(IndustrialBoiler.industrialBoiler, 13, 15);
+        liquidSource(12, 13, purifiedWater);
+        Seq<Building> turbines = Seq.with(place(SteamTurbine.steamTurbine, 16, 15), place(SteamTurbine.steamTurbine, 13, 18));
+        //the other two through a liquid router; conduits lead into them, so the water they give back can't reach the router
+        place(Blocks.conduit, 14, 13, 3);
+        place(Blocks.conduit, 14, 12, 3);
+        place(Blocks.liquidRouter, 14, 11);
+        place(Blocks.conduit, 13, 11, 2);
+        place(Blocks.conduit, 15, 11, 0);
+        turbines.add(place(SteamTurbine.steamTurbine, 11, 11));
+        turbines.add(place(SteamTurbine.steamTurbine, 17, 11));
+        step(60 * 40); //the reactor's heat takes 27 s to reach 80
+        float perSecond = turbines.sumf(t -> ((GeneratorBuild)t).productionEfficiency * ((PowerGenerator)t.block).powerProduction) * 60f;
+        assertEquals(5600f, perSecond, 100f, "power from the four turbines");
+    }
+
+    @Test
+    void aBreederReactorDrivesABoilerAtFullSpeed(){
+        //a 4x4 heater: the boiler touches 3 of its 4 front tiles and gets 3/4 of its heat
+        world(30, 30);
+        place(BreederReactor.breederReactor, 10, 15, 0);
+        itemSource(8, 15, thoriumFuelRod);
+        liquidSource(8, 16, liquidSodium);
+        place(Blocks.itemVoid, 9, 13);
+        HeatCrafterBuild boiler = (HeatCrafterBuild)place(IndustrialBoiler.industrialBoiler, 14, 15);
+        step(60 * 115); //267 heat at 0.04 per tick takes 111 s
+        assertEquals(200f, boiler.heat, 1f, "heat the boiler gets");
+        assertEquals(20f, boiler.efficiencyScale(), 0.01f, "boiler speed");
+    }
+
+    @Test
+    void aCombinedCycleTurbinesExhaustGivesABoilerTenHeat(){
+        world(30, 30);
+        place(CombinedCycleTurbineDefinition.combinedCycleTurbine, 10, 15, 0);
+        liquidSource(8, 15, methane);
+        place(Blocks.liquidVoid, 10, 18); //takes the flue gas
+        HeatCrafterBuild boiler = (HeatCrafterBuild)place(IndustrialBoiler.industrialBoiler, 14, 15);
+        step(60 * 10);
+        assertEquals(10f, boiler.heat, 0.1f, "heat the boiler gets");
     }
 
     @Test
