@@ -82,7 +82,7 @@ Drills don't mine metal: copper ore gives [accent]chalcocite[], lead ore [accent
 Waves also bring the [accent]Swarm[] (every 2nd wave), the [accent]Dominion[] (every 3rd) and the [accent]Tide[] (every 5th). See Enemy Factions and Military.
 
 !check eclipse-fission-reactor Build a Fission Reactor|Heat for boilers, and through them steam for the turbines.
-!check eclipse-steam-turbine Build a Steam Turbine|700 power/s from a boiler's steam.
+!check eclipse-steam-turbine Build a Steam Turbine|1,400 power/s from a boiler's steam.
 !check eclipse-robot-dispatch-hub Build a Robot Dispatch Hub|Gives drones their jobs.
 !check eclipse-lattice-drill Build a Lattice Drill|Mines a whole ore patch through one building.
 

@@ -23,16 +23,15 @@ public class BreederReactor extends Machine{
 
     public BreederReactor(){
         name = "Breeder Reactor";
-        description = "A fast reactor with a thorium blanket: 2.5 times the Fission Reactor's heat, and every fuel rod comes out as two spent rods to reprocess. Cooled with liquid sodium. Point it at an Industrial Boiler.";
+        description = "A fast reactor with a thorium blanket: 2.5 times the Fission Reactor's power, and every fuel rod comes out as two spent rods to reprocess. Cooled with liquid sodium. Point it at an Industrial Boiler.";
         kind = Kind.reactor;
         wiki = """
-            Burns thorium fuel rods into 100 heat out of the front, 2.5 times a Fission Reactor. Its thorium blanket breeds new fuel: every rod leaves two spent rods, and the Reprocessing Plant turns each into 2 thorium, so the fuel cycle grows. Cooled with liquid sodium from the Electrolyzer. One Industrial Boiler takes all of its heat and feeds 10 Steam Turbines (7,000 power/s); that boiler needs a lot of purified water and gives a lot of steam, so use several pipes.
+            Burns thorium fuel rods into 267 heat out of the front. An Industrial Boiler there covers 3 of its 4 front tiles and takes 200 of it, 2.5 times what a Fission Reactor gives: the boiler's full speed, enough for 10 Steam Turbines (14,000 power/s). Its thorium blanket breeds new fuel: every rod leaves two spent rods, and the Reprocessing Plant turns each into 2 thorium, so the fuel cycle grows. Cooled with liquid sodium from the Electrolyzer. Its boiler needs a lot of purified water and gives a lot of steam, so use several pipes.
             """;
     }
 
     @Override
     public Block create(){
-        //2.5x the fission reactor's heat: enough to drive one Industrial Boiler at full output.
         return breederReactor = new HeatProducer("breeder-reactor"){{
             requirements(Category.power, with(Items.thorium, 300, Items.lead, 400, tungstenPlate, 60, pressureCasing, 60, superalloyFrame, 40, controlUnit, 20));
             size = 4;
@@ -40,7 +39,8 @@ public class BreederReactor extends Machine{
             itemCapacity = 10;
             liquidCapacity = 40f;
             craftTime = 600f;
-            heatOutput = 100f;
+            //a 3x3 Industrial Boiler touches 3 of the 4 front tiles, so it gets 3/4 of this: 200 heat, its full speed
+            heatOutput = 800f / 3f;
             warmupRate = 0.04f;
             consumeItem(thoriumFuelRod, 1);
             consumeLiquid(liquidSodium, 2f / 60f);

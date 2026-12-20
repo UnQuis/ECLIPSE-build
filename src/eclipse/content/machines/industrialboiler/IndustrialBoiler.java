@@ -37,7 +37,7 @@ public class IndustrialBoiler extends Machine{
             health = 650;
             liquidCapacity = 60f;
             heatRequirement = 10f;
-            maxEfficiency = 10f; //up to 100 heat: a fission reactor (40) drives it at 4x, a breeder reactor (100) at 10x
+            maxEfficiency = 20f; //up to 200 heat: a fission reactor (80) drives it at 8x, a breeder reactor (200) at 20x
             consumeLiquid(purifiedWater, 6f / 60f);
             outputLiquid = new LiquidStack(steam, 12f / 60f);
             drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
