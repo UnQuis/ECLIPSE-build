@@ -96,7 +96,7 @@ public class ProductionChains{
                 row.button(Icon.refresh, Styles.cleari, dialog::refreshData).size(40f);
             }
             row.add().growX();
-            if(c != null && pages != null && pages.has(c)) row.button("@eclipse-production.wiki", Icon.book, Styles.flatt, () -> pages.open(c)).height(44f);
+            if(c != null && pages != null && pages.has(c)) row.button("@eclipse-production.wiki", Icon.book, Styles.flatt, () -> pages.open(c)).height(44f).with(QolWidgets::iconText);
         }).growX().padBottom(8f).row();
     }
 

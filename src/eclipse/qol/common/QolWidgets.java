@@ -41,6 +41,20 @@ public class QolWidgets{
         return bar;
     }
 
+    /**
+     * Keeps a text button's label on one line. Arc wraps button labels, and a wrapped label that was once laid out
+     * narrow keeps that narrow width ("Overv / iew").
+     */
+    public static void oneLine(TextButton b){
+        b.getLabel().setWrap(false);
+    }
+
+    /** An icon button's words: on one line, a little apart from the icon and the button's edge. */
+    public static void iconText(TextButton b){
+        oneLine(b);
+        if(b.getText().length() > 0) b.getLabelCell().padLeft(6f).padRight(4f);
+    }
+
     /** The close button at the right end of a top bar. */
     public static void closeButton(Table bar, Runnable hide){
         bar.button(Icon.cancel, iconButton(), 20f, hide).size(44f).padLeft(8f);
