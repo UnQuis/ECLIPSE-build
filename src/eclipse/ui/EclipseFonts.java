@@ -14,6 +14,8 @@ import arc.scene.ui.Label.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
+import arc.util.pooling.*;
+import eclipse.qol.common.*;
 import mindustry.core.*;
 import mindustry.ui.*;
 
@@ -33,6 +35,33 @@ public class EclipseFonts{
     public static final float stepSize = 1f / 64f;
 
     static final IntMap<Font> plain = new IntMap<>(), outline = new IntMap<>();
+    /** The text of the screens qol code builds (the production panel, the screen fit), in these fonts. */
+    public static final QolFonts.Provider provider = new QolFonts.Provider(){
+        @Override
+        public void crisp(Label label, float size){
+            EclipseFonts.crisp(label, size);
+        }
+
+        @Override
+        public void draw(boolean outline, float size, String text, float x, float y, Color color, int align){
+            get(outline ? Kind.outline : Kind.plain, size).draw(text, x, y, color, 1f, true, align);
+        }
+
+        @Override
+        public float width(boolean outline, float size, String text){
+            GlyphLayout layout = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
+            layout.setText(get(outline ? Kind.outline : Kind.plain, size), text);
+            float width = layout.width;
+            Pools.free(layout);
+            return width;
+        }
+
+        @Override
+        public void fit(Group dialog, float k){
+            fitText(dialog, k);
+        }
+    };
+
     /** The scale each crisp label was given, for {@link FitDialog}; weak, so labels of closed menus are not kept. */
     static final java.util.WeakHashMap<Label, Float> scales = new java.util.WeakHashMap<>();
     static @Nullable FreeTypeFontGenerator main;
@@ -73,6 +102,28 @@ public class EclipseFonts{
             build.run();
         }finally{
             Scl.setProduct(product);
+        }
+    }
+
+    /**
+     * Keeps the text of a dialog drawn scaled by {@code k} as sharp as a scale transform allows: a dialog can't be built
+     * again at its size the way menus are ({@link #scaled}). The transform would stretch each baked font like fontScale
+     * does; instead every label is baked k times larger and drawn at 1/k, so its letters reach the screen at their baked
+     * size (though the transform still puts them between pixels). Laid out the same, as a label's size in the dialog
+     * barely changes. Cheap every frame: only labels that are new or were made for another k are baked again.
+     */
+    static void fitText(Group group, float k){
+        k = step(k);
+        for(Element e : group.getChildren()){
+            //labels in other fonts (icons, logic) keep them: they are left as the transform draws them
+            if(e instanceof Label label && (scales.containsKey(label) || isGameFont(label.getStyle().font))){
+                //a label first seen here keeps the size it was given: a vanilla label may have its own font scale
+                float scale = scales.computeIfAbsent(label, l -> l.getFontScaleX());
+                Font font = get(isOutline(label.getStyle().font) ? Kind.outline : Kind.plain, scale * k);
+                if(label.getStyle().font != font || Math.abs(label.getFontScaleX() * k - 1f) > 0.001f) apply(label, font, k);
+            }else if(e instanceof Group g){
+                fitText(g, k);
+            }
         }
     }
 

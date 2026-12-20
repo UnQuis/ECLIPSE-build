@@ -9,6 +9,8 @@ import arc.struct.*;
 import arc.util.*;
 import eclipse.content.augments.*;
 import eclipse.content.machines.*;
+import eclipse.qol.common.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.gen.*;
@@ -186,7 +188,7 @@ class WikiMaterials{
     /** Before a made step: the machine, how many of them the rate takes, and the recipe's tier. */
     void machineLink(Table t, RecipeTree.Step s, boolean down){
         Block b = s.source.io.block;
-        Recipe r = s.source.io.recipe;
+        Recipe r = Recipe.of(s.source.io);
         String count = "×" + Mathf.ceil(s.machines - 0.0001f) + (r != null ? "  " + Core.bundle.format("eclipse-wiki.tag.tier", RecipeCrafter.roman(r.tier)) : "");
         t.table(l -> {
             l.left();

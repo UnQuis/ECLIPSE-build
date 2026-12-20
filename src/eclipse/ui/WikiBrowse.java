@@ -7,6 +7,7 @@ import arc.scene.style.*;
 import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
+import eclipse.qol.production.*;
 import mindustry.ctype.*;
 import mindustry.gen.*;
 import mindustry.ui.*;

@@ -15,6 +15,7 @@ import eclipse.content.machines.pressurereactor.*;
 import eclipse.content.machines.solventextractionunit.*;
 import eclipse.content.machines.stampmill.*;
 import eclipse.content.machines.vacuumfreezer.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import eclipse.test.TestGame.*;

@@ -11,6 +11,7 @@ import eclipse.content.materials.ironoxide.*;
 import eclipse.content.materials.petrochemicals.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
 import eclipse.content.turrets.orbitalweaponsplatform.OrbitalPlatform.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import eclipse.ui.*;

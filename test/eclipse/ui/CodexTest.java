@@ -8,6 +8,7 @@ import arc.util.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.blastfurnace.*;
 import eclipse.content.machines.orecrusher.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import mindustry.content.*;

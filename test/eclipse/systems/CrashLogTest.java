@@ -3,8 +3,8 @@ package eclipse.systems;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import eclipse.content.machines.gearpress.*;
+import eclipse.qol.livemap.*;
 import eclipse.test.*;
-import eclipse.ui.*;
 import mindustry.ui.fragments.*;
 import org.junit.jupiter.api.*;
 

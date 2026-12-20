@@ -21,6 +21,7 @@ import eclipse.content.power.heatexchanger.*;
 import eclipse.content.power.industrialbattery.*;
 import eclipse.content.power.lithiumbattery.*;
 import eclipse.content.power.thermalstorage.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import mindustry.content.*;

@@ -14,6 +14,7 @@ import eclipse.content.materials.machineparts.*;
 import eclipse.content.materials.superalloy.*;
 import eclipse.content.materials.titanium.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
+import eclipse.qol.production.*;
 import eclipse.setup.*;
 import eclipse.systems.*;
 import eclipse.test.*;
@@ -96,7 +97,7 @@ class ContentRulesTest{
         assertFalse(erekir.isEmpty(), "no recipe is tagged erekir; this test has nothing to check");
         Seq<String> locked = new Seq<>();
         for(Recipe r : erekir){
-            boolean elsewhere = content.blocks().contains(b -> MachineIO.jobs(b).contains(job -> (job.recipe == null || !job.recipe.erekir) && job.makes(r.output())));
+            boolean elsewhere = content.blocks().contains(b -> MachineIO.jobs(b).contains(job -> (Recipe.of(job) == null || !Recipe.of(job).erekir) && job.makes(r.output())));
             if(!elsewhere) locked.addUnique(r.output().name);
         }
         assertTrue(locked.isEmpty(), () -> "made only by Erekir recipes: " + locked);

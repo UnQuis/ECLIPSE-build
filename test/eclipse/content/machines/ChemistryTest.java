@@ -19,6 +19,7 @@ import eclipse.content.machines.steamcracker.*;
 import eclipse.content.machines.steamturbine.*;
 import eclipse.content.machines.watertreatmentplant.*;
 import eclipse.content.materials.syngas.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import mindustry.content.*;

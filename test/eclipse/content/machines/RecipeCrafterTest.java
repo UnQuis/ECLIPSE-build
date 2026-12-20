@@ -8,6 +8,7 @@ import eclipse.content.machines.chemicalreactor.*;
 import eclipse.content.machines.circuitassembler.*;
 import eclipse.content.machines.combinedcycleturbine.*;
 import eclipse.content.machines.gearpress.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import mindustry.content.*;

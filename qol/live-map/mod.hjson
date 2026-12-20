@@ -1,0 +1,10 @@
+name: "live-map"
+displayName: "Live Map"
+author: "palle00"
+description: "Zoom far into the map screen and it turns into a live view of the game, so you can watch any part of your base without going there."
+version: "1.0.0"
+main: "eclipseqol.livemap.LiveMapMod"
+minGameVersion: "160"
+java: true
+hidden: true
+softDependencies: ["eclipse"]

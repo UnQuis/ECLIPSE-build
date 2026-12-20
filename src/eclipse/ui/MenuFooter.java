@@ -9,6 +9,7 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import eclipse.*;
+import eclipse.qol.common.*;
 import mindustry.gen.*;
 import mindustry.mod.Mods.*;
 import mindustry.ui.dialogs.*;

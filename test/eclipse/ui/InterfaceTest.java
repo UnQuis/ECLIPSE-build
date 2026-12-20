@@ -4,9 +4,8 @@ import arc.*;
 import arc.struct.*;
 import eclipse.content.machines.blastfurnace.*;
 import eclipse.content.machines.electricheater.*;
-import eclipse.content.machines.gearpress.*;
-import eclipse.content.machines.vacuumfreezer.*;
 import eclipse.content.units.tankline.*;
+import eclipse.qol.production.*;
 import eclipse.test.*;
 import mindustry.content.*;
 import mindustry.gen.*;
@@ -23,15 +22,6 @@ class InterfaceTest{
     @BeforeAll
     static void boot(){
         TestGame.boot();
-    }
-
-    @Test
-    void theBuildMenuSearchMatchesWordsInAnyOrderAcrossTabs(){
-        assertTrue(BlockSearch.matches("press gear").contains(GearPress.gearPress), "'press gear' misses the Gear Press");
-        assertTrue(BlockSearch.matches("FREEZER").contains(VacuumFreezer.vacuumFreezer), "'FREEZER' misses the Vacuum Freezer");
-        assertTrue(BlockSearch.matches("  ").isEmpty(), "an empty search found blocks");
-        Seq<Block> conveyors = BlockSearch.matches("conveyor");
-        assertTrue(conveyors.contains(Blocks.conveyor) && conveyors.size >= 5, () -> "'conveyor' found " + conveyors);
     }
 
     @Test

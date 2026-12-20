@@ -12,6 +12,8 @@ import arc.util.*;
 import arc.util.io.*;
 import eclipse.content.augments.*;
 import eclipse.content.materials.airgases.*;
+import eclipse.qol.common.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.ui.*;
 import mindustry.ctype.*;
@@ -67,7 +69,7 @@ import static mindustry.Vars.*;
  * {@link #autoSelect}: with no recipe chosen, the machine runs whichever recipe its inputs complete, so a mixed belt never
  * jams it (e.g. the Vacuum Freezer cooling any hot metal that arrives).
  */
-public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine{
+public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine, MachineIO.Jobs{
     /** Power per tick while running, by tier (index = tier): 30, 120, 480, 1920 and 7680 per second. */
     public static final float[] tierPower = {0f, 0.5f, 2f, 8f, 32f, 128f};
     public static final int maxTier = 5;
@@ -214,6 +216,46 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine{
      */
     public static String configOf(@Nullable Recipe r, int overclock){
         return overclock + ":" + (r == null ? "" : r.output().name);
+    }
+
+    @Override
+    public Seq<MachineIO> jobs(){
+        return recipes.map(this::job);
+    }
+
+    /** What the machine takes and makes with a recipe, as the production panel and the Codex read it. */
+    MachineIO job(Recipe r){
+        MachineIO j = new MachineIO();
+        j.block = this;
+        j.recipe = r;
+        j.in.addAll(r.inputs);
+        j.out.addAll(r.outputs);
+        j.liqIn.addAll(r.liquidInputs);
+        j.liqOut.addAll(r.liquidOutputs);
+        j.sides = r.liquidSides;
+        j.seconds = r.time / 60f;
+        j.heat = r.heat;
+        j.powerUse = r.power();
+        j.tier = r.tier;
+        j.catalyst = r.catalyst;
+        j.catalystCrafts = r.craftsPerCatalyst;
+        j.spentCatalyst = r.spentCatalyst;
+        j.filter = r.filter;
+        j.heatOut = r.heatOut;
+        j.vented = r.vented;
+        j.recovered = r.recovers();
+        j.config = configOf(r, 0);
+        return j;
+    }
+
+    @Override
+    public boolean needsHeat(){
+        return usesHeat;
+    }
+
+    @Override
+    public @Nullable MachineIO placing(){
+        return MachineIO.of(this, recipeOf(lastConfig));
     }
 
     /** The recipe a configuration names (see {@link #configOf}; a number is the older form, by list position), or null. */
@@ -373,7 +415,7 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine{
         if(usesCatalyst) addBar("eclipse-catalyst", Chemistry::catalystBar);
     }
 
-    public class RecipeBuild extends GenericCrafterBuild implements HeatConsumer, HeatBlock, Chemistry.Build{
+    public class RecipeBuild extends GenericCrafterBuild implements HeatConsumer, HeatBlock, Chemistry.Build, MachineIO.Working, MachineStatus.Explained{
         /** The recipe the player chose (null: none, or automatic on autoSelect machines). */
         public @Nullable Recipe fixed;
         /** The recipe running now: the chosen one, or the one picked automatically. */
@@ -396,6 +438,79 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine{
         public boolean cryoFree;
         /** The machine this one's saved recipe moved to, if it moved; cleared when a recipe is chosen. */
         public @Nullable Block movedTo;
+        @Override
+        public @Nullable MachineIO job(){
+            return recipe == null ? null : MachineIO.of(block, recipe);
+        }
+
+        @Override
+        public float boost(){
+            return overclockSpeed[overclock];
+        }
+
+        /** A recipe must be chosen, and only its own outputs can block it. */
+        @Override
+        public boolean blocked(MachineStatus.Status s){
+            if(recipe == null && movedTo != null){
+                s.set(MachineStatus.Kind.moved, null, 0f).block = movedTo;
+                return true;
+            }
+            if(recipe == null){
+                s.set(auto() ? MachineStatus.Kind.autoWaiting : MachineStatus.Kind.noRecipe, null, 0f);
+                return true;
+            }
+            if(unlearned()){
+                s.set(MachineStatus.Kind.unlearned, recipe.output(), 0f);
+                return true;
+            }
+            for(ItemStack out : recipe.outputs){
+                if(items.get(out.item) + out.amount > block.itemCapacity){
+                    s.set(MachineStatus.Kind.outputFull, out.item, 0f);
+                    return true;
+                }
+            }
+            for(LiquidStack out : recipe.liquidOutputs){
+                if(!recipe.vents(out.liquid) && liquids.get(out.liquid) >= block.liquidCapacity - 0.001f){
+                    s.set(MachineStatus.Kind.outputFull, out.liquid, 0f);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public boolean processShort(MachineStatus.Status s){
+            if(Chemistry.processShort(this, s)) return true;
+            //heat-scaled recipes slow down with too little heat instead of stopping, as vanilla heat crafters do
+            if(recipe.heatScales && heat < heatNeeded()){
+                if(heat <= 0.001f) s.set(MachineStatus.Kind.noHeat, null, heatNeeded());
+                else s.set(MachineStatus.Kind.lowHeat, null, heat / heatNeeded());
+                return true;
+            }
+            if(heatShort()){
+                if(heat <= 0.001f){
+                    s.set(MachineStatus.Kind.noHeat, null, heatNeeded());
+                }else{
+                    s.need = heatNeeded();
+                    s.set(MachineStatus.Kind.heatShort, null, heat);
+                }
+                return true;
+            }
+            //tier recipes stop below full power instead of slowing down
+            if(underpowered()){
+                s.need = powerNeeded() * 60f;
+                s.set(MachineStatus.Kind.underpowered, null, power.status);
+                return true;
+            }
+            if(leaking != null){
+                s.set(MachineStatus.Kind.venting, leaking, 0f);
+                return true;
+            }
+            if(filtered()) s.filterLeft = Math.max(items.get(recipe.filter) * recipe.craftsPerFilter - filterUses, 0);
+            s.poisonedBy = recipe.poisonedBy;
+            return true;
+        }
+
         /** The recipe menu: showing the grid of recipes (else the chosen one), and the recipe it shows in full. */
         boolean picking;
         @Nullable Recipe shownRecipe;

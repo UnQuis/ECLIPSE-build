@@ -39,8 +39,9 @@ package, named after its subject with `Test` at the end.
 | `eclipse/content/machines/` | Universal machines (`RecipeCrafterTest`) and chemistry: the energy rules, output sides, gases, catalysts, filters |
 | `eclipse/content/<kind>/` | Augments, cores, drills, logistics, planets, power, support, transport, turrets, units: one class per area |
 | `eclipse/setup/` | Minerals, faction waves, translations |
-| `eclipse/systems/` | Machine status, production statistics, recipe chains, milestones, corrosion, crash log, enemy mining |
-| `eclipse/ui/`, `eclipse/logic/`, `eclipse/input/`, `eclipse/world/` | The Codex, interface helpers, logic instructions, Upgrade Section, ore generation |
+| `eclipse/systems/` | Milestones, corrosion, crash log, enemy mining |
+| `eclipse/qol/` | The features also published as mods of their own ([qol/README.md](qol/README.md)): machine status, production statistics, recipe chains, the Upgrade Section, block search, turret statistics; `QolBoundaryTest` keeps their code free of the rest of ECLIPSE |
+| `eclipse/ui/`, `eclipse/logic/`, `eclipse/world/` | The Codex, interface helpers, logic instructions, ore generation |
 | `fixtures/` | A save, its expected contents and a schematic made with ECLIPSE 1.1 |
 | `eclipse/tools/` | Developer tools, not tests (see below) |
 

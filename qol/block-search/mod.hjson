@@ -1,0 +1,10 @@
+name: "block-search"
+displayName: "Block Search"
+author: "palle00"
+description: "A search box above the build menu: type part of a block's name to find it in any tab. Enter picks the first match, Escape clears the search."
+version: "1.0.0"
+main: "eclipseqol.blocksearch.BlockSearchMod"
+minGameVersion: "160"
+java: true
+hidden: true
+softDependencies: ["eclipse"]

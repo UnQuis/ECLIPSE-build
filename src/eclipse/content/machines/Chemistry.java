@@ -6,6 +6,7 @@ import arc.math.*;
 import arc.struct.*;
 import arc.util.*;
 import eclipse.content.augments.*;
+import eclipse.qol.production.*;
 import eclipse.ui.*;
 import mindustry.entities.*;
 import mindustry.gen.*;
@@ -87,6 +88,19 @@ public class Chemistry{
 
         /** The reaction can't run: its catalyst isn't in the machine. */
         boolean catalystMissing();
+    }
+
+    /** A missing catalyst, or pressure still building up: sets the status and returns true (see {@link MachineStatus.Explained}). */
+    public static boolean processShort(Build c, MachineStatus.Status s){
+        if(c.catalystMissing()){
+            s.set(MachineStatus.Kind.noCatalyst, c.catalyst(), 0f);
+            return true;
+        }
+        if(c.pressure() < c.pressureNeeded()){
+            s.set(MachineStatus.Kind.pressurizing, null, c.pressure() / c.pressureNeeded());
+            return true;
+        }
+        return false;
     }
 
     /** Pressure after one update: built up with power while the machine wants to run, otherwise lost. */

@@ -10,6 +10,8 @@ import eclipse.content.logistics.flowmeter.*;
 import eclipse.content.machines.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
 import eclipse.logic.*;
+import eclipse.qol.common.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.entities.abilities.*;

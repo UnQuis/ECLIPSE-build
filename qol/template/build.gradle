@@ -1,0 +1,90 @@
+plugins {
+    id "java"
+}
+
+// The mod's name and version come from mod.hjson.
+def meta = file("mod.hjson").text
+def field = { String key ->
+    def m = meta =~ /(?m)^\s*${key}:\s*"([^"]+)"/
+    if (!m.find()) throw new GradleException("mod.hjson has no '$key'")
+    m.group(1)
+}
+version = field("version")
+def jarName = field("displayName").replace(" ", "")
+
+sourceSets.main.java.srcDirs = ["src"]
+
+repositories {
+    mavenCentral()
+    maven { url = "https://jitpack.io" }
+}
+
+ext {
+    mindustryVersion = project.findProperty("mindustryVersion")
+    arcVersion = project.findProperty("arcVersion")
+}
+
+configurations.all {
+    resolutionStrategy {
+        force "com.github.Anuken.Arc:arc-core:$arcVersion"
+        force "com.github.Anuken.Arc:flabel:$arcVersion"
+        force "com.github.Anuken.Arc:freetype:$arcVersion"
+        force "com.github.Anuken.Arc:g3d:$arcVersion"
+        force "com.github.Anuken.Arc:fx:$arcVersion"
+        force "com.github.Anuken.Arc:arcnet:$arcVersion"
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(["--release", "17"])
+}
+
+dependencies {
+    compileOnly "com.github.Anuken.Mindustry:core:$mindustryVersion"
+}
+
+// Desktop: the classes, mod.hjson and the texts.
+jar {
+    archiveFileName = "${jarName}Desktop.jar"
+    destinationDirectory = layout.buildDirectory.dir("desktop")
+    from files("mod.hjson")
+    from "assets"
+}
+
+// Android only loads classes from classes.dex. D8 comes from the Android SDK (ANDROID_HOME) or -Pd8Jar=...;
+// android.jar likewise, or -PandroidJar=...
+def sdk = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+def newest = { String dir, String name ->
+    sdk ? new File(sdk, dir).listFiles()?.sort()?.reverse()?.collect { new File(it, name) }?.find { it.exists() } : null
+}
+def d8Jar = project.findProperty("d8Jar") ? file(project.findProperty("d8Jar")) : newest("build-tools", "lib/d8.jar")
+def androidJar = project.findProperty("androidJar") ? file(project.findProperty("androidJar")) : newest("platforms", "android.jar")
+
+tasks.register("dex", JavaExec) {
+    dependsOn jar
+    def out = layout.buildDirectory.dir("dex")
+    def input = jar.archiveFile
+    def libs = configurations.compileClasspath
+    inputs.file(input)
+    outputs.dir(out)
+    mainClass = "com.android.tools.r8.D8"
+    classpath = files(d8Jar ?: [])
+    doFirst {
+        if (d8Jar == null || androidJar == null) throw new GradleException("No Android SDK found: set ANDROID_HOME, or pass -Pd8Jar=... and -PandroidJar=...")
+        def dir = out.get().asFile
+        dir.deleteDir()
+        dir.mkdirs()
+        args(["--release", "--min-api", "14", "--lib", androidJar.path] + libs.files.collectMany { ["--classpath", it.path] }
+            + ["--output", dir.path, input.get().asFile.path])
+    }
+}
+
+// The jar to publish: desktop and Android in one.
+tasks.register("dist", Jar) {
+    dependsOn "dex"
+    archiveFileName = "${jarName}.jar"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+    from(zipTree(jar.archiveFile))
+    from(layout.buildDirectory.dir("dex"))
+}

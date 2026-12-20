@@ -4,6 +4,7 @@ import arc.*;
 import arc.util.*;
 import arc.util.io.*;
 import eclipse.content.augments.*;
+import eclipse.qol.production.*;
 import mindustry.gen.*;
 import mindustry.type.*;
 import mindustry.world.blocks.production.*;
@@ -18,7 +19,7 @@ import mindustry.world.meta.*;
  * produces anything, and slowly loses pressure while it is idle.</li>
  * </ul>
  */
-public class ChemicalReactor extends GenericCrafter implements Chemistry.Machine{
+public class ChemicalReactor extends GenericCrafter implements Chemistry.Machine, MachineIO.Extra{
     public static final Stat
         catalystStat = new Stat("eclipse-catalyst", StatCat.crafting),
         pressureStat = new Stat("eclipse-pressure", StatCat.crafting);
@@ -85,7 +86,20 @@ public class ChemicalReactor extends GenericCrafter implements Chemistry.Machine
         if(usesCatalyst()) addBar("eclipse-catalyst", Chemistry::catalystBar);
     }
 
-    public class ReactorBuild extends GenericCrafterBuild implements Chemistry.Build{
+    @Override
+    public void addTo(MachineIO io){
+        if(catalyst == null) return;
+        io.catalyst = catalyst;
+        io.catalystCrafts = craftsPerCatalyst;
+        io.spentCatalyst = spentCatalyst;
+    }
+
+    public class ReactorBuild extends GenericCrafterBuild implements Chemistry.Build, MachineStatus.Explained{
+        @Override
+        public boolean processShort(MachineStatus.Status s){
+            return Chemistry.processShort(this, s);
+        }
+
         public float pressure;
         public int catalystUses;
 

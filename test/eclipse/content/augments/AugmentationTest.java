@@ -9,6 +9,7 @@ import eclipse.content.machines.advancedmoduleassembler.*;
 import eclipse.content.machines.assembler.*;
 import eclipse.content.machines.fissionreactor.*;
 import eclipse.content.machines.gearpress.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.test.*;
 import mindustry.content.*;

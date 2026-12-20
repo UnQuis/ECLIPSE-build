@@ -4,6 +4,7 @@ import arc.func.*;
 import eclipse.content.augments.AugmentModule.*;
 import eclipse.content.machines.*;
 import eclipse.content.materials.acids.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import java.util.*;
 import mindustry.*;

@@ -12,6 +12,8 @@ import arc.util.*;
 import eclipse.*;
 import eclipse.content.augments.*;
 import eclipse.content.machines.*;
+import eclipse.qol.common.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.content.*;
 import mindustry.ctype.*;
@@ -174,7 +176,7 @@ public class EclipseWiki extends BaseDialog{
         arrange();
         keyDown(this::keyPressed);
         shown(() -> {
-            if(narrow != isNarrow()) arrange();
+            if(narrow != QolWidgets.narrow()) arrange();
             sidebar.buildList();
             if(current == null){
                 open(browse, null, false);
@@ -185,13 +187,9 @@ public class EclipseWiki extends BaseDialog{
     }
 
     /** A screen too narrow for the sidebar next to a page: a phone held upright. */
-    static boolean isNarrow(){
-        return Core.graphics.getWidth() / Scl.scl(1f) < 760f;
-    }
-
     /** The top bar, then the sidebar and the page side by side, or on a narrow screen the page alone. */
     void arrange(){
-        narrow = isNarrow();
+        narrow = QolWidgets.narrow();
         topBar();
         bottomNav();
         cont.clear();

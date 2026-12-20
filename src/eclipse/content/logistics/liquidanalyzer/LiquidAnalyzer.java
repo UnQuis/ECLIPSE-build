@@ -5,7 +5,7 @@ import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.*;
 import arc.util.*;
-import eclipse.systems.*;
+import eclipse.qol.common.*;
 import mindustry.ctype.*;
 import mindustry.gen.*;
 import mindustry.logic.*;
