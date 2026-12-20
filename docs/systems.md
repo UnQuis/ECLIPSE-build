@@ -6,7 +6,8 @@ The systems content plugs into: corrosion, milestones, production statistics, ma
 information, the crash log, and ECLIPSE's changes to vanilla content. Most register their event listeners in the mod's
 constructor (`EclipseMod`).
 
-**Code** `src/eclipse/systems/`, plus `VanillaCosts` and `EclipsePal` in `src/eclipse/setup/`
+**Code** `src/eclipse/systems/`, plus `VanillaCosts` and `EclipsePal` in `src/eclipse/setup/`; production statistics and
+machine status in `src/eclipse/qol/production/`
 
 **On this page:** [How the numbers flow](#how-the-numbers-flow) · [Corrosion](#corrosion) · [Milestones](#milestones) ·
 [Production statistics](#production-statistics) · [Machine status](#machine-status) · [Shield grants](#shield-grants) ·
@@ -31,6 +32,12 @@ flowchart LR
 
 Every number the player sees about production starts at `MachineIO.jobs(block)`, so a new machine shows up everywhere
 once `MachineIO` can read it (see [Machines](machines.md#what-a-machine-makes-and-uses)).
+
+All of this except `MaterialUse` is in `src/eclipse/qol/production/`, because it is also published as the Production
+Panel mod ([qol/README.md](../qol/README.md)). That code only knows the game: ECLIPSE plugs in from outside. Universal
+machines list their jobs (`MachineIO.Jobs`), their buildings say which one they run and their own reasons for stopping
+(`MachineIO.Working`, `MachineStatus.Explained`), and `EclipseMod` sets the rest: `RecipeTree.usable` (Erekir-only
+recipes, minerals that can't be mined here), the status bar's blocks and setting, and the panel's links to the Codex.
 
 ## Corrosion
 
@@ -88,7 +95,7 @@ chime (`assets/sounds/milestone.ogg`).
 
 | Class | Answers |
 |---|---|
-| `Rates` | Items and liquids per second one machine makes and uses. `Rates.of(building, in, out)` is a running building's actual rate (speed, overclock, power and modules included); `Rates.base(block, recipe, in, out)` is a block's base rate for a recipe, used while placing it. |
+| `Rates` | Items and liquids per second one machine makes and uses. `Rates.of(building, in, out)` is a running building's actual rate (speed, overclock, power and modules included); `Rates.base(block, job, in, out)` is a block's base rate for a job, used while placing it. |
 | `ProductionStats` | The production panel's data. Twice a second, on every client, it samples the player's team in one pass over its buildings: per item and liquid, how much is made and used per second, a minute of history (120 samples) and totals since the world loaded; power made, used and stored, by block; the part of what is made that recipes recover from wastes and spent catalysts; and the stopped machines grouped by block and reason. |
 | `RecipeTree` | The whole production chain of an item down to raw materials, for a target rate: `RecipeTree.plan(item, perSecond)`. Machines run at base speed. |
 | `MaterialUse` | Whether a block makes or uses one material, ammo included. |
@@ -98,7 +105,7 @@ available here makes. So graphite is raw on Erekir (graphitic walls) but made fr
 
 ## Machine status
 
-`MachineStatus.of(building)` says why an ECLIPSE crafter isn't working, in words; see
+`MachineStatus.of(building)` says why a crafter isn't working, in words; see
 [Machines](machines.md#why-a-machine-stopped) for the order it checks. `StallOverlay` marks every stopped machine on the
 map: K on desktop, or the Show/Hide button in the production panel on every platform.
 

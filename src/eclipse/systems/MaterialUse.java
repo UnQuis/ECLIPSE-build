@@ -1,6 +1,7 @@
 package eclipse.systems;
 
 import eclipse.content.augments.*;
+import eclipse.qol.production.*;
 import mindustry.ctype.*;
 import mindustry.type.*;
 import mindustry.world.*;

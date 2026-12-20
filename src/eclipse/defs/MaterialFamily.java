@@ -27,7 +27,7 @@ public abstract class MaterialFamily extends ContentFamily{
 
     /**
      * Declares an ore mineral and the metal it refines into (see {@link Minerals} and docs/ores-and-minerals.md). Every
-     * ore must drop a mineral, never the metal; test.ps1 fails on an ore that drops a metal without one. The Stamp Mill
+     * ore must drop a mineral, never the metal; the tests (MineralsTest) fail on an ore that drops a metal without one. The Stamp Mill
      * and Ore Crusher get a recipe for it by themselves (two minerals into two metal); advanced refining is written as
      * recipes in the machines. Call in {@link #create()}, after making the items.
      */

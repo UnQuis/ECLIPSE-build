@@ -132,3 +132,47 @@ tasks.register("runClient", JavaExec) {
     environment "MINDUSTRY_DATA_DIR", runDir.absolutePath
     environment "DEVELOPMENT", "true"
 }
+
+// --- Tests (see TESTING.md) ---
+
+sourceSets.test.java.srcDirs = ["test"]
+
+dependencies {
+    // compiled against the same API as the mod, run on the real game jar (which also holds the game's assets)
+    testCompileOnly "com.github.Anuken.Mindustry:core:$mindustryVersion"
+    testRuntimeOnly files(clientFile)
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named("test") {
+    dependsOn downloadClient
+    useJUnitPlatform()
+    maxHeapSize = "2g"
+    testLogging {
+        events "failed", "skipped"
+        exceptionFormat "full"
+    }
+}
+
+// Developer tools that run the game headless like the tests (test/eclipse/tools)
+tasks.register("showcaseMap", JavaExec) {
+    group = "eclipse tools"
+    description = "Regenerate the ECLIPSE Showcase map shipped in the mod (assets/maps/eclipse-showcase.msav)"
+    dependsOn downloadClient
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = "eclipse.tools.ShowcaseBuilder"
+    args "assets/maps/eclipse-showcase.msav"
+}
+
+tasks.register("contentSheet", JavaExec) {
+    group = "eclipse tools"
+    description = "Draw every ECLIPSE item, liquid, block and unit with its name (steam/eclipse-content.png) and list them (CONTENTS.md)"
+    dependsOn downloadClient
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = "eclipse.tools.ContentSheet"
+    args "build-gen/stage/sprites", "assets/bundles/bundle.properties", "steam/eclipse-content.png", "CONTENTS.md"
+    jvmArgs "-Djava.awt.headless=true"
+    doFirst { mkdir "steam" }
+}

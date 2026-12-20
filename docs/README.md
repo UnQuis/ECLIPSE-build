@@ -23,6 +23,7 @@ production panel and logic without being registered anywhere.
 | | Page | Covers |
 |:-:|---|---|
 | ![](../src/eclipse/content/materials/copper/copper-gear.png) | **[Adding content](adding-content.md)** | How one folder becomes a block, a material or a unit, research and menu order, and the checklist for anything new |
+| ![](../src/eclipse/content/materials/electronics/sensor.png) | **[Testing](../TESTING.md)** | Running the tests, where a new test goes and how to write one |
 
 ## Content
 
@@ -42,6 +43,7 @@ production panel and logic without being registered anywhere.
 |:-:|---|---|
 | ![](../src/eclipse/content/materials/acids/sulfuric-acid.png) | **[Game systems](systems.md)** | Corrosion, milestones, production statistics, machine status, shield grants, the crash log |
 | ![](../src/eclipse/content/materials/electronics/microchip.png) | **[Logic](logic.md)** | The `esensor`, `econtrol` and `recipe` instructions, and how to add a field |
+| ![](../src/eclipse/content/materials/electronics/transistor.png) | **[QOL mods](../qol/README.md)** | The features also published as mods of their own, how ECLIPSE plugs into them, and making a release |
 | ![](../src/eclipse/content/materials/electronics/control-unit.png) | **[Interface](ui.md)** | Every screen and HUD element, settings, keys, styles, and hooking into the game's UI safely |
 | ![](../src/eclipse/content/materials/electronics/circuit-board.png) | **[Codex and texts](wiki-and-texts.md)** | Where every text lives, bundle keys, page markup and the guide files |
 | ![](../src/eclipse/content/materials/aetherite/aetherite.png) | **[Sprites and sounds](sprites-and-sounds.md)** | Sprite names and layers, the pixel art tool, review sheets, sounds |

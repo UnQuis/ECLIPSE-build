@@ -1,0 +1,10 @@
+name: "line-upgrader"
+displayName: "Line Upgrader"
+author: "palle00"
+description: "Hold Alt with a better belt, conduit or wall selected and click an existing line: the whole connected section is queued for upgrading, after a block count and a cost check."
+version: "1.0.0"
+main: "eclipseqol.lineupgrader.LineUpgraderMod"
+minGameVersion: "160"
+java: true
+hidden: true
+softDependencies: ["eclipse"]

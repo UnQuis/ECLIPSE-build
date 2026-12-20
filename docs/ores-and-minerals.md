@@ -136,7 +136,7 @@ Mistakes stop the game at startup, naming the content:
 | Units that mined the metal mine the mineral | `Minerals.finish()` |
 | The Codex's "Mined as a mineral" note on the mineral's and the metal's pages | `WikiTexts.mineralFacts` |
 | Codex recipe tabs, the chain calculator, the production panel, logic, search | read from the recipes |
-| Its lines in the translation blueprint | `test.ps1` |
+| Its lines in the translation blueprint | `TranslationsTest` |
 
 A chemistry-only mineral gets everything but the two recipes. When a metal already has a crushable mineral, the
 generated recipes of the ones declared after it are named by the mineral. The first keeps the metal's name, so adding
@@ -187,8 +187,9 @@ Rules for new refining recipes:
 - **Name recipes by the mineral** (`.named(chalcocite)`) when the product is ambiguous in that machine.
 - **Mark the top route** of a metal with `.milestone("refinery")`.
 - **New solutions and crystals** go in the menu next to the other refining intermediates (`OreProcessing.menu`). One
-  whose only job is the next step goes in the `material uses` test's list of intermediates.
-- Add the route to the `refining routes` test in `ChemistryTests`, which multiplies the yield through the real recipes.
+  whose only job is the next step goes in the `intermediates` list of `ContentRulesTest`.
+- Add the route to `eachRefiningRouteGivesItsMetalPerOre` in `MineralsTest`, which multiplies the yield through the real
+  recipes.
 
 ## The first minute
 
@@ -232,16 +233,16 @@ Minerals.add(zincblende, zinc);              //or add(m, metal, perTwo), chemist
 
 ## Tests
 
-All in `test.ps1` (`ChemistryTests`, `LateMineralMod`):
+All in `MineralsTest` (`test/eclipse/setup`); the stand-in dependent mod is `TestGame.DependentMod`:
 
 | Check | Fails when |
 |---|---|
-| `metals are mined as minerals, by drills and units` | An ore drops something that is neither a declared mineral nor `minedAsIs`, or a crushable mineral lacks its Stamp Mill or Ore Crusher recipe (or a chemistry-only one has one). |
-| `mineral registry rejects mistakes` | A duplicate, a mixed-up pair or a yield of 0 is accepted; the Codex facts are missing or wrong. |
-| `no recipe makes a mineral, so refining can't loop` | Any machine, any mod, outputs a declared mineral. |
-| `a dependent mod's mineral gets the generated recipes, drops and mining` | A stand-in mod's mineral, declared after ECLIPSE's `loadContent`, misses its recipes, its drop rewrite, mining or Codex facts; its second copper mineral renames chalcocite's recipe; or a declaration after the event is accepted. |
-| `the first refinery can be built on every planet` | The Stamp Mill costs anything, needs research, is hidden on a planet, doesn't take from the core, or a vanilla metal's mineral can't be refined by it; or a mill against a core with chalcocite makes no copper. |
-| `refining routes: metal per mined ore` | A route's yield, multiplied through the real recipes, isn't what it should be. |
+| `everyOreDropsAMineralOrSomethingMinedAsItIs`, `crushableMineralsHaveCrushingRecipesAndChemistryOnlyOnesDoNot` | An ore drops something that is neither a declared mineral nor `minedAsIs`, or a crushable mineral lacks its Stamp Mill or Ore Crusher recipe (or a chemistry-only one has one). |
+| `theRegistryRefusesMistakesAndARefusedOneChangesNothing`, `theCodexExplainsMineralsAndTheirMetals` | A duplicate, a mixed-up pair or a yield of 0 is accepted; the Codex facts are missing or wrong. |
+| `noMachineMakesAMineral` | Any machine, any mod, outputs a declared mineral. |
+| `aDependentModsMineralsGetTheGeneratedRecipesDropsAndMining` | A stand-in mod's mineral, declared after ECLIPSE's `loadContent`, misses its recipes, its drop rewrite, mining or Codex facts; its second copper mineral renames chalcocite's recipe; or a declaration after the event is accepted. |
+| `aGameCanStartRefiningFromAnEmptyCoreOnEveryPlanet` | The Stamp Mill costs anything, needs research, is hidden on a planet, doesn't take from the core, or a vanilla metal's mineral can't be refined by it; or a mill against a core with chalcocite makes no copper. |
+| `eachRefiningRouteGivesItsMetalPerOre` | A route's yield, multiplied through the real recipes, isn't what it should be. |
 
 ## Checklist
 
@@ -250,10 +251,10 @@ All in `test.ps1` (`ChemistryTests`, `LateMineralMod`):
 - [ ] `vein(...)` if it should form on generated maps.
 - [ ] Texts for all three, sprites for the metal and the mineral, ore overlays.
 - [ ] At least two uses for the metal.
-- [ ] Optional: refining recipes beyond 1:1, each route in the `refining routes` test, the top one marked
+- [ ] Optional: refining recipes beyond 1:1, each route in `eachRefiningRouteGivesItsMetalPerOre`, the top one marked
   `.milestone("refinery")`.
 - [ ] The Ores and Metals guide mentions it, if players should know where it comes from.
-- [ ] `test.ps1` passes.
+- [ ] The tests pass: `gradlew test` (see [Testing](../TESTING.md)).
 
 ---
 

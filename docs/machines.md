@@ -273,8 +273,9 @@ Acids and other corrosive liquids eat ordinary liquid blocks; see [Game systems]
 
 `MachineIO.jobs(block)` is the one answer to "what does this block take and make": one job per recipe of a universal
 machine, the fixed one of any other crafter or generator, none for other blocks. The production panel, recipe chains,
-the Codex's recipe cards and build examples, placement hints and module compatibility all read it. A new kind of crafter
-only needs teaching to `MachineIO.read`.
+the Codex's recipe cards and build examples, placement hints and module compatibility all read it. A universal machine
+lists its own jobs (`RecipeCrafter.jobs`, from `MachineIO.Jobs`), and `Recipe.of(job)` gives a job's recipe back. A new
+kind of fixed crafter only needs teaching to `MachineIO.read`.
 
 ## Why a machine stopped
 
@@ -296,6 +297,9 @@ flowchart TD
 Two more lines never stop a machine: "Venting …" (a toxic gas leaks because nothing takes it) and "This recipe
 moved to …". A working machine with a filter shows how many crafts it has left. The same status feeds the stall marks,
 the production panel and the logic `status` field. The Machine status line setting hides the bar.
+
+The general checks are in `MachineStatus`; what only universal machines have (no recipe, its outputs, heat, tier power,
+venting) is in `RecipeBuild.blocked` and `processShort`, and the catalyst and pressure checks in `Chemistry.processShort`.
 
 ## Animations
 

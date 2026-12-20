@@ -54,7 +54,7 @@ Keys are desktop only; on phones every screen is reached through the pause menu 
 | Pause menu | `PauseMenu` | ✓ | | Resume, then Settings, Codex, production panel, stall marks, Save/Load, Planet/Research, Host and Quit. Vanilla buttons it doesn't draw (and other mods') are kept, small, at the bottom left. Phones, the editor and map playtests keep the game's pause menu, with a Codex button added. |
 | Settings | `EclipseSettings`, `EclipseSettingsDialog` | ✓ | ✓ | See [Settings](#settings). |
 | Codex | `EclipseWiki`, the `Wiki*` classes, `GuideChapters`, `ChainGraph`, `LayoutGen`, `BuildLayout`, `BuildDiagram` | ✓ | ✓ | See [The Codex](#the-codex). |
-| Production panel | `ProductionDialog`, `ProductionOverview`, `ProductionChains`, `ProductionPower`, `ProductionGraphs` | ✓ | ✓ | Overview, Resources, Chains and Power tabs, all from `ProductionStats`, refreshed once a second. Chains: pick a material, then its chain's totals, the machines it needs against those built, and the flow to drag around. |
+| Production panel | `ProductionDialog`, `ProductionOverview`, `ProductionChains`, `ProductionPower`, `ProductionGraphs` (in `qol/production`) | ✓ | ✓ | Overview, Resources, Chains and Power tabs, all from `ProductionStats`, refreshed once a second. Chains: pick a material, then its chain's totals, the machines it needs against those built, and the flow to drag around. |
 | Deployment intro | `DeploymentIntro` | ✓ | ✓ | About 7 s, instead of the game's core landing, when a new game starts (not PvP, not a loaded save). |
 | Welcome | `WelcomeHint` | ✓ | ✓ | Once per install, a few seconds into the first game: where the Codex is, the keys, a button to Getting Started. |
 
@@ -63,12 +63,12 @@ Keys are desktop only; on phones every screen is reached through the pause menu 
 | Element | Class | Desktop | Phone | Notes |
 |---|---|:-:|:-:|---|
 | Core item list | `CompactCoreDisplay` | ✓ | ✓ | Replaces the game's; lists only vanilla items and ECLIPSE items in some building cost. |
-| Stall marks | `StallOverlay` | ✓ | ✓ | A frame coloured by the reason, and the missing item's icon, on every stopped machine. |
-| Placement hints | `PlacementHints` | ✓ | | Liquid output arrows, the heat a heater delivers, how many suppliers keep a machine fed. |
+| Stall marks | `StallOverlay` (in `qol/production`) | ✓ | ✓ | A frame coloured by the reason, and the missing item's icon, on every stopped machine. |
+| Placement hints | `PlacementHints` (in `qol/production`), `LiquidArrows` | ✓ | | The heat a heater delivers, how many suppliers keep a machine fed; liquid output arrows. |
 | Block search | `BlockSearch` | ✓ | ✓ | A search box over the build menu's grid. |
 | Live map | `LiveMap` | ✓ | ✓ | Zoomed far in, the map screen fades into the live game with scanlines. Pinch zoom on phones. |
 | Block menus | `BlockMenu` | ✓ | ✓ | Keeps ECLIPSE block menus on screen and above the HUD. See [Logistics](logistics.md#block-menus). |
-| Small screens | `FitDialog` | ✓ | ✓ | Scales a full-screen dialog down when the screen is too small for it, never below half size. On the Codex, production panel, settings, welcome and What's New dialogs. |
+| Small screens | `FitDialog` (in `qol/common`) | ✓ | ✓ | Scales a full-screen dialog down when the screen is too small for it, never below half size. On the Codex, production panel, settings, welcome and What's New dialogs. |
 
 ## The Codex
 
@@ -99,7 +99,7 @@ flowchart LR
     LG --> BL["BuildLayout<br/>blocks on a tile grid"]
     BL --> BD["BuildDiagram<br/>animated picture"]
     BL --> BT["Build this<br/>schematic on the cursor"]
-    BL --> TS["test.ps1<br/>builds it, checks the rate"]
+    BL --> TS["CodexTest<br/>builds it, checks the rate"]
 ```
 
 `LayoutGen` makes a minimal setup per recipe (one machine, each input on its own belt or pipe, heaters facing it, a
@@ -172,6 +172,7 @@ They are only registered on desktop; on phones the fields stay `null`. Show a ke
 | `EclipseStyles` | Every colour the screens use, and the frames and button styles built from them. UI code imports it statically (`import static eclipse.ui.EclipseStyles.*;`). |
 | `EclipseWidgets` | Widgets the Codex and the production panel share: tags, headings, callouts, a chain's summary line. |
 | `Numbers` | How numbers are written, so a rate reads the same in the Codex, the build examples and the production panel. |
+| `QolStyles`, `QolWidgets`, `QolFonts` | In `qol/common`: the part of the look the QOL mods share with ECLIPSE. `EclipseStyles` and `EclipseWidgets` extend the first two, so ECLIPSE's screens keep importing those; `QolFonts.provider` is `EclipseFonts.provider`, so the shared screens use the sharp text too. |
 | `SizedIcon` | An icon drawn at exactly its cell's size. The game's icons are font glyphs that draw at the font's size whatever size they are given. |
 | `EclipseArt` | The eclipse itself, shared by the main menu, the loading screen and the deployment intro. |
 

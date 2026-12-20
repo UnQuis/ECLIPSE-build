@@ -17,7 +17,7 @@ import mindustry.world.blocks.environment.*;
 
 import static eclipse.ui.EclipseStyles.*;
 import static eclipse.ui.EclipseWidgets.*;
-import static eclipse.ui.Numbers.*;
+import static eclipse.qol.common.Numbers.*;
 
 /** The wiki's own widgets: page text, recipe cards and links with hover cards. The shared ones are in {@link EclipseWidgets}. */
 public class WikiUI{

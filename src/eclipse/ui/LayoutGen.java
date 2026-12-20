@@ -10,6 +10,7 @@ import eclipse.content.machines.electricheater.*;
 import eclipse.content.machines.vacuumfreezer.*;
 import eclipse.content.materials.*;
 import eclipse.content.transport.polymerliquidblocks.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import eclipse.ui.BuildLayout.*;
 import mindustry.content.*;
@@ -18,7 +19,7 @@ import mindustry.world.*;
 import mindustry.world.blocks.distribution.*;
 import mindustry.world.blocks.heat.*;
 
-import static eclipse.ui.Numbers.*;
+import static eclipse.qol.common.Numbers.*;
 
 /**
  * Builds the wiki's build examples from the game's own recipes, so they follow every balance change:
@@ -96,7 +97,8 @@ public class LayoutGen{
     }
 
     static String machineInfo(MachineIO j){
-        String title = j.block.localizedName + (j.recipe != null ? " · " + j.recipe.output().localizedName : "");
+        Recipe r = Recipe.of(j);
+        String title = j.block.localizedName + (r != null ? " · " + r.output().localizedName : "");
         StringBuilder s = new StringBuilder(title);
         String ins = stacks(j.in), outs = stacks(j.out);
         for(LiquidStack l : j.liqIn) ins += (ins.isEmpty() ? "" : " + ") + l.liquid.localizedName;
@@ -104,7 +106,7 @@ public class LayoutGen{
         s.append('\n').append(Core.bundle.format("eclipse-build.info.recipe", ins.isEmpty() ? "-" : ins, outs.isEmpty() ? "-" : outs, value(j.seconds)));
         if(j.heat > 0f) s.append('\n').append(Core.bundle.format("eclipse-build.info.heat", value(j.heat)));
         if(j.powerUse > 0f) s.append('\n').append(Core.bundle.format("eclipse-build.info.power", value(j.powerUse * 60f))
-            + (j.recipe != null ? " (" + Core.bundle.format("eclipse-build.tier", RecipeCrafter.roman(j.recipe.tier)) + ")" : ""));
+            + (r != null ? " (" + Core.bundle.format("eclipse-build.tier", RecipeCrafter.roman(r.tier)) + ")" : ""));
         return s.toString();
     }
 
@@ -182,10 +184,11 @@ public class LayoutGen{
 
         //fixed liquid output sides first (relative to the machine's facing; it faces up here), then belts, then the rest
         Seq<LiquidStack> anySide = new Seq<>();
+        Recipe recipe = Recipe.of(j);
         for(int i = 0; i < j.liqOut.size; i++){
             int dir = j.sides != null && i < j.sides.length ? j.sides[i] : -1;
             if(dir < 0){
-                if(!(j.recipe != null && j.recipe.vents(j.liqOut.get(i).liquid))) anySide.add(j.liqOut.get(i));
+                if(!(recipe != null && recipe.vents(j.liqOut.get(i).liquid))) anySide.add(j.liqOut.get(i));
                 continue;
             }
             Run run = claim(used, b.rotate ? (dir + rotation) % 4 : dir, mid, true, j.liqOut.get(i));
@@ -219,6 +222,7 @@ public class LayoutGen{
     static class Minimal{
         final Block b;
         final MachineIO j;
+        final @Nullable Recipe recipe;
         final int n, mx = margin, my = margin;
         final BuildLayout lay = new BuildLayout();
         final boolean[][] occupied;
@@ -229,7 +233,8 @@ public class LayoutGen{
             this.j = j;
             n = b.size;
             lay.title = Core.bundle.get("eclipse-build.minimal");
-            lay.recipe = j.recipe;
+            recipe = Recipe.of(j);
+            lay.recipe = recipe;
             lay.w = lay.h = n + margin * 2;
             occupied = new boolean[lay.w][lay.h];
         }
@@ -250,7 +255,7 @@ public class LayoutGen{
             int toward = (run.side + 2) % 4, dir = run.out ? run.side : toward;
             boolean items = run.liquid == null;
             float itemRate = items ? (run.out ? total(j.out, j.seconds) : 1f / cycleInterval(j)) : 0f;
-            Block block = items ? belt(j.recipe, itemRate) : pipe(run.liquid);
+            Block block = items ? belt(recipe, itemRate) : pipe(run.liquid);
             String carries = items ? (run.out ? rates(j.out, j.seconds, 1f) : rates(j.in, j.seconds, 1f) + (j.catalyst != null ? ", " + j.catalyst.localizedName : ""))
                 : run.liquid.localizedName + " " + rate(run.liquidPerSecond);
             for(int d = 1; d <= margin; d++){
@@ -349,7 +354,7 @@ public class LayoutGen{
             lay.steps.add(Core.bundle.format("eclipse-build.step.machine", b.localizedName, heat).trim());
             if(power > 0f){
                 lay.steps.add(Core.bundle.format("eclipse-build.step.power", value(power))
-                    + (j.recipe != null ? " " + Core.bundle.format("eclipse-build.step.tier", RecipeCrafter.roman(j.recipe.tier)) : ""));
+                    + (recipe != null ? " " + Core.bundle.format("eclipse-build.step.tier", RecipeCrafter.roman(recipe.tier)) : ""));
             }else{
                 lay.steps.add(Core.bundle.get("eclipse-build.step.nopower"));
             }

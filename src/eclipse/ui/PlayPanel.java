@@ -9,6 +9,7 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import arc.util.noise.*;
+import eclipse.qol.production.*;
 import mindustry.content.*;
 import mindustry.game.Saves.*;
 import mindustry.gen.*;

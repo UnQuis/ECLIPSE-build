@@ -3,6 +3,7 @@ package eclipse.content.machines.geothermalheattap;
 import arc.*;
 import arc.math.*;
 import arc.util.*;
+import eclipse.qol.production.*;
 import mindustry.game.*;
 import mindustry.world.*;
 import mindustry.world.blocks.heat.*;
@@ -13,7 +14,7 @@ import mindustry.world.meta.*;
  * {@link #heatOutput} times the floor's summed heat attribute (hot rock, magma rock), like the vanilla thermal
  * generator but feeding the heat network instead of power.
  */
-public class GeothermalHeater extends HeatProducer{
+public class GeothermalHeater extends HeatProducer implements PlacementHints.PlacedHeat{
     public Attribute attribute = Attribute.heat;
 
     public GeothermalHeater(String name){
@@ -52,5 +53,10 @@ public class GeothermalHeater extends HeatProducer{
             heat = Mathf.approachDelta(heat, enabled ? heatOutput * attrSum : 0f, warmupRate);
             totalProgress += Mathf.clamp(heat / heatOutput) * Time.delta;
         }
+    }
+
+    @Override
+    public float heatAt(int tx, int ty){
+        return sumAttribute(attribute, tx, ty) * heatOutput;
     }
 }

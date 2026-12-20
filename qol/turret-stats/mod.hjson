@@ -1,0 +1,10 @@
+name: "turret-stats"
+displayName: "Turret Stats"
+author: "palle00"
+description: "Damage per second, kills and total damage in every turret's info panel, vanilla and modded."
+version: "1.0.0"
+main: "eclipseqol.turretstats.TurretStatsMod"
+minGameVersion: "160"
+java: true
+hidden: true
+softDependencies: ["eclipse"]

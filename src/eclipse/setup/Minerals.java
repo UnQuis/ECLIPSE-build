@@ -20,7 +20,7 @@ import static mindustry.Vars.*;
  * From the registry: the Stamp Mill and Ore Crusher make one recipe per crushable mineral; ores that drop a declared
  * metal drop its mineral instead; units that mined the metal mine the mineral. No recipe turns a metal back into its
  * mineral, so refining can't loop. Ores may also drop what holds no metal ({@link #minedAsIs}: sand, coal, scrap,
- * graphite, aetherite); anything else an ore drops is a metal without a mineral, which test.ps1 fails on.
+ * graphite, aetherite); anything else an ore drops is a metal without a mineral, which the tests (MineralsTest) fail on.
  */
 public class Minerals{
     /** Each mineral's metal, the minerals in the order declared, and what crushing two of each gives (0: chemistry only). */

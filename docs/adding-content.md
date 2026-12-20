@@ -22,7 +22,7 @@ flowchart LR
     L --> T["Texts<br/>name, description, Codex"]
     C --> R["Tech tree<br/>researchAfter()"]
     C --> M["Build menu<br/>menuAfter()"]
-    R --> X["test.ps1<br/>checks it all"]
+    R --> X["gradlew test<br/>checks it all"]
     M --> X
     T --> X
 ```
@@ -163,10 +163,10 @@ For anything new:
 - [ ] A `Machine` has a `kind`.
 - [ ] A building with a tap menu uses `BlockMenu` (see [Logistics](logistics.md#block-menus)).
 - [ ] A building that saves state raises `version()` for new fields and reads them only for newer revisions.
-- [ ] `test.ps1` passes.
+- [ ] The tests pass: `gradlew test` (see [Testing](../TESTING.md)).
 
-`test.ps1` fails for content without a name, description or Codex page, a building without a tech tree or menu place,
-and any missing sprite.
+The tests fail for content without a name, description or Codex page, a building without a tech tree or menu place,
+and any missing sprite (`ContentRulesTest`, `AssetsTest`, `CodexTest`).
 
 ---
 

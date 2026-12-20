@@ -17,6 +17,7 @@ import eclipse.content.support.worldengine.*;
 import eclipse.content.support.worldengine.WorldEngine.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
 import eclipse.content.turrets.orbitalweaponsplatform.OrbitalPlatform.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.gen.*;
@@ -308,7 +309,7 @@ public class EclipseLogic{
             case time -> out.setnum(s.io.seconds);
             case amount -> out.setnum(s.amount);
             case power -> out.setnum(s.io.powerUse * 60f);
-            case tier -> out.setnum(s.io.tier());
+            case tier -> out.setnum(s.io.tier);
             case inputs -> out.setnum(all);
             case inputAmount -> out.setnum(index < items ? s.io.in.get(index).amount : s.io.liqIn.get(index - items).amount * 60f * s.io.seconds);
         }

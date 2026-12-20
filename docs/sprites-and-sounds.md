@@ -13,7 +13,7 @@ Where sprites go and what each layer does, the pixel art source files, the revie
 ## Where sprites go
 
 A content's sprites sit next to its definition file, named after the content. `build.ps1` copies them into the mod,
-and `test.ps1` fails on any sprite the content asks for that isn't there.
+and the tests (`AssetsTest`) fail on any sprite the content asks for that isn't there.
 
 | File | Use |
 |---|---|

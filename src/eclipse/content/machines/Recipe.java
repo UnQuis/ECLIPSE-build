@@ -6,6 +6,7 @@ import eclipse.content.augments.*;
 import eclipse.content.materials.*;
 import eclipse.content.materials.acids.*;
 import eclipse.content.materials.nitrogenchemistry.*;
+import eclipse.qol.production.*;
 import mindustry.content.*;
 import mindustry.ctype.*;
 import mindustry.type.*;
@@ -17,6 +18,11 @@ import static mindustry.Vars.*;
  * liquids, heat, heat output, catalyst, filter, pressure and output sides, set with the builder methods.
  */
 public class Recipe{
+    /** The recipe a universal machine's job was read from ({@link RecipeCrafter#jobs}), or null for a fixed crafter's job. */
+    public static @Nullable Recipe of(MachineIO job){
+        return job.recipe instanceof Recipe r ? r : null;
+    }
+
     public final int tier;
     /** Ticks per craft at overclock 0. */
     public final float time;

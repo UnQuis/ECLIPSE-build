@@ -10,6 +10,8 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import eclipse.*;
+import eclipse.qol.common.*;
+import eclipse.qol.production.*;
 import mindustry.gen.*;
 import mindustry.ui.dialogs.*;
 
@@ -78,7 +80,7 @@ public class PauseMenu{
                 for(TextButton b : extras){
                     if(b instanceof CheckBox) continue;
                     String text = b.getText().toString();
-                    f.add(row(icon(is(text, "abandon") ? "abandon" : "more"), text, b::fireClick)).height(40f).padRight(10f);
+                    f.add(row(icon(QolWidgets.isText(text, "abandon") ? "abandon" : "more"), text, b::fireClick)).height(40f).padRight(10f);
                 }
                 for(TextButton b : extras) if(b instanceof CheckBox) f.add(b).height(40f).padRight(10f);
                 f.add().growX();
@@ -102,9 +104,9 @@ public class PauseMenu{
         for(Element e : group.getChildren()){
             if(e instanceof TextButton b){
                 String text = b.getText().toString();
-                if(is(text, "quit") || is(text, "save.quit")) quit = b;
+                if(QolWidgets.isText(text, "quit") || QolWidgets.isText(text, "save.quit")) quit = b;
                 boolean ours = false;
-                for(String k : replaced) if(is(text, k)) ours = true;
+                for(String k : replaced) if(QolWidgets.isText(text, k)) ours = true;
                 if(!ours) extras.add(b);
             }else if(e instanceof Group g){
                 TextButton inner = collect(g, extras);
@@ -112,10 +114,6 @@ public class PauseMenu{
             }
         }
         return quit;
-    }
-
-    static boolean is(String text, String key){
-        return Core.bundle.has(key) && Core.bundle.get(key).equals(text);
     }
 
     /** Width of a half-width tile in the 560-wide column (two per row, 10 apart). */
@@ -303,22 +301,7 @@ public class PauseMenu{
 
     /** Puts the wiki button where "Save & Quit" (or "Quit") was, and moves that button to a new row right below. */
     static void addWikiButton(Table cont){
-        TextButton button = new Table().button("@eclipse-wiki", Icon.book, () -> EclipseWiki.instance.show()).get();
-        button.remove();
-        Cell<?> quitCell = cont.getCells().find(c -> c.get() instanceof TextButton b && (is(b.getText().toString(), "save.quit") || is(b.getText().toString(), "quit")));
-        if(quitCell != null){
-            Element quit = quitCell.get();
-            Cell<?> widest = quitCell;
-            for(Cell<?> c : cont.getCells()) if(c.get() instanceof TextButton && c.minWidth() > widest.minWidth()) widest = c;
-            Cell<?> quitLayout = new Cell<>().set(quitCell);
-            quitCell.setElement(button);
-            if(widest != quitCell) quitCell.set(widest);
-            cont.row();
-            cont.add(quit).set(quitLayout);
-        }else{
-            cont.row();
-            cont.add(button).colspan(2).width(mobile ? 220f : 450f).height(55f).pad(5f);
-        }
+        QolWidgets.addPauseButton(cont, new Table().button("@eclipse-wiki", Icon.book, () -> EclipseWiki.instance.show()).get());
         ui.paused.titleTable.visible = true;
     }
 }
