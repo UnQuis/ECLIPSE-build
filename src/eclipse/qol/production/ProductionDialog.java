@@ -125,7 +125,7 @@ public class ProductionDialog extends BaseDialog{
         bar.label(() -> narrow ? "" : where()).color(dim).left().growX().minWidth(0f).ellipsis(true);
         if(pages != null){
             bar.button(narrow ? "" : Core.bundle.get("eclipse-wiki"), Icon.book, crossLink(), () -> pages.openHome())
-                .height(44f).padLeft(8f).get().getLabelCell().padLeft(narrow ? 0f : 6f);
+                .height(44f).padLeft(8f).with(QolWidgets::oneLine).get().getLabelCell().padLeft(narrow ? 0f : 6f);
         }
         QolWidgets.closeButton(bar, this::hide);
         FitDialog.install(this);
@@ -133,8 +133,8 @@ public class ProductionDialog extends BaseDialog{
         rowOdd = rowStyle(rowB);
         addCloseListener();
         cont.margin(0f);
-        //the tabs scroll sideways when they don't fit (a phone held upright)
-        cont.table(edge(well, steel, 2f, 0), t -> t.pane(Styles.noBarPane, tabsBar).growX().padLeft(10f).get().setScrollingDisabledY(true)).growX().row();
+        //the tabs scroll sideways when they don't fit (a phone held upright); a tall tab below can't squash them
+        cont.table(edge(well, steel, 2f, 0), t -> t.pane(Styles.noBarPane, tabsBar).growX().minHeight(46f).padLeft(10f).get().setScrollingDisabledY(true)).growX().row();
         cont.add(body).grow().pad(14f, narrow ? 10f : 18f, 14f, narrow ? 10f : 18f);
         buildTabs();
         shown(() -> {
@@ -174,7 +174,7 @@ public class ProductionDialog extends BaseDialog{
             tabsBar.button(Core.bundle.get("eclipse-production.tab." + t.name()), tabStyle(), () -> {
                 tab = t;
                 rebuild();
-            }).checked(b -> tab == t).height(46f).padRight(2f);
+            }).checked(b -> tab == t).height(46f).padRight(2f).with(QolWidgets::oneLine);
         }
     }
 
@@ -223,6 +223,9 @@ public class ProductionDialog extends BaseDialog{
             case chains -> chains.chainView();
             case power -> powerTab.powerView();
         }
+        //wrapped text learns its height only when laid out, and asks for another layout: settle it now, or each refresh
+        //draws one frame half laid out (a blink)
+        for(int i = 0; i < 4 && needsLayout(); i++) validate();
         lastTab = tab;
         lastSelected = selected;
         if(shownTab != tab || shownSelected != selected) return; //another tab or material starts at the top
@@ -285,7 +288,7 @@ public class ProductionDialog extends BaseDialog{
                 pills.button(Core.bundle.get("eclipse-production.filter." + f.name()), chipStyle(), () -> {
                     filter = f;
                     fillList();
-                }).checked(b -> filter == f).height(34f).padRight(6f);
+                }).checked(b -> filter == f).height(34f).padRight(6f).with(QolWidgets::oneLine);
             }
         }).growX().padBottom(8f).row();
         t.table(head -> {
@@ -388,9 +391,9 @@ public class ProductionDialog extends BaseDialog{
                     if(c.name.startsWith("eclipse-hot-")) QolWidgets.tag(tags, Core.bundle.get("eclipse-wiki.tag.hot"), heat);
                 }).padTop(4f);
             }).growX().left();
-            if(pages != null && pages.has(c)) top.button("@eclipse-production.wiki", Icon.book, Styles.flatt, () -> pages.open(c)).height(44f).padLeft(8f);
+            if(pages != null && pages.has(c)) top.button("@eclipse-production.wiki", Icon.book, Styles.flatt, () -> pages.open(c)).height(44f).padLeft(8f).with(QolWidgets::iconText);
             if(chainButton && c instanceof Item i && !RecipeTree.raw(i) && RecipeTree.sourceOf(i) != null){
-                top.button("@eclipse-production.chain", Icon.tree, Styles.flatt, () -> select(c, Tab.chains)).height(44f).padLeft(4f);
+                top.button("@eclipse-production.chain", Icon.tree, Styles.flatt, () -> select(c, Tab.chains)).height(44f).padLeft(4f).with(QolWidgets::iconText);
             }
         }).growX().padBottom(10f).row();
     }

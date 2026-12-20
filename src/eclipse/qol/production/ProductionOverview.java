@@ -71,6 +71,8 @@ class ProductionOverview{
             return;
         }
         Table rows = new Table().top().left();
+        //icons only on a phone held upright, where the words would push the panel smaller
+        boolean narrow = QolWidgets.narrow();
         int shown = 0;
         for(ProductionStats.Stall s : stalls){
             if(++shown > 14) break;
@@ -83,10 +85,10 @@ class ProductionOverview{
                     txt.add(s.status.text()).color(StallOverlay.color(s.status.kind)).with(QolFonts.crisp(0.85f));
                 }).growX();
                 if(s.status.content != null) r.image(s.status.content.uiIcon).size(26f).padRight(10f);
-                if(pages != null && pages.has(s.block)) r.button("@eclipse-production.why", Icon.book, Styles.flatt,
-                    () -> pages.openStopped(s.block, s.status)).height(38f).padRight(4f);
+                if(pages != null && pages.has(s.block)) r.button(narrow ? "" : "@eclipse-production.why", Icon.book, Styles.flatt,
+                    () -> pages.openStopped(s.block, s.status)).height(38f).padRight(4f).with(QolWidgets::iconText);
                 //a toggle: phones have no K key to hide the marks again
-                r.button(StallOverlay.shown ? "@eclipse-production.hide" : "@eclipse-production.show", StallOverlay.shown ? Icon.eyeOff : Icon.eye, Styles.flatt, () -> {
+                r.button(narrow ? "" : StallOverlay.shown ? "@eclipse-production.hide" : "@eclipse-production.show", StallOverlay.shown ? Icon.eyeOff : Icon.eye, Styles.flatt, () -> {
                     StallOverlay.shown = !StallOverlay.shown;
                     if(!StallOverlay.shown){
                         Core.app.post(dialog::refreshData); //after the click: the rebuild removes this button
@@ -94,7 +96,7 @@ class ProductionOverview{
                     }
                     dialog.hide();
                     ui.showInfoToast(Core.bundle.get(mobile ? "eclipse-production.show.toast.mobile" : "eclipse-production.show.toast"), 4f);
-                }).height(38f);
+                }).height(38f).with(QolWidgets::iconText);
             }).growX().padBottom(4f).row();
         }
         if(stalls.size > 14) rows.add(Core.bundle.format("eclipse-production.attention.more", stalls.size - 14)).color(subtle).left().row();

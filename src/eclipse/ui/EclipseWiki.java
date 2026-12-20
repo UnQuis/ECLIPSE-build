@@ -397,7 +397,7 @@ public class EclipseWiki extends BaseDialog{
             Tab tab = tabs.get(i);
             Cell<TextButton> c = tabBar.button(tab.label, tabStyle(), () -> open(current.target, tab.id, true))
                 .checked(b -> current != null && tab.id.equals(current.tab)).height(46f).padRight(2f);
-            if(!mobile && i < 9) c.tooltip(String.valueOf(i + 1));
+            if(!mobile && i < 9) c.tooltip(Core.bundle.format("eclipse-wiki.tab.key", i + 1));
         }
     }
 
