@@ -8,8 +8,8 @@ related: eclipse-steam-turbine, eclipse-combined-cycle-turbine, eclipse-fission-
 - [accent]Biofuel Engine[] (150/s): biofuel from fermented biomass, or diesel from the Distillation Column.
 - [accent]Solar Farm[] (180/s): no fuel; follows the map's light.
 - [accent]Methane Turbine[] (360/s): methane; pipe its flue gas away.
-- [accent]Steam Turbine[] (700/s each): steam from an Industrial Boiler. A Fission Reactor drives a boiler for 4 turbines (2,800/s), a Breeder Reactor one for 10 (7,000/s).
-- [accent]Combined-Cycle Turbine[] (2,400/s): methane; its exhaust heat drives a boiler and turbine for another 700/s.
+- [accent]Steam Turbine[] (1,400/s each): steam from an Industrial Boiler. A Fission Reactor drives a boiler for 4 turbines (5,600/s), a Breeder Reactor one for 10 (14,000/s).
+- [accent]Combined-Cycle Turbine[] (2,400/s): methane; its exhaust heat drives a boiler and half a turbine for another 700/s.
 - [accent]Fusion Reactor[] (24,000/s): deuterium and lithium; needs power to ignite.
 - [accent]World Engine[] (300,000/s): the endgame project, with a 5,000,000 store, a 15% uplink bonus and an overdrive field.
 

@@ -37,7 +37,7 @@ public class FissionReactor extends Machine{
             health = 1400;
             itemCapacity = 10;
             craftTime = 600f;
-            heatOutput = 40f;
+            heatOutput = 80f; //an Industrial Boiler at 8x: 4 Steam Turbines, 5,600/s
             warmupRate = 0.05f;
             consumeItem(thoriumFuelRod, 1);
             outputItem = new ItemStack(spentFuelRod, 1);

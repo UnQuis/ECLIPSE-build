@@ -23,7 +23,7 @@ public class CombinedCycleTurbineDefinition extends Machine{
         description = "A large gas turbine: more power per methane than the Methane Turbine. Its hot exhaust also gives heat out of the front; put an Industrial Boiler there for even more power. Pipe the flue gas away, or it is vented.";
         kind = Kind.combustion;
         wiki = """
-            Burns methane for 2,400 power/s, twice the Methane Turbine's power per methane. The exhaust is still hot: 10 heat leaves the front (rotate it to aim), enough for an Industrial Boiler and one Steam Turbine, another 700/s. Pipe the flue gas to a scrubber or gas separator, or it is vented.
+            Burns methane for 2,400 power/s, twice the Methane Turbine's power per methane. The exhaust is still hot: 13 heat leaves the front (rotate it to aim). An Industrial Boiler there takes 10 of it, enough to run one Steam Turbine at half speed, another 700/s. Pipe the flue gas to a scrubber or gas separator, or it is vented.
             """;
     }
 
@@ -35,7 +35,7 @@ public class CombinedCycleTurbineDefinition extends Machine{
             health = 1100;
             liquidCapacity = 80f;
             powerProduction = 40f; //2400/s
-            heatOutput = 10f; //drives one Industrial Boiler -> one Steam Turbine (+700/s)
+            heatOutput = 40f / 3f; //a 3x3 Industrial Boiler in front gets 3/4: 10 heat, steam for half a Steam Turbine (+700/s)
             consumeLiquid(methane, 20f / 60f); //120 power per methane: twice the Methane Turbine, beating heater + boiler (70)
             outputLiquid = new LiquidStack(flueGas, 23f / 60f);
             generateEffect = Fx.generatespark;
