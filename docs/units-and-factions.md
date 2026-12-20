@@ -130,6 +130,10 @@ The factions come on top of the map's own waves, which keep running. Their rhyth
 
 Every 6th wave the Swarm and the Dominion arrive together, and every 10th the Tide joins the Swarm.
 
+The Tide's boats are `TideBoatUnit`s: hovering, so they cross water and land, and blocked only by terrain walls; they
+drive over buildings, player walls included. The class is registered with `EntityMapping` (as `eclipse-tide-boat`) in
+`Tide.create()`, so saves and clients know it before any save loads.
+
 ## FactionWaves
 
 `src/eclipse/setup/FactionWaves.java` decides when the factions attack. What happens when a game starts or a save loads:
