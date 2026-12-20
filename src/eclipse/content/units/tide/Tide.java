@@ -91,6 +91,7 @@ public class Tide extends UnitLine{
             disarm = true; //all its damage goes into the building it holds
         }};
 
+        TideBoatUnit.register();
         //the boats: their liquids set up reactions (wet + shock, tarred + fire, freezing) for each other
         skiff = tideBoat("skiff", t -> {
             t.health = 160f;
@@ -226,7 +227,7 @@ public class Tide extends UnitLine{
     /** A Tide boat: a hovering ground unit, so it crosses water and land (slow on land; see {@link AmphibiousAbility}). */
     static UnitType tideBoat(String name, Cons<UnitType> setup){
         UnitType t = new UnitType(name){{
-            constructor = UnitEntity::create;
+            constructor = TideBoatUnit::new;
             hovering = true; //no drowning, no floor effects, and the game's hover path cost: over water and land alike
             canDrown = false;
             omniMovement = false;
