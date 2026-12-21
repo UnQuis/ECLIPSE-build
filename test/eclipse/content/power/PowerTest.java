@@ -4,6 +4,7 @@ import arc.struct.*;
 import arc.util.*;
 import eclipse.content.machines.RecipeCrafter;
 import eclipse.content.machines.biofuelengine.*;
+import eclipse.content.machines.blastfurnace.*;
 import eclipse.content.machines.breederreactor.*;
 import eclipse.content.machines.combinedcycleturbine.*;
 import eclipse.content.machines.electricheater.*;
@@ -194,6 +195,16 @@ class PowerTest{
         Building exchanger = place(HeatExchanger.heatExchanger, 12, 15, 0);
         step(60 * 5);
         assertTrue(((HeatConductorBuild)exchanger).heat > 0f, "no heat passed through");
+    }
+
+    @Test
+    void aHeatExchangerHeatsTheBlastFurnaceItFaces(){
+        world(30, 30);
+        place(Blocks.heatSource, 10, 15, 0);
+        place(HeatExchanger.heatExchanger, 12, 15, 0);
+        Building furnace = place(BlastFurnace.blastFurnace, 15, 15, 0);
+        step(60 * 5);
+        assertTrue(((RecipeCrafter.RecipeBuild)furnace).heat > 0f, "no heat reached the furnace");
     }
 
     @Test

@@ -319,6 +319,8 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine, 
             rotate = true;
             rotateDraw = false;
         }
+        //only heat givers are HeatBlocks: a heat exchanger treats any HeatBlock it touches as a possible loop and keeps its heat from it
+        buildType = usesHeatOut ? HeatOutBuild::new : RecipeBuild::new;
         //liquid handling only for machines that have liquid recipes, so dry machines don't count as chemical plants
         if(recipes.contains(r -> r.liquidInputs.length > 0 || r.liquidOutputs.length > 0)){
             hasLiquids = true;
@@ -415,7 +417,7 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine, 
         if(usesCatalyst) addBar("eclipse-catalyst", Chemistry::catalystBar);
     }
 
-    public class RecipeBuild extends GenericCrafterBuild implements HeatConsumer, HeatBlock, Chemistry.Build, MachineIO.Working, MachineStatus.Explained{
+    public class RecipeBuild extends GenericCrafterBuild implements HeatConsumer, Chemistry.Build, MachineIO.Working, MachineStatus.Explained{
         /** The recipe the player chose (null: none, or automatic on autoSelect machines). */
         public @Nullable Recipe fixed;
         /** The recipe running now: the chosen one, or the one picked automatically. */
@@ -581,16 +583,6 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine, 
         /** The running recipe's filter is in the machine. */
         public boolean filtered(){
             return recipe != null && recipe.filter != null && items.has(recipe.filter);
-        }
-
-        @Override
-        public float heat(){
-            return heatOut;
-        }
-
-        @Override
-        public float heatFrac(){
-            return recipe == null || recipe.heatOut <= 0f ? 0f : heatOut / recipe.heatOut;
         }
 
         @Override
@@ -992,6 +984,19 @@ public class RecipeCrafter extends GenericCrafter implements Chemistry.Machine, 
                 progress = saved;
                 if(wasHeatProducer) heatOut = read.f();
             }
+        }
+    }
+
+    /** The build of machines with {@code heatOut} recipes: gives heat out of its front like a heater. */
+    public class HeatOutBuild extends RecipeBuild implements HeatBlock{
+        @Override
+        public float heat(){
+            return heatOut;
+        }
+
+        @Override
+        public float heatFrac(){
+            return recipe == null || recipe.heatOut <= 0f ? 0f : heatOut / recipe.heatOut;
         }
     }
 }
