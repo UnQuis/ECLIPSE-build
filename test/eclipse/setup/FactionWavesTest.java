@@ -1,16 +1,21 @@
 package eclipse.setup;
 
 import arc.*;
+import arc.func.*;
 import arc.struct.*;
+import arc.util.*;
+import eclipse.*;
 import eclipse.content.units.strikeline.*;
 import eclipse.content.units.swarm.*;
 import eclipse.content.units.tankline.*;
 import eclipse.content.units.tide.*;
 import eclipse.test.*;
 import mindustry.content.*;
+import mindustry.entities.abilities.*;
 import mindustry.game.*;
 import mindustry.game.EventType.*;
 import mindustry.type.*;
+import mindustry.world.*;
 import mindustry.world.blocks.environment.*;
 import org.junit.jupiter.api.*;
 
@@ -71,6 +76,13 @@ class FactionWavesTest{
     }
 
     @Test
+    void theCampaignsLaterScheduleKeepsTheFactionsRhythms(){
+        assertEquals(0, FactionWaves.swarmLater % FactionWaves.swarmSpacing, "the Swarm");
+        assertEquals(0, FactionWaves.dominionLater % FactionWaves.dominionSpacing, "the Dominion");
+        assertEquals(0, FactionWaves.tideLater % FactionWaves.tideSpacing, "the Tide");
+    }
+
+    @Test
     void theFactionsJoinACustomGameOnceAndLeaveTheMapsOwnWavesAlone(){
         world(30, 30);
         Seq<SpawnGroup> mapWaves = Seq.with(new SpawnGroup(UnitTypes.dagger));
@@ -111,6 +123,98 @@ class FactionWavesTest{
         Events.fire(new WorldLoadEndEvent());
         assertTrue(state.rules.spawns.contains(g -> g.type == Swarm.scrabba) && state.rules.spawns.contains(g -> g.type == Tide.lamprey), "Scrabba or the Lamprey didn't join");
         assertFalse(state.rules.spawns.contains(g -> g.type == Swarm.mite), "the other units were added again");
+    }
+
+    /** Lands on a sector as the game does: the world loads, then play starts. */
+    static void startSector(SectorPreset p){
+        world(10, 10);
+        world.loadSector(p.sector);
+        Events.fire(new PlayEvent());
+    }
+
+    /** Serpulo's own sectors that have waves, each loaded in turn. */
+    static void eachWaveSector(Cons<SectorPreset> check){
+        int checked = 0;
+        for(SectorPreset p : content.sectors()){
+            if(p.planet != Planets.serpulo || (p.captureWave <= 0 && p != SectorPresets.frontier)) continue;
+            startSector(p);
+            check.get(p);
+            checked++;
+        }
+        assertTrue(checked > 10, "hardly any sector was checked");
+    }
+
+    /**
+     * How much damage a wave's units of this group take in rounds of 20: health, shields and exoskeleton, times what armour
+     * and the boss status take off.
+     */
+    static float toughness(SpawnGroup g, int wave){
+        int points = g.type.flying ? spawner.countFlyerSpawns() : spawner.countGroundSpawns();
+        float health = g.type.health + g.getShield(wave);
+        for(Ability a : g.type.abilities) if(a instanceof ExoskeletonAbility e) health += e.max * Swarm.exoskeleton.healthMultiplier;
+        float armour = 20f / Math.max(20f - g.type.armor, 20f * minArmorDamage);
+        return g.getSpawned(wave) * (g.spawn != -1 ? 1 : points) * health * armour * (g.effect == null ? 1f : g.effect.healthMultiplier);
+    }
+
+    @Test
+    void onSerpulosSectorsTheFactionsNeverMakeAWaveFarHarderThanTheMapsOwn(){
+        //never over twice the hardest wave the map itself has sent so far; below ten Daggers' worth no wave counts as hard
+        float limit = 2f, easy = 10f * UnitTypes.dagger.health;
+        Seq<String> bad = new Seq<>();
+        eachWaveSector(p -> {
+            //a sector is won when its last wave comes up, before that wave is sent
+            int waves = state.rules.winWave > 0 ? state.rules.winWave - 1 : 40;
+            float hardest = easy;
+            for(int i = 0; i < waves; i++){
+                float map = 0f, factions = 0f;
+                for(SpawnGroup g : state.rules.spawns){
+                    if(g.getSpawned(i) <= 0) continue;
+                    if(EclipseMod.owns(g.type)) factions += toughness(g, i);
+                    else map += toughness(g, i);
+                }
+                hardest = Math.max(hardest, map);
+                if(map + factions > hardest * limit) bad.add(p.name + " wave " + (i + 1) + ": x" + Strings.fixed((map + factions) / hardest, 1));
+            }
+        });
+        assertTrue(bad.isEmpty(), () -> "waves over x" + limit + " the hardest the map has sent by then:\n" + bad.toString("\n"));
+    }
+
+    @Test
+    void aSerpuloSectorInProgressChangesToTheLaterScheduleOnce(){
+        startSector(SectorPresets.frozenForest);
+        Seq<SpawnGroup> fresh = state.rules.spawns.copy();
+        Seq<SpawnGroup> map = fresh.select(g -> !EclipseMod.owns(g.type));
+        //an ECLIPSE unit in the map's own waves is the map's, not the factions'
+        SpawnGroup mapsOwn = new SpawnGroup(TankLine.reaper);
+        mapsOwn.begin = 7;
+        map.add(mapsOwn);
+        state.rules.spawns = map.copy().addAll(FactionWaves.swarmWaves()).addAll(FactionWaves.dominionWaves()).addAll(FactionWaves.tideWaves());
+        state.rules.tags.put(FactionWaves.tag, "swarm+dominion+tide+scrabba+lamprey");
+        Events.fire(new WorldLoadEndEvent());
+        assertEquals(fresh.size + 1, state.rules.spawns.size, "not the groups a new sector gets");
+        assertTrue(map.allMatch(state.rules.spawns::contains), "the map's own waves changed");
+        assertEquals(30 + FactionWaves.swarmLater, state.rules.spawns.find(g -> g.type == Swarm.behemoth).begin + 1, "the Behemoth's first wave");
+        Seq<SpawnGroup> changed = state.rules.spawns;
+        Events.fire(new WorldLoadEndEvent());
+        assertSame(changed, state.rules.spawns, "changed again on the next load");
+    }
+
+    @Test
+    void heavyFactionUnitsComeFromOneSpawnPointOnSerpulosSectors(){
+        Seq<String> bad = new Seq<>();
+        //two spawns on land; five, two of them on deep water
+        for(SectorPreset p : new SectorPreset[]{SectorPresets.testingGrounds, SectorPresets.weatheredChannels}){
+            startSector(p);
+            assertTrue(spawner.getSpawns().size > 1, () -> p.name + " has only one spawn point now: test another sector");
+            assertTrue(state.rules.spawns.contains(g -> g.type == TankLine.annihilator), () -> p.name + " gets no Annihilator");
+            for(SpawnGroup g : state.rules.spawns){
+                if(!EclipseMod.owns(g.type) || g.type.health < FactionWaves.heavyHealth) continue;
+                Tile spawn = g.spawn == -1 ? null : world.tile(g.spawn);
+                if(spawn == null || spawn.overlay() != Blocks.spawn) bad.add(p.name + ": " + g.type.name + " isn't pinned to a spawn point");
+                else if(FactionWaves.drowns(g.type) && spawn.floor().isDeep()) bad.add(p.name + ": " + g.type.name + " would drown at its spawn");
+            }
+        }
+        assertTrue(bad.isEmpty(), () -> bad.toString("\n"));
     }
 
     @Test

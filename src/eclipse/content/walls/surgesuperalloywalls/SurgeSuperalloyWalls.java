@@ -27,7 +27,7 @@ public class SurgeSuperalloyWalls extends ContentFamily{
     @Override
     public void create(){
         surgeSuperalloyWall = new Wall("surge-superalloy-wall"){{
-            requirements(Category.defense, with(surgeSuperalloy, 6));
+            requirements(Category.defense, with(surgeSuperalloy, 2));
             health = 300 * 4;
             absorbLasers = true;
             lightningChance = 0.05f;

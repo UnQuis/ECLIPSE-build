@@ -114,10 +114,11 @@ public class GuideChapters{
         return player.team().data().getBuildings(b).size;
     }
 
-    /** "Custom games and Serpulo: from wave 40, every 20 waves (boss)" lines for a faction unit; empty for others. */
+    /** "Custom games and Erekir: from wave 40, every 20 waves (boss)" lines for a faction unit; empty for others. */
     public static Seq<String> schedule(UnitType u){
         Seq<String> out = new Seq<>();
-        add(out, Core.bundle.get("eclipse-wiki.waves.everywhere"), u, FactionWaves.swarmWaves(), FactionWaves.dominionWaves(), FactionWaves.tideWaves());
+        add(out, Core.bundle.get("eclipse-wiki.waves.custom"), u, FactionWaves.swarmWaves(), FactionWaves.dominionWaves(), FactionWaves.tideWaves());
+        add(out, Core.bundle.get("eclipse-wiki.waves.serpulo"), u, FactionWaves.campaignWaves());
         add(out, Core.bundle.get("eclipse-wiki.waves.sea"), u, FactionWaves.subGroups());
         add(out, HivePlanet.hive.localizedName, u, FactionWaves.swarmWorldWaves());
         add(out, IronholdPlanet.ironhold.localizedName, u, FactionWaves.dominionWorldWaves());
