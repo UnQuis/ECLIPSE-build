@@ -97,7 +97,7 @@ public class ChemicalReactorDefinition extends Machine{
             recipe(3, 60f, with(alumina, 1), with(cryolite, 2)).liquidsIn(hydrogenFluoride, 12f / 60f, sodiumHydroxide, 6f / 60f).liquidsOut(wastewater, 6f / 60f);
             recipe(2, 60f, with(urea, 1), with(fertilizer, 3)).named(urea);
             recipe(3, 120f, with(Items.titanium, 1), with(polymerCatalyst, 1)).liquidsIn(chlorine, 3f / 60f);
-            recipe(3, 90f, ItemStack.empty, with(epoxyResin, 1)).liquidsIn(propylene, 3f / 60f, chlorine, 3f / 60f, sodiumHydroxide, 2f / 60f)
+            recipe(3, 90f, ItemStack.empty, with(epoxyResin, 2)).liquidsIn(propylene, 3f / 60f, chlorine, 3f / 60f, sodiumHydroxide, 2f / 60f)
                 .liquidsOut(wastewater, 2f / 60f);
             recipe(3, 60f, with(ammoniumNitrate, 2), with(Items.blastCompound, 2)).liquidsIn(diesel, 1f / 60f);
             recipe(3, 60f, with(magnesium, 1, ammoniumNitrate, 1), with(Items.pyratite, 2));

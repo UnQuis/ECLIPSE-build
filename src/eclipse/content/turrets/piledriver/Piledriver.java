@@ -38,7 +38,7 @@ public class Piledriver extends BlockDefinition{
             size = 3;
             health = 2400;
             range = 240f;
-            reload = 150f;
+            reload = 100f;
             targetAir = false;
             rotateSpeed = 1.6f;
             recoil = 4f;

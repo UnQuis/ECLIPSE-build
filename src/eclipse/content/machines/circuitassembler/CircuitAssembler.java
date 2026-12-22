@@ -49,9 +49,9 @@ public class CircuitAssembler extends Machine{
             recipe(3, 40f, with(highPuritySilicon, 1, copperWire, 1, polyethylene, 1), with(transistor, 2));
             recipe(3, 30f, with(copperWire, 2, syntheticRubber, 1), with(insulatedCable, 2));
             recipe(3, 30f, with(copperWire, 2, pvc, 1), with(insulatedCable, 2)).named(pvc);
-            recipe(3, 60f, with(copperFoil, 2, polyethylene, 1, resistor, 2, capacitor, 1, transistor, 1, ferricChloride, 1), with(circuitBoard, 1))
+            recipe(3, 60f, with(copperFoil, 2, polyethylene, 1, resistor, 2, capacitor, 1, transistor, 1, ferricChloride, 1), with(circuitBoard, 2))
                 .liquidsOut(acidicWaste, 1f / 60f).named(ferricChloride);
-            recipe(3, 60f, with(copperFoil, 2, polyethylene, 1, resistor, 2, capacitor, 1, transistor, 1), with(circuitBoard, 1))
+            recipe(3, 60f, with(copperFoil, 2, polyethylene, 1, resistor, 2, capacitor, 1, transistor, 1), with(circuitBoard, 2))
                 .liquidsIn(hydrochloricAcid, 2f / 60f).liquidsOut(acidicWaste, 1f / 60f);
             recipe(4, 90f, with(microchip, 1, circuitBoard, 2, electricMotor, 1, titaniumScrew, 2), with(controlUnit, 1));
             drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(hydrochloricAcid, 3f),

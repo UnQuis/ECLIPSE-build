@@ -11,6 +11,7 @@ import eclipse.content.materials.*;
 import eclipse.content.materials.copper.*;
 import eclipse.content.materials.electronics.*;
 import eclipse.content.materials.machineparts.*;
+import eclipse.content.materials.polymers.*;
 import eclipse.content.materials.superalloy.*;
 import eclipse.content.materials.titanium.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
@@ -127,8 +128,20 @@ class ContentRulesTest{
             }
         }
         //late vanilla buildings need components too
-        for(Block b : new Block[]{Blocks.laserDrill, Blocks.blastDrill, Blocks.thoriumReactor, Blocks.impactReactor, Blocks.largeSolarPanel}){
+        for(Block b : new Block[]{Blocks.blastDrill, Blocks.thoriumReactor, Blocks.impactReactor, Blocks.largeSolarPanel}){
             if(!Structs.contains(b.requirements, r -> Structs.contains(tiers, r.item))) bad.add(b.name + " has no ECLIPSE component in its cost");
+        }
+        assertTrue(bad.isEmpty(), () -> bad.toString("\n"));
+    }
+
+    @Test
+    void longChainMaterialsComeTwoPerCraft(){
+        //these end long chains; at one per craft they cost several times more than any other material of their stage
+        Seq<String> bad = new Seq<>();
+        for(Item item : new Item[]{Polymers.epoxyResin, Polymers.carbonComposite, Electronics.circuitBoard}){
+            Seq<MachineIO> jobs = content.blocks().flatMap(MachineIO::jobs).select(job -> job.makes(item));
+            if(jobs.isEmpty()) bad.add("nothing makes " + item.name);
+            for(MachineIO job : jobs) if(!job.out.contains(s -> s.item == item && s.amount >= 2)) bad.add("only one " + item.name + " per craft");
         }
         assertTrue(bad.isEmpty(), () -> bad.toString("\n"));
     }

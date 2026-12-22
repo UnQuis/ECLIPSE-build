@@ -1,8 +1,11 @@
 package eclipse.content.turrets;
 
 import arc.struct.*;
+import eclipse.content.turrets.cloudbreaker.*;
+import eclipse.content.turrets.heatlance.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
 import eclipse.content.turrets.orbitalweaponsplatform.OrbitalPlatform.*;
+import eclipse.content.turrets.primer.*;
 import eclipse.content.turrets.stardustlauncher.*;
 import eclipse.test.*;
 import mindustry.content.*;
@@ -98,6 +101,24 @@ class TurretTest{
         shell.hit(s, splashed.x, splashed.y);
         s.remove();
         assertTrue(splashed.hasEffect(Munitions.etched), "sulfur splash didn't etch");
+    }
+
+    @Test
+    void turretDescriptionsStateTheirRealLimits(){
+        LimitedTurret mines = (LimitedTurret)Cloudbreaker.cloudbreaker;
+        assertTrue(mines.description.contains("up to " + mines.maxActive + " at a time"), "the Cloudbreaker's mine limit: " + mines.description);
+        Turret beam = (Turret)HeatLance.heatLance;
+        String heat = "up to " + Math.round(beam.heatRequirement * beam.maxHeatEfficiency) + ", makes the beam " + beam.maxHeatEfficiency + " times";
+        assertTrue(beam.description.contains(heat), "the Heat Lance's strongest heat: " + beam.description);
+    }
+
+    @Test
+    void noStardustItemMakesTheSupernovaMoreThanSixTimesASandOne(){
+        //explosive ammo used to add nine times what sand does: one Primer then beat defences worth many times its price
+        float sand = FuseBulletType.cloudDamage(Items.sand);
+        Seq<String> strong = new Seq<>();
+        for(Item item : StardustLauncher.stardustItems()) if(FuseBulletType.cloudDamage(item) > sand * 6f) strong.add(item.name);
+        assertTrue(strong.isEmpty(), () -> "too strong in the Supernova: " + strong);
     }
 
     @Test

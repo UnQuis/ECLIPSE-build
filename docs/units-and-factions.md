@@ -145,6 +145,7 @@ flowchart TD
     P -- no --> W{"On a faction's<br/>own planet?"}
     W -- yes --> O["Only that faction, every wave,<br/>heavier groups sooner"]
     W -- no --> T{"Tag eclipse-faction<br/>in the rules?"}
+    W -- "no, a Serpulo sector" --> C["Factions join once, all but their<br/>first units 15 waves later"]
     T -- no --> A["Add the factions to the map's waves,<br/>write the tag"]
     T -- yes --> K["Keep what the save has"]
     A --> E{"On Erekir?"}
@@ -157,6 +158,10 @@ flowchart TD
 - **PvP** only when the wave team owns no core and so attacks every team alike (`neutralWaves()`).
 - **Faction worlds** are checked on every load, because the game writes fresh vanilla waves when it invades a captured
   sector. Heavier groups start later the closer a sector is to the start sector (`worldDelay()`).
+- **Serpulo's sectors** get the campaign's schedule (`campaignWaves()`): each faction's first unit as everywhere, everything
+  else 15 waves later (16 for the Swarm, so it keeps its rhythm). `+later` in the tag marks it; a sector in progress from
+  before gets it on its next load. Units with 7,000 health or more come from one spawn point, not from every one
+  (`oneSpawnEach()`). A test in `FactionWavesTest` keeps every wave under twice the hardest one the map itself has sent by then.
 - **Erekir** gets the factions three times as tough (`erekirToughness`), given as wave shields so the units themselves
   are unchanged.
 - **Deep water.** A ground group from every spawn point would drown at a spawn on deep water, so on such maps each one

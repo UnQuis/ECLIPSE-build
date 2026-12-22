@@ -75,7 +75,7 @@ public class FuseBulletType extends InertBulletType{
 
     /** What one cloud of this item adds to the blast's damage. */
     public static float cloudDamage(Item item){
-        return 2.5f * (10f + 60f * item.explosiveness + 20f * item.flammability + 30f * item.radioactivity + 25f * item.charge + 3f * item.hardness);
+        return 2.5f * (10f + 25f * item.explosiveness + 20f * item.flammability + 30f * item.radioactivity + 25f * item.charge + 3f * item.hardness);
     }
 
     @Override

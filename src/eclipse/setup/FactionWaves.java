@@ -26,7 +26,8 @@ import static mindustry.Vars.*;
  * every 10th the Tide joins the Swarm.
  * Applied once per game, on a new game or the first load of an older save (tag "eclipse-faction" in the rules, so the save
  * keeps it; an older save with only the first two factions gets the Tide added). PvP and the editor are never touched.
- * Each faction's own planet gets only that faction.
+ * Each faction's own planet gets only that faction. On Serpulo's campaign sectors everything but each faction's first unit
+ * comes later ({@link #campaignWaves}).
  */
 public class FactionWaves{
     public static final String tag = "eclipse-faction";
@@ -78,6 +79,8 @@ public class FactionWaves{
     /** New custom game, PvP map with waves or campaign sector: the map's waves stay, and the factions join them in their own rhythms. */
     public static void apply(){
         if(net.client() || state.rules.editor || !state.rules.waves || !neutralWaves()) return;
+        //the game lists a map's spawn points only after WorldLoadEndEvent: until then they are the last map's
+        if(onSerpuloSector()) spawner.reset();
         if(!applyFactionWorld()) addFactions();
         keepOffDeepWater();
     }
@@ -100,7 +103,57 @@ public class FactionWaves{
         return groups;
     }
 
+    /** In the tag of a Serpulo sector that has the campaign's schedule. */
+    static final String laterTag = "+later";
+
+    /** Whether this is a campaign sector on Serpulo, where the factions' heavier units come later. */
+    static boolean onSerpuloSector(){
+        return state.rules.sector != null && state.rules.sector.planet == Planets.serpulo;
+    }
+
+    /**
+     * Gives a Serpulo sector the campaign's schedule, once. A sector in progress swaps its old faction groups for it; the
+     * map's own groups stay, ECLIPSE units in them too.
+     */
+    static void addCampaignFactions(){
+        String done = state.rules.tags.get(tag);
+        if(done != null && done.contains(laterTag)) return;
+        Seq<SpawnGroup> old = swarmWaves().addAll(dominionWaves()).addAll(tideWaves()).addAll(subGroups());
+        Seq<SpawnGroup> own = done == null ? state.rules.spawns
+            : state.rules.spawns.select(g -> !old.contains(o -> o.type == g.type && o.begin == g.begin && o.spacing == g.spacing));
+        state.rules.spawns = new Seq<>(own).addAll(oneSpawnEach(campaignWaves()));
+        state.rules.tags.put(tag, "swarm+dominion+tide+scrabba+lamprey" + laterTag);
+        if(!headless && EclipseSettings.announce()) ui.showInfoToast(Core.bundle.get(done == null ? "eclipse-factions-start" : "eclipse-factions-later"), 6f);
+    }
+
+    /** Health from which a unit is a heavy one: the T4s and the bosses. */
+    static final float heavyHealth = 7000f;
+
+    /**
+     * A group comes from every spawn point at once, so a map with four would get four Annihilators where another gets one.
+     * Each heavy group is pinned to one spawn instead, the next one to the next. (Walkers only to a spawn on land.)
+     */
+    static Seq<SpawnGroup> oneSpawnEach(Seq<SpawnGroup> groups){
+        Seq<Tile> spawns = spawner.getSpawns(), land = spawns.select(t -> !t.floor().isDeep());
+        if(spawns.size < 2) return groups;
+        int next = 0;
+        for(SpawnGroup g : groups){
+            if(g.type.health < heavyHealth) continue;
+            Seq<Tile> usable = drowns(g.type) ? land : spawns;
+            if(usable.any()) g.spawn = usable.get(next++ % usable.size).pos();
+        }
+        return groups;
+    }
+
+    static boolean drowns(UnitType t){
+        return !t.flying && !t.hovering && !t.naval && t.canDrown;
+    }
+
     static void addFactions(){
+        if(onSerpuloSector()){
+            addCampaignFactions();
+            return;
+        }
         String done = state.rules.tags.get(tag);
         if(done == null){
             //a new list, so the map's own wave list is never changed
@@ -136,9 +189,7 @@ public class FactionWaves{
         if(land.size == spawns.size) return;
         Seq<SpawnGroup> out = new Seq<>();
         for(SpawnGroup g : state.rules.spawns){
-            UnitType t = g.type;
-            boolean drowns = !t.flying && !t.hovering && !t.naval && t.canDrown;
-            if(g.spawn != -1 || !drowns || !EclipseMod.owns(t)){
+            if(g.spawn != -1 || !drowns(g.type) || !EclipseMod.owns(g.type)){
                 out.add(g);
                 continue;
             }
@@ -196,6 +247,24 @@ public class FactionWaves{
         s.add(group(tempest, 32, -1, 9, 1, 6f, 20f, 2));
         s.add(boss(colossus, 47, 15, 40f, 2), boss(leviathan, 56, 15, 40f, 2));
         return s;
+    }
+
+    /**
+     * Waves by which everything but each faction's first unit comes later on Serpulo's sectors. Without it an easy sector
+     * met a T4 tank on wave 27 and all three factions with a Behemoth on wave 30, several times its own hardest wave.
+     * Each is a multiple of the faction's rhythm, so they still take turns.
+     */
+    static final int swarmLater = 16, dominionLater = 15, tideLater = 15;
+
+    /** All three factions as they join the waves of Serpulo's campaign sectors (without submarines). */
+    public static Seq<SpawnGroup> campaignWaves(){
+        return later(swarmWaves(), swarmLater).addAll(later(dominionWaves(), dominionLater)).addAll(later(tideWaves(), tideLater));
+    }
+
+    /** Starts every group but the first this many waves later. */
+    static Seq<SpawnGroup> later(Seq<SpawnGroup> groups, int waves){
+        for(int i = 1; i < groups.size; i++) groups.get(i).begin += waves;
+        return groups;
     }
 
     /**

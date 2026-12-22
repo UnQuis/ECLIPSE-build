@@ -25,9 +25,9 @@ public class Cloudbreaker extends BlockDefinition{
 
     public Cloudbreaker(){
         name = "Cloudbreaker";
-        description = "Lays floating mines around itself, up to 8 at a time. Each mine waits for up to 20 seconds; when an aircraft comes near, it darts at it and bursts. Air only. Fires blast compound or ammonium nitrate.";
+        description = "Lays floating mines around itself, up to 12 at a time. Each mine waits for up to 20 seconds; when an aircraft comes near, it darts at it and bursts. Air only. Fires blast compound or ammonium nitrate.";
         wiki = """
-            A defended airspace instead of a gun. It lays floating mines around itself (up to 8 at a time); armed mines dart at any aircraft that comes close and burst. Mines that find nothing fizzle out after 20 seconds. Place it where aircraft pass on their way to your base. It is a filter for passing formations, not a replacement for normal anti-air, and it never hits ground units.
+            A defended airspace instead of a gun. It lays floating mines around itself (up to 12 at a time); armed mines dart at any aircraft that comes close and burst. Mines that find nothing fizzle out after 20 seconds. Place it where aircraft pass on their way to your base. It is a filter for passing formations, not a replacement for normal anti-air, and it never hits ground units.
             """;
     }
 
@@ -35,12 +35,12 @@ public class Cloudbreaker extends BlockDefinition{
     public Block create(){
         return cloudbreaker = new LimitedTurret("cloudbreaker"){{
             drawer = new DrawTurret(){{ parts.add(new RegionPart("-spine"){{ progress = PartProgress.recoil; moveY = -2f; }}); }};
-            requirements(Category.turret, with(Items.titanium, 100, Items.plastanium, 40, aluminium, 80, carbonComposite, 40, microchip, 8, industrialBearing, 6));
+            requirements(Category.turret, with(Items.titanium, 100, Items.plastanium, 40, aluminium, 80, carbonComposite, 15, microchip, 8, industrialBearing, 6));
             size = 3;
             health = 1600;
             range = 200f;
-            reload = 90f;
-            maxActive = 8;
+            reload = 30f;
+            maxActive = 12;
             targetGround = false;
             rotateSpeed = 5f;
             inaccuracy = 35f;

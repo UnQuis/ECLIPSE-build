@@ -37,7 +37,7 @@ public class CompositePress extends Machine{
             craftTime = 90f;
             consumeItems(with(carbonFiber, 2, epoxyResin, 1));
             consumePower(1.5f);
-            outputItem = new ItemStack(carbonComposite, 1);
+            outputItem = new ItemStack(carbonComposite, 2);
             craftEffect = Fx.pulverizeMedium;
             //one mould per two crafts: 45 frames x 4 ticks
             drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 45; interval = 4f; sine = false; }},
