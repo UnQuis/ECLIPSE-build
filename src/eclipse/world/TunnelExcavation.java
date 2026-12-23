@@ -124,6 +124,17 @@ public class TunnelExcavation{
         return true;
     }
 
+    /** Marks already-open/passable tiles in a row with the tunnel marker floor (no load gain). */
+    public static void markPassableRow(int cx, int cy, int perpDx, int perpDy, int halfWidth, Block markerFloor){
+        for(int o = -halfWidth; o <= halfWidth; o++){
+            Tile t = world.tile(cx + perpDx * o, cy + perpDy * o);
+            if(t == null || t.build != null || tileOreProtected(t)) continue;
+            if(isPassableOpen(t) && t.floor() != markerFloor){
+                t.setFloorNet(markerFloor);
+            }
+        }
+    }
+
     public static boolean tileOreProtected(Tile tile){
         if(tile == null) return false;
         return (tile.floor() != null && tile.floor().itemDrop != null)

@@ -75,6 +75,11 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                     b::stressColor,
                     () -> Mathf.clamp(b.lastStress)
                 ));
+                addBar("status", (BoreBuild b) -> new Bar(
+                    () -> "Status: " + b.status,
+                    () -> Pal.lightishGray,
+                    () -> b.isLinkedValid() || b.link == -1 ? 1f : 0f
+                ));
             }
 
             @Override
@@ -102,13 +107,10 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                 int ox = b.tile.x - self.tile.x;
                 int oy = b.tile.y - self.tile.y;
                 // must be on same axis (no perpendicular offset)
-                if(px == 1 && oy != 0) return false;
-                if(py == 1 && ox != 0) return false;
+                if(px == 1 && ox != 0) return false;
+                if(py == 1 && oy != 0) return false;
                 int dist = ox * dx + oy * dy;
-                if(dist <= 0 || dist > maxLength) return false;
-                // target must be in front
-                if(px == 1 && Math.abs(oy) != 0) return false;
-                return true;
+                return dist > 0 && dist <= maxLength;
             }
 
             class BoreBuild extends Building{
@@ -124,20 +126,52 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                 }
 
                 public void setLink(int pos){
+                    if(pos == link) return;
+
+                    // clear old partner if it was linked back to us
+                    if(link != -1 && link != pos){
+                        Building old = world.build(link);
+                        if(old instanceof BoreBuild ob && ob.link == this.pos()){
+                            ob.link = -1;
+                            ob.progressSteps = 0;
+                            ob.boreTimer = 0f;
+                            ob.status = "no-link";
+                        }
+                    }
+
                     if(pos == -1){
                         link = -1;
                         progressSteps = 0;
+                        boreTimer = 0f;
+                        status = "no-link";
                         return;
                     }
+
                     Building other = world.build(pos);
                     if(other instanceof BoreBuild b && canLinkTo(this, other)){
+                        // detach other's previous partner
+                        if(b.link != -1 && b.link != this.pos()){
+                            Building old2 = world.build(b.link);
+                            if(old2 instanceof BoreBuild ob2 && ob2.link == b.pos()){
+                                ob2.link = -1;
+                                ob2.progressSteps = 0;
+                                ob2.boreTimer = 0f;
+                                ob2.status = "no-link";
+                            }
+                        }
                         link = pos;
-                        b.link = pos();
+                        b.link = this.pos();
                         progressSteps = TunnelExcavation.contiguousClearRows(frontX(), frontY(), dirX(), dirY(), perpX(), perpY(), linkDistance(), 1, TunnelExcavation.MARKER_FLOOR);
                         b.progressSteps = TunnelExcavation.contiguousClearRows(b.frontX(), b.frontY(), b.dirX(), b.dirY(), b.perpX(), b.perpY(), b.linkDistance(), 1, TunnelExcavation.MARKER_FLOOR);
+                        markClearedRows(progressSteps);
+                        b.markClearedRows(b.progressSteps);
                         status = "linked";
+                        b.status = "linked";
                     }else{
                         link = -1;
+                        progressSteps = 0;
+                        boreTimer = 0f;
+                        status = "no-link";
                     }
                 }
 
@@ -225,6 +259,7 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                     }
                     // keep progress consistent with world (handles relink/collapse/reload)
                     progressSteps = Mathf.clamp(TunnelExcavation.contiguousClearRows(frontX(), frontY(), dirX(), dirY(), perpX(), perpY(), linkDistance(), 1, TunnelExcavation.MARKER_FLOOR), 0, linkDistance());
+                    markClearedRows(progressSteps);
 
                     int dist = linkDistance();
                     int otherProgress = Mathf.clamp(TunnelExcavation.contiguousClearRows(other.frontX(), other.frontY(), other.dirX(), other.dirY(), other.perpX(), other.perpY(), dist, 1, TunnelExcavation.MARKER_FLOOR), 0, dist);
@@ -242,6 +277,7 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                         int cy = frontY() + dirY() * Math.max(progressSteps - 1, 0);
                         TunnelExcavation.collapseAt(cx, cy, TunnelExcavation.RW, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
                         progressSteps = Mathf.clamp(TunnelExcavation.contiguousClearRows(frontX(), frontY(), dirX(), dirY(), perpX(), perpY(), dist, 1, TunnelExcavation.MARKER_FLOOR), 0, dist);
+                        markClearedRows(progressSteps);
                         status = "collapsed";
                         lastStress = localStress(progressSteps);
                         return;
@@ -266,6 +302,7 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                     if(projected > 1f && !state.isEditor()){
                         TunnelExcavation.collapseAt(nx, ny, TunnelExcavation.RW, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
                         progressSteps = Mathf.clamp(TunnelExcavation.contiguousClearRows(frontX(), frontY(), dirX(), dirY(), perpX(), perpY(), dist, 1, TunnelExcavation.MARKER_FLOOR), 0, dist);
+                        markClearedRows(progressSteps);
                         status = "collapsed";
                         lastStress = localStress(progressSteps);
                         return;
@@ -307,6 +344,12 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                     load += TunnelExcavation.rowNewOpenCount(rowCx, rowCy, perpX(), perpY(), 1);
                     int cap = supportCapacityNear(rowCx, rowCy, TunnelExcavation.RW);
                     return TunnelExcavation.stress(load, cap);
+                }
+
+                void markClearedRows(int rows){
+                    for(int i = 0; i < rows; i++){
+                        TunnelExcavation.markPassableRow(frontX() + dirX() * i, frontY() + dirY() * i, perpX(), perpY(), 1, TunnelExcavation.MARKER_FLOOR);
+                    }
                 }
 
                 int supportCapacityNear(int cx, int cy, int rw){

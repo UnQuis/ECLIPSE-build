@@ -83,7 +83,8 @@ public class TunnelSupport extends BlockDefinition{
                 stage = TunnelExcavation.stage(stress);
 
                 if(stress > 1f && !state.isEditor() && state.isGame()){
-                    TunnelExcavation.collapseAt(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
+                    int r = Math.max(radius, TunnelExcavation.RW);
+                    TunnelExcavation.collapseAt(tile.x, tile.y, r, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
                     // recompute after collapse
                     load = TunnelExcavation.loadNear(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR);
                     cap = capacitySum();
@@ -97,11 +98,12 @@ public class TunnelSupport extends BlockDefinition{
                 super.onRemoved();
                 if(state.isEditor() || !state.isGame()) return;
                 // this support is gone; check remaining capacity around its former position
-                int load = TunnelExcavation.loadNear(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR);
+                int r = Math.max(radius, TunnelExcavation.RW);
+                int load = TunnelExcavation.loadNear(tile.x, tile.y, r, TunnelExcavation.MARKER_FLOOR);
                 int cap = capacitySumExcluding(this);
                 float s = TunnelExcavation.stress(load, cap);
                 if(s > 1f){
-                    TunnelExcavation.collapseAt(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
+                    TunnelExcavation.collapseAt(tile.x, tile.y, r, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
                 }
             }
 
