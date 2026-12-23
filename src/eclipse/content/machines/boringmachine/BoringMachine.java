@@ -358,12 +358,33 @@ public class BoringMachine extends BlockDefinition{
                 super.draw();
                 if(link != -1){
                     Building other = world.build(link);
-                    if(other instanceof BoringBuild){
+                    if(other instanceof BoringBuild ob){
                         Draw.z(Layer.blockOver);
                         Draw.color(Pal.accent);
                         Lines.stroke(1f);
                         Lines.line(x, y, other.x, other.y);
-                        Draw.reset();
+
+                        // bore laser effect (simple plasma-bore-like beam while active)
+                        if(efficiency > 0.01f && !outcropRoute && progress + ob.progress < routeLength() && hasBlastSupplies() && canConsume()){
+                            float dx = Geometry.d4x(rotation);
+                            float dy = Geometry.d4y(rotation);
+                            float px = -dy, py = dx;
+                            float sx = x + dx * (size * tilesize / 2f);
+                            float sy = y + dy * (size * tilesize / 2f);
+                            float tx = frontX() * tilesize + dx * progress * tilesize + px * ((left + right) / 2f) * tilesize;
+                            float ty = frontY() * tilesize + dy * progress * tilesize + py * ((left + right) / 2f) * tilesize;
+                            float pulse = 0.6f + Mathf.absin(Time.time, 4f, 0.2f);
+
+                            Draw.z(Layer.effect);
+                            Draw.color(Color.valueOf("ffd06b"), Color.white, Mathf.absin(Time.time, 6f, 0.3f));
+                            Lines.stroke(1.2f * pulse);
+                            Lines.line(sx, sy, tx, ty);
+                            Draw.color(Color.valueOf("ff8c5a"));
+                            Lines.stroke(2.6f * pulse);
+                            Lines.line(sx, sy, tx, ty);
+                            Drawf.light(sx, sy, tx, ty, 14f, Color.valueOf("ffb36b"), 0.6f * efficiency);
+                            Draw.reset();
+                        }
                     }
                 }
             }
