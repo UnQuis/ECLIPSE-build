@@ -9,10 +9,10 @@ import eclipse.defs.*;
 import mindustry.content.*;
 import mindustry.type.*;
 
-/** Nitrogen chemistry: ammonia, nitric acid, nitrogen dioxide, ammonium nitrate and ammonium chloride. */
+/** Nitrogen chemistry: ammonia, nitric acid, nitrogen dioxide, ammonium nitrate, ANFO and ammonium chloride. */
 public class NitrogenChemistry extends MaterialFamily{
     public static Liquid ammonia, nitricAcid, nitrogenDioxide;
-    public static Item ammoniumNitrate, ammoniumChloride, urea;
+    public static Item ammoniumNitrate, anfo, ammoniumChloride, urea;
 
     public NitrogenChemistry(){
         text("ammonia", "Ammonia",
@@ -29,8 +29,8 @@ public class NitrogenChemistry extends MaterialFamily{
             A powerful oxidizer made from nitric acid and ammonia. The Chemical Reactor mixes it with diesel into ANFO, and the Minelayer can fire it directly as mines.
             """);
         text("anfo", "ANFO",
-            "Ammonium nitrate fuel oil. A bulk blasting charge that needs a booster to detonate.", """
-            Mixed from ammonium nitrate and diesel in the Chemical Reactor. Used as the bulk charge for terrain excavation; Blast Compound is the booster.
+            "Ammonium nitrate soaked in diesel. The bulk charge for digging tunnels; it needs Blast Compound to set it off.", """
+            Mixed from ammonium nitrate and diesel in the Chemical Reactor (tier III). Cheap in bulk and hard to set off: a pair of [accent]Boring Machines[] uses 1 ANFO per tile of rock and a Blast Compound for every fourth. The Minelayer fires it as mines, stronger than plain ammonium nitrate.
             """);
         text("urea", "Urea",
             "Ammonia and carbon dioxide combined under pressure. A rich fertilizer, and it scrubs nitrogen dioxide into plain nitrogen.", """
@@ -73,6 +73,12 @@ public class NitrogenChemistry extends MaterialFamily{
             coolant = false;
         }};
 
+        anfo = new Item("anfo", Color.valueOf("eadfbe")){{
+            flammability = 0.3f;
+            explosiveness = 1.2f;
+            cost = 1.2f;
+        }};
+
         ammoniumChloride = new Item("ammonium-chloride", Color.valueOf("eceee8")){{
             cost = 0.8f;
         }};
@@ -97,6 +103,6 @@ public class NitrogenChemistry extends MaterialFamily{
         m.after(Water.wastewater, ammonia);
         m.after(ammonia, nitricAcid);
         m.after(nitricAcid, nitrogenDioxide);
-        m.after(Items.blastCompound, ammoniumNitrate, ammoniumChloride, urea);
+        m.after(Items.blastCompound, ammoniumNitrate, anfo, ammoniumChloride, urea);
     }
 }
