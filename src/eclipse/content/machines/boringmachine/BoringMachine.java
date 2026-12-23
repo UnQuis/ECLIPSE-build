@@ -99,7 +99,7 @@ public class BoringMachine extends BlockDefinition{
             public int link = -1;
             public int progress = 0; // rows dug from this side
             public float timer = 0f;
-            public int left = 1; // width control (simple v1)
+            public int left = 0; // width control (2-wide to match 2x2 machine)
             public int right = 1;
             public boolean outcropRoute = false;
             public boolean routeChecked = false;
