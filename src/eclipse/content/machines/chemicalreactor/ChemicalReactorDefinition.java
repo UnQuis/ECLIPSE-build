@@ -27,10 +27,10 @@ public class ChemicalReactorDefinition extends Machine{
 
     public ChemicalReactorDefinition(){
         name = "Chemical Reactor";
-        description = "Small-batch chemistry. Select a reaction: hydrochloric acid, neutralizing acidic waste into brine, soda ash, flue gas scrubbing (tier II), pyratite, aqua regia, ammonium nitrate, fertilizer, polymer catalyst, epoxy resin or blast compound (ANFO, with diesel) (tier III).";
+        description = "Small-batch chemistry. Select a reaction: hydrochloric acid, neutralizing acidic waste into brine, soda ash, flue gas scrubbing (tier II), pyratite, aqua regia, ammonium nitrate, fertilizer, polymer catalyst, epoxy resin or ANFO (tier III).";
         kind = Kind.chemical;
         wiki = """
-            The workhorse of small-batch chemistry. Tap it to pick a reaction: [accent]hydrochloric acid[] (hydrogen + chlorine) and [accent]neutralizing[] acidic waste with sodium hydroxide into brine (salt water, back to chlor-alkali), [accent]soda ash[] (sodium hydroxide carbonated with captured carbon dioxide), [accent]flue gas scrubbing[] (sodium hydroxide captures the sulfur dioxide, recovered as sulfuric acid out of the left, wastewater out of the right) (tier II); [accent]pyratite[] (magnesium and ammonium nitrate); [accent]aqua regia[] (3 hydrochloric : 1 nitric acid), [accent]ammonium nitrate[] (ammonia + nitric acid), [accent]fertilizer[] (ammonia + sulfuric acid), the [accent]polymer catalyst[] (titanium chlorinated with chlorine), [accent]epoxy resin[] (propylene, chlorine and sodium hydroxide; wastewater out) and [accent]blast compound[] (ANFO: ammonium nitrate + diesel) (tier III).
+            The workhorse of small-batch chemistry. Tap it to pick a reaction: [accent]hydrochloric acid[] (hydrogen + chlorine) and [accent]neutralizing[] acidic waste with sodium hydroxide into brine (salt water, back to chlor-alkali), [accent]soda ash[] (sodium hydroxide carbonated with captured carbon dioxide), [accent]flue gas scrubbing[] (sodium hydroxide captures the sulfur dioxide, recovered as sulfuric acid out of the left, wastewater out of the right) (tier II); [accent]pyratite[] (magnesium and ammonium nitrate); [accent]aqua regia[] (3 hydrochloric : 1 nitric acid), [accent]ammonium nitrate[] (ammonia + nitric acid), [accent]fertilizer[] (ammonia + sulfuric acid), the [accent]polymer catalyst[] (titanium chlorinated with chlorine), [accent]epoxy resin[] (propylene, chlorine and sodium hydroxide; wastewater out) and [accent]ANFO[] (ammonium nitrate + diesel, a bulk blasting charge that needs Blast Compound as booster) (tier III).
 
             !warn Acids need the right pipes|Ordinary conduits corrode. Use polymer or plated conduits for acids and chlorine, and give every waste product somewhere to go.
             """;
@@ -53,7 +53,7 @@ public class ChemicalReactorDefinition extends Machine{
             recipe(3, 120f, with(Items.titanium, 1), with(polymerCatalyst, 1)).liquidsIn(chlorine, 3f / 60f);
             recipe(3, 90f, ItemStack.empty, with(epoxyResin, 1)).liquidsIn(propylene, 3f / 60f, chlorine, 3f / 60f, sodiumHydroxide, 2f / 60f)
                 .liquidsOut(wastewater, 2f / 60f);
-            recipe(3, 60f, with(ammoniumNitrate, 2), with(Items.blastCompound, 2)).liquidsIn(diesel, 1f / 60f);
+            recipe(3, 60f, with(ammoniumNitrate, 2), with(anfo, 2)).liquidsIn(diesel, 1f / 60f);
             recipe(3, 60f, with(magnesium, 1, ammoniumNitrate, 1), with(Items.pyratite, 2));
             recipe(2, 120f, ItemStack.empty, ItemStack.empty).liquidsIn(flueGas, 12f / 60f, sodiumHydroxide, 2f / 60f)
                 .liquidsOut(sulfuricAcid, 1f / 60f, wastewater, 4f / 60f).sides(1, 3);

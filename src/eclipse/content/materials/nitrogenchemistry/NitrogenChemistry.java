@@ -8,10 +8,10 @@ import eclipse.defs.*;
 import mindustry.content.*;
 import mindustry.type.*;
 
-/** Nitrogen chemistry: ammonia, nitric acid and ammonium nitrate. */
+/** Nitrogen chemistry: ammonia, nitric acid, ammonium nitrate and ANFO. */
 public class NitrogenChemistry extends MaterialFamily{
     public static Liquid ammonia, nitricAcid;
-    public static Item ammoniumNitrate;
+    public static Item ammoniumNitrate, anfo;
 
     public NitrogenChemistry(){
         text("ammonia", "Ammonia",
@@ -24,8 +24,12 @@ public class NitrogenChemistry extends MaterialFamily{
             [scarlet]Corrosive.[]
             """);
         text("ammonium-nitrate", "Ammonium Nitrate",
-            "A powerful oxidizer. Mixed with coal into blast compound. Highly explosive.", """
-            A powerful oxidizer made from nitric acid and ammonia. The Chemical Reactor mixes it with coal into blast compound, and the Minelayer can fire it directly as mines.
+            "A powerful oxidizer. Mixed with diesel into ANFO. Highly explosive.", """
+            A powerful oxidizer made from nitric acid and ammonia. The Chemical Reactor mixes it with diesel into ANFO, and the Minelayer can fire it directly as mines.
+            """);
+        text("anfo", "ANFO",
+            "Ammonium nitrate fuel oil. A bulk blasting charge that needs a booster to detonate.", """
+            Mixed from ammonium nitrate and diesel in the Chemical Reactor. Used as the bulk charge for terrain excavation; Blast Compound is the booster.
             """);
     }
 
@@ -49,6 +53,12 @@ public class NitrogenChemistry extends MaterialFamily{
             explosiveness = 0.8f;
             cost = 1f;
         }};
+
+        anfo = new Item("anfo", Color.valueOf("eadfbe")){{
+            flammability = 0.3f;
+            explosiveness = 1.2f;
+            cost = 1.2f;
+        }};
     }
 
     @Override
@@ -56,6 +66,7 @@ public class NitrogenChemistry extends MaterialFamily{
         r.after(Water.purifiedWater, ammonia);
         r.after(ammonia, nitricAcid);
         r.after(Petrochemicals.sulfur, ammoniumNitrate);
+        r.after(ammoniumNitrate, anfo);
     }
 
     @Override
@@ -63,5 +74,6 @@ public class NitrogenChemistry extends MaterialFamily{
         m.after(Water.wastewater, ammonia);
         m.after(ammonia, nitricAcid);
         m.after(Items.blastCompound, ammoniumNitrate);
+        m.after(ammoniumNitrate, anfo);
     }
 }

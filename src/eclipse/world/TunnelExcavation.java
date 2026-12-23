@@ -1,241 +1,227 @@
 package eclipse.world;
 
+import arc.math.*;
 import arc.math.geom.*;
 import arc.struct.*;
 import mindustry.content.*;
+import mindustry.game.*;
+import mindustry.gen.*;
 import mindustry.world.*;
+import mindustry.world.blocks.storage.CoreBlock;
 
 import static mindustry.Vars.*;
 
-/** Pure helpers for tunnel boring: tile safety rules, stress math, and row scans. */
+/** Helpers for terrain excavation (doc-aligned v1): tile rules, load/stress, outcrops, original-wall memory. */
 public class TunnelExcavation{
-    public static final int RW = 8;
-    public static final int BASE_ALLOWANCE = 6;
-    public static final float PAUSE_STRESS = 0.85f;
-    public static final int COLLAPSE_CAP = 120;
+    public static final int OUTCROP_MAX = 60;
+    public static final int LOOSE_GROUP_SAFE = 12;
+    public static final int ROCK_CHECK_RADIUS = 16;
+    public static final float CAVEIN_WARNING_SECONDS = 45f;
 
-    /** Vanilla dark floor used as tunnel marker. */
-    public static final Block MARKER_FLOOR = Blocks.darkPanel3;
+    /** Original wall type for dug tiles (pos -> block). Not persisted to save yet (v1 limitation). */
+    public static final IntMap<Block> originalWalls = new IntMap<>();
 
-    /** Natural rubble wall used to refill collapses. */
-    public static final Block RUBBLE_WALL = Blocks.stoneWall;
+    public static int pos(int x, int y){ return Point2.pack(x, y); }
 
-    public static boolean isProtected(Tile tile){
-        if(tile == null) return true;
-        if(tile.build != null) return true;
-        // never dig ore/resource tiles
-        if(tile.floor() != null && tile.floor().itemDrop != null) return true;
-        if(tile.overlay() != null && tile.overlay().itemDrop != null) return true;
-        Block wall = tile.block();
-        if(wall == null) return false;
-        // player-placed/synthetic blocks are protected (player walls have builds, but be safe)
-        if(wall.synthetic()) return true;
-        // non-solid special map blocks (except air) are protected
-        if(!wall.solid && wall != Blocks.air) return true;
+    public static boolean inBounds(int x, int y){
+        return x >= 0 && y >= 0 && x < world.width() && y < world.height();
+    }
+
+    public static boolean protectedArea(Tile tile){
+        if(tile == null || state == null) return true;
+        try{
+            // dark band / map edge build ban
+            if(tile.floor() != null && !tile.floor().placeableOn && tile.block() == Blocks.air && tile.floor().isDeep()) return true;
+            // drop zone around enemy ground spawns
+            if(state.rules != null && state.rules.waves && state.rules.dropZoneRadius > 0f && spawner != null && spawner.getSpawns() != null){
+                if(spawner.getSpawns().contains(t -> t != null && Mathf.dst(tile.x, tile.y, t.x, t.y) <= state.rules.dropZoneRadius / tilesize)) return true;
+            }
+            if(state.teams != null && state.rules != null){
+                Team team = tile.team() == null ? Team.derelict : tile.team();
+                if(state.teams.anyEnemyCoresWithin(team, tile.worldx(), tile.worldy(), state.rules.enemyCoreBuildRadius + tilesize)) return true;
+            }
+        }catch(Throwable ignored){}
         return false;
     }
 
-    /** Natural static wall that a borer may remove (including unbreakable natural walls). */
-    public static boolean isDiggableWall(Tile tile){
-        if(tile == null || isProtected(tile)) return false;
-        Block wall = tile.block();
-        if(wall == Blocks.air || wall == null) return false;
+    /** Natural wall tile that can be dug (not protected, not ore/resource indicator). */
+    public static boolean isRock(Tile tile){
+        if(tile == null || !inBounds(tile.x, tile.y)) return false;
         if(tile.build != null) return false;
         if(tile.floor() != null && tile.floor().itemDrop != null) return false;
         if(tile.overlay() != null && tile.overlay().itemDrop != null) return false;
-        // natural solid wall (static mountain walls, dunes, etc.); exclude synthetic/player content
-        return wall.solid && !wall.synthetic();
-    }
-
-    /** A row tile is already open/passable for boring (no wall/build, not protected). */
-    public static boolean isPassableOpen(Tile tile){
-        if(tile == null) return false;
-        if(tile.build != null) return false;
-        if(tile.floor() != null && tile.floor().itemDrop != null) return false;
-        if(tile.overlay() != null && tile.overlay().itemDrop != null) return false;
+        if(protectedArea(tile)) return false;
         Block wall = tile.block();
-        return wall == Blocks.air || wall == null;
+        if(wall == null || wall == Blocks.air) return false;
+        if(wall.synthetic()) return false;
+        return wall.solid && !wall.breakable && wall.isStatic();
     }
 
-    /** Open excavated tunnel tile: marker floor and no wall/building. */
-    public static boolean isOpenTunnel(Tile tile, Block markerFloor){
+    /** Tile currently dug/open by excavation (no solid wall, no build, marked as dug). */
+    public static boolean isDug(Tile tile){
         if(tile == null || tile.build != null) return false;
         Block wall = tile.block();
         if(wall != Blocks.air && wall != null) return false;
-        return tile.floor() == markerFloor;
+        return isTunnelFloor(tile) || originalWalls.containsKey(pos(tile.x, tile.y));
     }
 
-    /** Chebyshev window count of open excavated tunnel tiles. */
-    public static int loadNear(int cx, int cy, int rw, Block markerFloor){
-        int load = 0;
-        for(int dx = -rw; dx <= rw; dx++){
-            for(int dy = -rw; dy <= rw; dy++){
+    /** A dug tile is a loose/support-needing tile when it is not adjacent to rock. */
+    public static boolean needsSupport(Tile tile){
+        if(!isDug(tile)) return false;
+        for(Point2 d : Geometry.d4){
+            Tile n = world.tile(tile.x + d.x, tile.y + d.y);
+            if(n != null && isRockLike(n)) return false;
+        }
+        return true;
+    }
+
+    /** Rock-like means natural rock wall currently present. */
+    public static boolean isRockLike(Tile tile){
+        if(tile == null) return false;
+        Block wall = tile.block();
+        return wall != null && wall != Blocks.air && !wall.synthetic() && wall.solid && !wall.breakable && wall.isStatic();
+    }
+
+    public static void markDug(Tile tile){
+        if(tile == null) return;
+        if(!originalWalls.containsKey(pos(tile.x, tile.y)) && isRockLike(tile)){
+            originalWalls.put(pos(tile.x, tile.y), tile.block());
+        }
+    }
+
+    public static Block originalWall(int x, int y){
+        return originalWalls.get(pos(x, y), Blocks.stoneWall);
+    }
+
+    public static void clearOriginal(int x, int y){
+        originalWalls.remove(pos(x, y));
+    }
+
+    /** Count connected rock formation size from a starting rock tile (4-way). */
+    public static int rockFormationSize(Tile start, int limit){
+        if(start == null || !isRockLike(start)) return 0;
+        IntSet seen = new IntSet();
+        IntQueue q = new IntQueue();
+        q.addLast(pos(start.x, start.y));
+        seen.add(pos(start.x, start.y));
+        while(!q.isEmpty() && seen.size <= limit){
+            int p = q.removeFirst();
+            int x = Point2.x(p), y = Point2.y(p);
+            for(Point2 d : Geometry.d4){
+                int nx = x + d.x, ny = y + d.y;
+                int np = pos(nx, ny);
+                if(seen.contains(np)) continue;
+                Tile t = world.tile(nx, ny);
+                if(t == null || !isRockLike(t)) continue;
+                seen.add(np);
+                q.addLast(np);
+                if(seen.size > limit) break;
+            }
+        }
+        return seen.size;
+    }
+
+    public static boolean isOutcrop(Tile anyRockInFormation){
+        return rockFormationSize(anyRockInFormation, OUTCROP_MAX + 1) <= OUTCROP_MAX;
+    }
+
+    /** Rock removed share within 16 tiles around a support center (0..1). */
+    public static float rockRemovedShare(int cx, int cy){
+        int total = 0, removed = 0;
+        for(int dx = -ROCK_CHECK_RADIUS; dx <= ROCK_CHECK_RADIUS; dx++){
+            for(int dy = -ROCK_CHECK_RADIUS; dy <= ROCK_CHECK_RADIUS; dy++){
                 Tile t = world.tile(cx + dx, cy + dy);
-                if(isOpenTunnel(t, markerFloor)) load++;
+                if(t == null) continue;
+                boolean rockNow = isRockLike(t);
+                boolean wasRock = rockNow || originalWalls.containsKey(pos(t.x, t.y));
+                if(!wasRock) continue;
+                total++;
+                if(!rockNow) removed++;
+            }
+        }
+        if(total == 0) return 0f;
+        return (float)removed / total;
+    }
+
+    public static float rockLossMultiplier(float share){
+        if(share <= 0.4f) return 1f;
+        if(share >= 1f) return 5f;
+        if(share <= 0.6f) return Mathf.lerp(1f, 1.75f, (share - 0.4f) / 0.2f);
+        if(share <= 0.8f) return Mathf.lerp(1.75f, 2.5f, (share - 0.6f) / 0.2f);
+        if(share <= 0.9f) return Mathf.lerp(2.5f, 3.75f, (share - 0.8f) / 0.1f);
+        return Mathf.lerp(3.75f, 5f, (share - 0.9f) / 0.1f);
+    }
+
+    /** Place dark tunnel floor on a dug tile. */
+    public static void applyTunnelFloor(Tile tile){
+        if(tile == null) return;
+        // keep existing floor unless it was a wall overlay situation; simplest: dark panel marker
+        tile.setFloorNet(Blocks.darkPanel3);
+    }
+
+    public static boolean isTunnelFloor(Tile tile){
+        return tile != null && tile.floor() == Blocks.darkPanel3;
+    }
+
+    /** Load assigned to a support build: count dug tiles needing support whose nearest support in reach is this one. */
+    public static float loadForSupport(Building support, int reach){
+        if(support == null) return 0f;
+        int sx = support.tile.x;
+        int sy = support.tile.y;
+        int r = reach + 2; // scan area
+        float load = 0f;
+        for(int dx = -r; dx <= r; dx++){
+            for(int dy = -r; dy <= r; dy++){
+                Tile t = world.tile(sx + dx, sy + dy);
+                if(t == null || !needsSupport(t)) continue;
+                Building nearest = nearestSupport(t.x, t.y);
+                if(nearest == support) load += 1f;
             }
         }
         return load;
     }
 
-    public static float stress(int load, int capacitySum){
-        return load / (float)Math.max(capacitySum + BASE_ALLOWANCE, 1);
-    }
-
-    /** 0 green, 1 yellow, 2 orange, 3 red, 4 overload. */
-    public static int stage(float stress){
-        if(stress > 1f) return 4;
-        if(stress >= PAUSE_STRESS) return 3;
-        if(stress >= 0.7f) return 2;
-        if(stress >= 0.4f) return 1;
-        return 0;
-    }
-
-    public static boolean within(int x, int y, int cx, int cy, int r){
-        return Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= r;
-    }
-
-    /**
-     * Counts contiguous rows from a front that are already clear for tunnel purposes.
-     * A row is clear when every tile is passable-open (air, no build, no ore) or an excavated marker tile.
-     * Stops at first row that is not clear (wall/protected/out of bounds).
-     */
-    public static int contiguousClearRows(int frontX, int frontY, int stepDx, int stepDy, int perpDx, int perpDy,
-                                          int maxDist, int halfWidth, Block markerFloor){
-        int rows = 0;
-        for(int i = 0; i < maxDist; i++){
-            int cx = frontX + stepDx * i;
-            int cy = frontY + stepDy * i;
-            if(!rowClear(cx, cy, perpDx, perpDy, halfWidth, markerFloor)) break;
-            rows++;
-        }
-        return rows;
-    }
-
-    public static boolean rowClear(int cx, int cy, int perpDx, int perpDy, int halfWidth, Block markerFloor){
-        for(int o = -halfWidth; o <= halfWidth; o++){
-            Tile t = world.tile(cx + perpDx * o, cy + perpDy * o);
-            if(t == null) return false;
-            if(tileOreProtected(t)) return false;
-            if(t.build != null) return false;
-            if(isOpenTunnel(t, markerFloor)) continue;
-            if(isPassableOpen(t)) continue;
-            return false;
-        }
-        return true;
-    }
-
-    /** Marks already-open/passable tiles in a row with the tunnel marker floor (no load gain). */
-    public static void markPassableRow(int cx, int cy, int perpDx, int perpDy, int halfWidth, Block markerFloor){
-        for(int o = -halfWidth; o <= halfWidth; o++){
-            Tile t = world.tile(cx + perpDx * o, cy + perpDy * o);
-            if(t == null || t.build != null || tileOreProtected(t)) continue;
-            if(isPassableOpen(t) && t.floor() != markerFloor){
-                t.setFloorNet(markerFloor);
-            }
-        }
-    }
-
-    public static boolean tileOreProtected(Tile tile){
-        if(tile == null) return false;
-        return (tile.floor() != null && tile.floor().itemDrop != null)
-            || (tile.overlay() != null && tile.overlay().itemDrop != null);
-    }
-
-    /** A row can be bored now: every tile is diggable wall or already passable-open (no protected tiles). */
-    public static boolean rowCanBeBored(int cx, int cy, int perpDx, int perpDy, int halfWidth){
-        for(int o = -halfWidth; o <= halfWidth; o++){
-            Tile t = world.tile(cx + perpDx * o, cy + perpDy * o);
-            if(t == null) return false;
-            if(isDiggableWall(t) || isPassableOpen(t)) continue;
-            return false;
-        }
-        return true;
-    }
-
-    /** Counts how many tiles in a row would become newly open tunnel if bored. */
-    public static int rowNewOpenCount(int cx, int cy, int perpDx, int perpDy, int halfWidth){
-        int n = 0;
-        for(int o = -halfWidth; o <= halfWidth; o++){
-            Tile t = world.tile(cx + perpDx * o, cy + perpDy * o);
-            if(t == null) continue;
-            if(isDiggableWall(t)) n++; // already-open tiles don't add load
-        }
-        return n;
-    }
-
-    /** Marks/digs a row: removes diggable walls, sets marker floor on diggable/passable tiles. */
-    public static void boreRow(int cx, int cy, int perpDx, int perpDy, int halfWidth, Block markerFloor){
-        for(int o = -halfWidth; o <= halfWidth; o++){
-            Tile t = world.tile(cx + perpDx * o, cy + perpDy * o);
-            if(t == null) continue;
-            if(isDiggableWall(t)){
-                t.removeNet();
-                t.setFloorNet(markerFloor);
-            }else if(isPassableOpen(t)){
-                t.setFloorNet(markerFloor);
-            }
-        }
-    }
-
-    /**
-     * Collapses excavated tunnel tiles around a center. Flood-fills 4-way over open tunnel tiles within rw,
-     * capped. Refills only open excavated tunnel tiles (no build, no protection, no ore).
-     */
-    public static int collapseAt(int cx, int cy, int rw, Block markerFloor, Block rubbleWall){
-        IntQueue qx = new IntQueue();
-        IntQueue qy = new IntQueue();
-        IntSet seen = new IntSet();
-        int filled = 0;
-
-        // seed: any open tunnel tile in the window, starting closest to center
-        for(int r = 0; r <= rw && filled + qx.size < COLLAPSE_CAP; r++){
-            for(int dx = -r; dx <= r; dx++){
-                for(int dy = -r; dy <= r; dy++){
-                    if(Math.max(Math.abs(dx), Math.abs(dy)) != r) continue;
-                    trySeed(cx + dx, cy + dy, cx, cy, rw, markerFloor, seen, qx, qy);
+    public static Building nearestSupport(int x, int y){
+        Building best = null;
+        float bestDst = Float.MAX_VALUE;
+        // scan supports in a reasonable radius
+        int scan = 12;
+        for(int dx = -scan; dx <= scan; dx++){
+            for(int dy = -scan; dy <= scan; dy++){
+                Tile t = world.tile(x + dx, y + dy);
+                if(t == null) continue;
+                Building b = t.build;
+                if(b == null) continue;
+                if(!(b.block instanceof SupportBlockMarker)) continue;
+                SupportBlockMarker sb = (SupportBlockMarker)b.block;
+                float dst = Mathf.dst(x, y, b.tile.x, b.tile.y);
+                if(dst > sb.supportReach()) continue;
+                // nearest by distance; tie-break by position for stability
+                if(dst < bestDst || (dst == bestDst && (best == null || b.pos() < best.pos()))){
+                    bestDst = dst;
+                    best = b;
                 }
             }
         }
+        return best;
+    }
 
-        while(!qx.isEmpty() && filled < COLLAPSE_CAP){
-            int x = qx.removeFirst();
-            int y = qy.removeFirst();
-            Tile t = world.tile(x, y);
-            if(t == null) continue;
-            if(!isOpenTunnel(t, markerFloor)) continue;
-            if(t.build != null) continue;
-            if(tileOreProtected(t)) continue;
-
-            t.setNet(rubbleWall);
-            filled++;
-
-            enqueue(x + 1, y, cx, cy, rw, markerFloor, seen, qx, qy);
-            enqueue(x - 1, y, cx, cy, rw, markerFloor, seen, qx, qy);
-            enqueue(x, y + 1, cx, cy, rw, markerFloor, seen, qx, qy);
-            enqueue(x, y - 1, cx, cy, rw, markerFloor, seen, qx, qy);
+    /** Loose dug tiles (need support but no nearest support in reach). */
+    public static int countLooseTilesAround(int cx, int cy, int radius){
+        int loose = 0;
+        for(int dx = -radius; dx <= radius; dx++){
+            for(int dy = -radius; dy <= radius; dy++){
+                Tile t = world.tile(cx + dx, cy + dy);
+                if(t == null || !needsSupport(t)) continue;
+                if(nearestSupport(t.x, t.y) == null) loose++;
+            }
         }
-        return filled;
+        return loose;
     }
 
-    private static void trySeed(int x, int y, int cx, int cy, int rw, Block markerFloor, IntSet seen, IntQueue qx, IntQueue qy){
-        if(!within(x, y, cx, cy, rw)) return;
-        int key = Point2.pack(x, y);
-        if(seen.contains(key)) return;
-        Tile t = world.tile(x, y);
-        if(!isOpenTunnel(t, markerFloor)) return;
-        seen.add(key);
-        qx.addLast(x);
-        qy.addLast(y);
-    }
-
-    private static void enqueue(int x, int y, int cx, int cy, int rw, Block markerFloor, IntSet seen, IntQueue qx, IntQueue qy){
-        if(!within(x, y, cx, cy, rw)) return;
-        int key = Point2.pack(x, y);
-        if(seen.contains(key)) return;
-        Tile t = world.tile(x, y);
-        if(!isOpenTunnel(t, markerFloor)) return;
-        seen.add(key);
-        qx.addLast(x);
-        qy.addLast(y);
+    /** Marker interface for support blocks. */
+    public interface SupportBlockMarker{
+        int supportReach();
+        int supportCapacity();
     }
 }
