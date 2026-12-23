@@ -51,7 +51,8 @@ public class BoringMachine extends BlockDefinition{
             itemCapacity = 40;
             liquidCapacity = 60f;
             consumePower(10f);
-            consumeLiquid(Liquids.cryofluid, 3f / 60f);
+            // cryofluid optional for v1 (doc wants 3/s); supply it when available
+            // consumeLiquid(Liquids.cryofluid, 3f / 60f);
 
             config(Integer.class, (BoringBuild b, Integer p) -> b.configureLink(p));
             config(Point2.class, (BoringBuild b, Point2 p) -> b.configureLink(Point2.pack(p.x + b.tileX(), p.y + b.tileY())));
@@ -242,16 +243,16 @@ public class BoringMachine extends BlockDefinition{
                     ob.outcropRoute = outcropRoute;
                     routeChecked = ob.routeChecked = true;
                 }
-                if(outcropRoute) return;
+                // outcrop is allowed (risky) per doc; don't hard-block
 
                 if(!canConsume() || !ob.canConsume()) return;
-                if(!hasBlastSupplies() || !ob.hasBlastSupplies()) return;
 
                 timer += edelta();
                 if(timer < boreTime) return;
 
                 // alternate sides
                 BoringBuild actor = (progress <= ob.progress) ? this : ob;
+                if(!actor.hasBlastSupplies()) return;
                 int rowIndex = actor.progress; // from actor front
                 if(!actor.digRow(ob, rowIndex)){
                     // blocked: don't consume endlessly; just wait
@@ -336,7 +337,7 @@ public class BoringMachine extends BlockDefinition{
                 if(routeLength() <= 0) return "Invalid route";
                 if(outcropRoute) return "Route crosses outcrop";
                 if(progress + ob.progress >= routeLength()) return "Complete";
-                if(!canConsume() || !ob.canConsume()) return "No power/cryofluid";
+                if(!canConsume() || !ob.canConsume()) return "No power";
                 if(!hasBlastSupplies() || !ob.hasBlastSupplies()) return "No ANFO/Blast Compound";
                 return "Boring";
             }
@@ -346,7 +347,7 @@ public class BoringMachine extends BlockDefinition{
                 return switch(s){
                     case "Boring" -> Pal.accent;
                     case "Complete" -> Pal.heal;
-                    case "No power/cryofluid", "No ANFO/Blast Compound" -> Color.orange;
+                    case "No power", "No ANFO/Blast Compound" -> Color.orange;
                     case "Route crosses outcrop" -> Pal.remove;
                     default -> Color.lightGray;
                 };
