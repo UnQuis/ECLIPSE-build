@@ -2,7 +2,7 @@
 
 # Logic
 
-Three processor instructions for what vanilla sensors (`@heat`, `@progress`, `@config`...) don't cover. The wiki shows
+Three processor instructions for what vanilla sensors (`@heat`, `@progress`, `@config`...) don't cover. The Codex shows
 on every block page what that block answers, and the in-game Logic guide has programs to paste.
 
 **Code** `src/eclipse/logic/EclipseLogic.java` &nbsp;·&nbsp; **Guide** `assets/wiki/guides/17-logic.md`
@@ -68,6 +68,10 @@ Reads an ECLIPSE value from a block. A block that doesn't have the value gives `
 | `targetX`, `targetY` | Orbital Platform | Target tile, or -1 |
 | `waveGround`, `waveAir`, `waveBoss`, `waveTime` | Wave Scanner (powered) | The next wave's ground units, aircraft, bosses, and seconds until it comes |
 | `modules` | Augmentation couplers | Working modules |
+| `filter` | Machines with a filter recipe | Crafts left on the filter in it, 0 without one |
+| `spent` | Machines whose catalyst wears out to a spent one | Spent catalyst in it, waiting to be taken out |
+| `leaking` | Machines that vent a toxic gas | The gas it is venting now, or `null` |
+| `liquid` | Liquid Analyzer | The liquid that passed last, or `null` |
 
 ### Status numbers
 
@@ -79,7 +83,9 @@ Reads an ECLIPSE value from a block. A block that doesn't have the value gives `
 | 3 | No power | 10 | Waiting for inputs (automatic recipe) |
 | 4 | Missing input | 11 | Underpowered |
 | 5 | No catalyst | 12 | Heat short |
-| 6 | No heat | | |
+| 6 | No heat | 13 | Venting a toxic gas (working) |
+| | | 14 | Recipe moved to another machine |
+| | | 15 | Not learned (Ore Processing Complex) |
 
 > [!IMPORTANT]
 > The numbers are the order of `MachineStatus.Kind`, and players' programs compare against them. Only ever add new
@@ -136,7 +142,7 @@ What the ECLIPSE machine making an item needs, or `null` when no ECLIPSE machine
 3. Add it at the end of the enum: programs store the field's name, but the order is what the editor shows.
 4. Mention it in the Logic guide's field list.
 
-The wiki lists a block's fields with `EclipseLogic.fields(block)` and its settings with `EclipseLogic.settings(block)`,
+The Codex lists a block's fields with `EclipseLogic.fields(block)` and its settings with `EclipseLogic.settings(block)`,
 so block pages update by themselves.
 
 A new `econtrol` setting works the same way: a constant in `Setting` with the blocks that take it, and its effect in

@@ -40,7 +40,8 @@ public class EnzymeExtractor extends Machine{
             consumePower(0.8f);
             outputItem = new ItemStack(enzymeExtract, 1);
             craftEffect = Fx.pulverizeSmall;
-            drawer = new DrawMulti(new DrawDefault(), Animations.spin("-centrifuge", 10f, 1.5f, 2f), new DrawGlowRegion(){{ color = Color.valueOf("e86fd0"); }});
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("e86fd0"); }});
         }};
     }
 

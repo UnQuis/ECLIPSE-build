@@ -10,6 +10,7 @@ import mindustry.type.*;
 import mindustry.world.*;
 import mindustry.world.draw.*;
 
+import static eclipse.content.materials.biochemistry.Biochemistry.*;
 import static eclipse.content.materials.biology.Biology.*;
 import static eclipse.content.materials.machineparts.MachineParts.*;
 import static eclipse.content.materials.petrochemicals.Petrochemicals.*;
@@ -26,6 +27,8 @@ public class BiochemicalFermenter extends Machine{
         kind = Kind.bio;
         wiki = """
             Ferments biomass into biofuel (left) and carbon dioxide (right). Twice as fast with enzyme extract.
+
+            A worn-out enzyme stays in the fermenter as [accent]spent enzyme[], for an unloader or a Catalyst Bank: fertilizer in the Chemical Reactor.
             """;
     }
 
@@ -41,6 +44,7 @@ public class BiochemicalFermenter extends Machine{
             itemCapacity = 10;
             craftTime = 90f;
             catalyst = enzymeExtract;
+            spentCatalyst = spentEnzyme;
             catalystOptional = true;
             catalystBoost = 2f;
             craftsPerCatalyst = 20;
@@ -49,9 +53,9 @@ public class BiochemicalFermenter extends Machine{
             consumePower(0.5f);
             outputLiquids = LiquidStack.with(biofuel, 6f / 60f, carbonDioxide, 2f / 60f);
             liquidOutputDirections = new int[]{1, 3};
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(biofuel, 4f),
-                new DrawBubbles(Color.valueOf("fff8c8")){{ amount = 14; radius = 1.4f; spread = 4f; timeScl = 35f; }},
-                new DrawDefault(), new DrawLiquidOutputs());
+            //one batch per two crafts: 45 frames x 4 ticks
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 45; interval = 4f; sine = false; }},
+                new DrawLiquidOutputs(), new DrawGlowRegion(){{ color = Color.valueOf("e86fd0"); }});
         }};
     }
 

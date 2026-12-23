@@ -6,6 +6,8 @@ import arc.struct.*;
 import arc.util.*;
 import eclipse.content.augments.*;
 import eclipse.content.augments.AugmentationCoupler.*;
+import eclipse.content.logistics.liquidanalyzer.*;
+import eclipse.content.logistics.liquidanalyzer.LiquidAnalyzer.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.RecipeCrafter.*;
 import eclipse.content.machines.combinedcycleturbine.*;
@@ -15,6 +17,7 @@ import eclipse.content.support.worldengine.*;
 import eclipse.content.support.worldengine.WorldEngine.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
 import eclipse.content.turrets.orbitalweaponsplatform.OrbitalPlatform.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.gen.*;
@@ -53,7 +56,7 @@ public class EclipseLogic{
         overclock(b -> b instanceof RecipeCrafter),
         /** Heat the block has or receives. */
         heat(b -> b instanceof HeatProducer || MachineIO.needsHeat(b) || b instanceof HeatConductor || b instanceof AugmentationCoupler
-            || b instanceof CombinedCycleTurbine),
+            || b instanceof CombinedCycleTurbine || b instanceof RecipeCrafter rc && rc.usesHeatOut),
         /** Pressure built up, 0-1. */
         pressure(b -> b instanceof Chemistry.Machine c && c.usesPressure()),
         /** Crafts left before the catalyst in the machine runs out. */
@@ -70,7 +73,15 @@ public class EclipseLogic{
         waveGround(b -> b instanceof WaveScanner), waveAir(b -> b instanceof WaveScanner), waveBoss(b -> b instanceof WaveScanner),
         waveTime(b -> b instanceof WaveScanner),
         /** Augmentation couplers: working modules. */
-        modules(b -> b instanceof AugmentationCoupler);
+        modules(b -> b instanceof AugmentationCoupler),
+        /** Crafts left on the filter in the machine (0 without one). */
+        filter(b -> b instanceof RecipeCrafter rc && rc.recipes.contains(r -> r.filter != null)),
+        /** Spent catalyst waiting in the machine to be taken out. */
+        spent(b -> b instanceof RecipeCrafter rc && rc.spentItems.size > 0),
+        /** The toxic gas the machine is venting right now, or null. */
+        leaking(b -> b instanceof RecipeCrafter rc && rc.recipes.contains(r -> Structs.contains(r.liquidOutputs, s -> r.vents(s.liquid) && Chemistry.toxic(s.liquid)))),
+        /** Liquid Analyzer: the liquid that passed last, or null. */
+        liquid(b -> b instanceof LiquidAnalyzer);
 
         public static final Field[] all = values();
         public final Boolf<Block> answeredBy;
@@ -176,6 +187,10 @@ public class EclipseLogic{
         }else if(f == Field.recipe){
             RecipeBuild r = (RecipeBuild)b;
             out.setobj(r.recipe == null ? null : r.recipe.output());
+        }else if(f == Field.leaking){
+            out.setobj(((RecipeBuild)b).leaking);
+        }else if(f == Field.liquid){
+            out.setobj(((AnalyzerBuild)b).last);
         }else{
             double v = number(b, f);
             if(Double.isNaN(v)){
@@ -199,7 +214,7 @@ public class EclipseLogic{
                 return ((RecipeBuild)b).level;
             }
             case heat -> {
-                if(b instanceof RecipeBuild r) return r.heat;
+                if(b instanceof RecipeBuild r) return r.heatOut > 0f ? r.heatOut : r.heat;
                 if(b instanceof HeatCrafterBuild h) return h.heat;
                 return ((HeatBlock)b).heat();
             }
@@ -236,6 +251,16 @@ public class EclipseLogic{
             }
             case modules -> {
                 return ((CouplerBuild)b).workingModules().size;
+            }
+            case filter -> {
+                RecipeBuild r = (RecipeBuild)b;
+                return r.filtered() ? r.recipe.craftsPerFilter - r.filterUses : 0;
+            }
+            case spent -> {
+                RecipeBuild r = (RecipeBuild)b;
+                int n = 0;
+                for(Item item : ((RecipeCrafter)b.block).spentItems) n += r.items.get(item);
+                return n;
             }
         }
         return Double.NaN;
@@ -284,7 +309,7 @@ public class EclipseLogic{
             case time -> out.setnum(s.io.seconds);
             case amount -> out.setnum(s.amount);
             case power -> out.setnum(s.io.powerUse * 60f);
-            case tier -> out.setnum(s.io.tier());
+            case tier -> out.setnum(s.io.tier);
             case inputs -> out.setnum(all);
             case inputAmount -> out.setnum(index < items ? s.io.in.get(index).amount : s.io.liqIn.get(index - items).amount * 60f * s.io.seconds);
         }

@@ -48,12 +48,12 @@ public class Tide extends UnitLine{
             """);
         counter("cinderwake", "Melts armour with slag and arcs lightning at Wet targets. Kill the Skiffs first so its shocks find fewer Wet targets.");
         unit("maelstrom", "Maelstrom", "Tide boss. Sprays water and cryofluid, drops mines and arcs lightning; regenerates. Slow on land.", """
-            Tide boss, every 20 waves from wave 45. Two jets (water and cryofluid) soak and freeze everything in front of it, the shock coil turns Wet targets into easy kills, and mines trail behind it. It regenerates; on land it slows to a crawl, so fight it on the shore.
+            Tide boss, every 20 waves from wave 45 (from wave 60 on Serpulo's sectors). Two jets (water and cryofluid) soak and freeze everything in front of it, the shock coil turns Wet targets into easy kills, and mines trail behind it. It regenerates; on land it slows to a crawl, so fight it on the shore.
             """);
         counter("maelstrom", "Tide boss: two jets, mines and a shock coil, and it regenerates. Fight it on the shore, where it slows to a crawl.");
         unit("lamprey", "Lamprey",
             "Tide. A robotic eel. From the water it leaps onto your nearest turret, over walls, and clamps on: the turret is frozen and drained until the Lamprey is killed. Shoot it while it hangs there, or with anti-air while it is in the air.", """
-            Tide unit from wave 15. A robotic eel, fast in water, slow on land. From the water it leaps up to 10 blocks onto your nearest turret, clearing walls, and clamps on beside it: the turret freezes (no reload, no turning) and loses health until the Lamprey dies. In the air only anti-air can hit it. On land it clamps onto any building it reaches except walls. Keep turrets back from the shore or covered by other turrets, so a clamped Lamprey dies fast.
+            Tide unit from wave 15 (wave 30 on Serpulo's sectors). A robotic eel, fast in water, slow on land. From the water it leaps up to 10 blocks onto your nearest turret, clearing walls, and clamps on beside it: the turret freezes (no reload, no turning) and loses health until the Lamprey dies. In the air only anti-air can hit it. On land it clamps onto any building it reaches except walls. Keep turrets back from the shore or covered by other turrets, so a clamped Lamprey dies fast.
             """);
         counter("lamprey", "Leaps from the water onto your nearest turret and freezes it. Keep turrets back from the shore, or covered by other turrets that can shoot it off. Anti-air can hit it in the air.");
         unit("lurker", "Lurker",
@@ -91,6 +91,7 @@ public class Tide extends UnitLine{
             disarm = true; //all its damage goes into the building it holds
         }};
 
+        TideBoatUnit.register();
         //the boats: their liquids set up reactions (wet + shock, tarred + fire, freezing) for each other
         skiff = tideBoat("skiff", t -> {
             t.health = 160f;
@@ -226,7 +227,7 @@ public class Tide extends UnitLine{
     /** A Tide boat: a hovering ground unit, so it crosses water and land (slow on land; see {@link AmphibiousAbility}). */
     static UnitType tideBoat(String name, Cons<UnitType> setup){
         UnitType t = new UnitType(name){{
-            constructor = UnitEntity::create;
+            constructor = TideBoatUnit::new;
             hovering = true; //no drowning, no floor effects, and the game's hover path cost: over water and land alike
             canDrown = false;
             omniMovement = false;

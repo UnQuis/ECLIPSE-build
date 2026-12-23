@@ -6,7 +6,8 @@ The systems content plugs into: corrosion, milestones, production statistics, ma
 information, the crash log, and ECLIPSE's changes to vanilla content. Most register their event listeners in the mod's
 constructor (`EclipseMod`).
 
-**Code** `src/eclipse/systems/`, plus `VanillaCosts` and `EclipsePal` in `src/eclipse/setup/`
+**Code** `src/eclipse/systems/`, plus `VanillaCosts` and `EclipsePal` in `src/eclipse/setup/`; production statistics and
+machine status in `src/eclipse/qol/production/`
 
 **On this page:** [How the numbers flow](#how-the-numbers-flow) · [Corrosion](#corrosion) · [Milestones](#milestones) ·
 [Production statistics](#production-statistics) · [Machine status](#machine-status) · [Shield grants](#shield-grants) ·
@@ -25,12 +26,18 @@ flowchart LR
     S --> O["StallOverlay<br/>marks on the map"]
     S --> L["Logic status field"]
     P --> D["Production panel"]
-    T --> W["Wiki Chain tab"]
+    T --> W["Codex Chain tab"]
     T --> D
 ```
 
 Every number the player sees about production starts at `MachineIO.jobs(block)`, so a new machine shows up everywhere
 once `MachineIO` can read it (see [Machines](machines.md#what-a-machine-makes-and-uses)).
+
+All of this except `MaterialUse` is in `src/eclipse/qol/production/`, because it is also published as the Production
+Panel mod ([qol/README.md](../qol/README.md)). That code only knows the game: ECLIPSE plugs in from outside. Universal
+machines list their jobs (`MachineIO.Jobs`), their buildings say which one they run and their own reasons for stopping
+(`MachineIO.Working`, `MachineStatus.Explained`), and `EclipseMod` sets the rest: `RecipeTree.usable` (Erekir-only
+recipes, minerals that can't be mined here), the status bar's blocks and setting, and the panel's links to the Codex.
 
 ## Corrosion
 
@@ -68,6 +75,7 @@ chime (`assets/sounds/milestone.ogg`).
 | <img src="../src/eclipse/content/materials/surgesuperalloy/surge-superalloy.png" height="24" alt=""> | `surge-superalloy` | Surge superalloy | Surge superalloy: the strongest metal yet. |
 | <img src="../src/eclipse/content/materials/machineparts/experimental-core.png" height="24" alt=""> | `experimental-core` | Experimental core | First experimental core assembled! |
 | <img src="../src/eclipse/content/materials/aetherite/superconductor.png" height="24" alt=""> | `superconductor` | Superconductor | Superconductors: the World Engine is within reach. |
+| | `refinery` | The first craft of a metal's top refining recipe (`.milestone("refinery")`): any Advanced Refining recipe, or titanium's, thorium's or beryllium's last step | Full refinery: the most metal a mined ore can give! |
 
 > [!TIP]
 > To add a milestone, add a row to `Milestones.list` (an id and the material's name, in progression order) and a
@@ -87,8 +95,8 @@ chime (`assets/sounds/milestone.ogg`).
 
 | Class | Answers |
 |---|---|
-| `Rates` | Items and liquids per second one machine makes and uses. `Rates.of(building, in, out)` is a running building's actual rate (speed, overclock, power and modules included); `Rates.base(block, recipe, in, out)` is a block's base rate for a recipe, used while placing it. |
-| `ProductionStats` | The production panel's data. Twice a second, on every client, it samples the player's team in one pass over its buildings: per item and liquid, how much is made and used per second, a minute of history (120 samples) and totals since the world loaded; power made, used and stored, by block; and the stopped machines grouped by block and reason. |
+| `Rates` | Items and liquids per second one machine makes and uses. `Rates.of(building, in, out)` is a running building's actual rate (speed, overclock, power and modules included); `Rates.base(block, job, in, out)` is a block's base rate for a job, used while placing it. |
+| `ProductionStats` | The production panel's data. Twice a second, on every client, it samples the player's team in one pass over its buildings: per item and liquid, how much is made and used per second, a minute of history (120 samples) and totals since the world loaded; power made, used and stored, by block; the part of what is made that recipes recover from wastes and spent catalysts; and the stopped machines grouped by block and reason. |
 | `RecipeTree` | The whole production chain of an item down to raw materials, for a target rate: `RecipeTree.plan(item, perSecond)`. Machines run at base speed. |
 | `MaterialUse` | Whether a block makes or uses one material, ammo included. |
 
@@ -97,7 +105,7 @@ available here makes. So graphite is raw on Erekir (graphitic walls) but made fr
 
 ## Machine status
 
-`MachineStatus.of(building)` says why an ECLIPSE crafter isn't working, in words; see
+`MachineStatus.of(building)` says why a crafter isn't working, in words; see
 [Machines](machines.md#why-a-machine-stopped) for the order it checks. `StallOverlay` marks every stopped machine on the
 map: K on desktop, or the Show/Hide button in the production panel on every platform.
 
@@ -145,10 +153,12 @@ hooks into, it stays off and the log says why (see [Interface](ui.md#hooking-int
 | Class | Change |
 |---|---|
 | `CoreRules` | Vanilla cores refuse upgrade modules. Cores from other mods are left alone. |
+| `EnemyMining` | Vanilla drills of AI teams mine the metal, not its mineral, so enemy bases on attack maps can feed their turrets and factories. On map load, minerals already in AI buildings and belts become their metals. |
 | `VanillaCosts` | Components in the build costs of a few late vanilla buildings. Research costs stay vanilla, so the campaign can't soft-lock, and each component's producer only needs earlier components to build (the test checks it). |
 | `Munitions` | ECLIPSE ammo for vanilla turrets (see [Turrets and combat](turrets-and-combat.md#ammunition-for-vanilla-turrets)). |
 | `Conveyors` | The vanilla junction, bridge and phase conveyor sped up to keep up with ECLIPSE belts. |
 | `EclipseItems` | Vanilla tungsten and carbide used on Serpulo and the ECLIPSE planets too. |
+| `Minerals` (setup) | The mineral registry: every ore drops a mineral, never a metal. Ore drops and mining units are finished on `ModContentLoadEvent`; the Stamp Mill and Ore Crusher generate their recipes from it. See [Ores and minerals](ores-and-minerals.md). |
 
 ## Colours
 

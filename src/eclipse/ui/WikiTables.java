@@ -7,6 +7,7 @@ import arc.util.*;
 import eclipse.*;
 import eclipse.content.machines.industrialboiler.*;
 import eclipse.content.machines.steamturbine.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.entities.bullet.*;
@@ -18,7 +19,7 @@ import mindustry.world.blocks.power.*;
 import mindustry.world.blocks.production.*;
 import mindustry.world.consumers.*;
 
-import static eclipse.ui.Numbers.*;
+import static eclipse.qol.common.Numbers.*;
 import static mindustry.Vars.*;
 
 /**

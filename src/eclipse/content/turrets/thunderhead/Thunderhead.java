@@ -45,7 +45,7 @@ public class Thunderhead extends BlockDefinition{
             shootY = 10f;
             shootSound = Sounds.shootArc;
             consumePower(5f);
-            shootType = new ChainBulletType(9f, 130f){{
+            shootType = new ChainBulletType(9f, 260f){{
                 lifetime = 20f;
                 width = 7f;
                 height = 12f;

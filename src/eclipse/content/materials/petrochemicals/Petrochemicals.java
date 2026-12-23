@@ -1,6 +1,7 @@
 package eclipse.content.materials.petrochemicals;
 
 import arc.graphics.*;
+import eclipse.content.machines.*;
 import eclipse.defs.*;
 import mindustry.content.*;
 import mindustry.type.*;
@@ -8,12 +9,12 @@ import mindustry.type.*;
 /** Oil refining and the C1-C3 chemistry: fuels, olefins, methanol, sulfur and coke, and the flue gas they leave. */
 public class Petrochemicals extends MaterialFamily{
     public static Item sulfur, petroleumCoke;
-    public static Liquid methane, naphtha, diesel, ethylene, propylene, acrylonitrile, methanol, flueGas, carbonDioxide;
+    public static Liquid methane, hydrogenSulfide, naphtha, hydrotreatedNaphtha, reformate, diesel, ethylene, propylene, acrylonitrile, methanol, flueGas, carbonDioxide;
 
     public Petrochemicals(){
         text("sulfur", "Sulfur",
             "Recovered from crude oil during distillation. Burned with oxygen to make sulfuric acid. Also caustic shells for Hail and Ripple that etch enemy armour.", """
-            Sulfur is a byproduct of refining: the Distillation Column recovers it from crude oil, and the Chemical Reactor recovers it from flue gas. Most of it goes into the Sulfuric Acid Plant.
+            Sulfur is a byproduct of refining: the Distillation Column recovers some from crude oil, and the Claus process in the Chemical Reactor recovers much more from the column's hydrogen sulfide. Most of it goes into the Sulfuric Acid Plant.
 
             It is also caustic ammunition for Hail and Ripple: its shells etch enemy armor, so every other gun hits harder.
             """);
@@ -25,9 +26,22 @@ public class Petrochemicals extends MaterialFamily{
             "A light fuel gas boiled off crude oil. Burned for power or industrial heat.", """
             A light fuel gas from the Distillation Column or the Anaerobic Digester. Burn it in turbines and industrial heaters, or crack it into graphite and hydrogen.
             """);
+        text("hydrogen-sulfide", "Hydrogen Sulfide",
+            "The sour gas in crude oil: toxic and flammable. The Claus process turns it into sulfur.", """
+            Sour gas from the Distillation Column (and, later, from hydrotreating naphtha). The column vents it when nothing takes it, with a leak warning. Two Chemical Reactor recipes recover it as sulfur, the Claus process: the thermal stage burns a third of it into sulfur dioxide (and gives off heat), the catalytic stage reacts the rest with that sulfur dioxide over alumina into sulfur. One reactor of each, at the same speed, balance exactly. The Flare Stack burns it too, into sulfur dioxide.
+            [scarlet]Toxic:[] vented hydrogen sulfide shows as a leak.
+            """);
         text("naphtha", "Naphtha",
             "A light oil fraction. Cracked with steam and heat into ethylene.", """
             A light oil fraction from the Distillation Column. The Steam Cracker turns it into ethylene.
+            """);
+        text("hydrotreated-naphtha", "Hydrotreated Naphtha",
+            "Naphtha with its sulfur taken out with hydrogen. Cracks into more ethylene, and burns as clean fuel.", """
+            The Pressure Reactor hydrotreats naphtha with hydrogen over a molybdenum catalyst: the sulfur leaves as hydrogen sulfide (for the Claus process). The clean naphtha gives the Steam Cracker 20% more ethylene than plain naphtha, and the Biofuel Engine burns it like diesel. A place for spare hydrogen.
+            """);
+        text("reformate", "Reformate",
+            "High-octane aromatic fuel reformed from naphtha over platinum. Gives 1.5x the power in the Biofuel Engine.", """
+            The Pressure Reactor reforms naphtha over a platinum catalyst into reformate and a lot of hydrogen. Use hydrotreated naphtha: plain naphtha's sulfur poisons the platinum, which then lasts half as long. Reformate gives the Biofuel Engine 1.5x the power of diesel, and it is the steadier solvent for the Solvent Extraction Unit's gold step (it breaks down half as fast).
             """);
         text("diesel", "Diesel",
             "A middle distillate of crude oil. Fuel in ANFO explosives and the solvent carrier in fuel reprocessing.", """
@@ -51,7 +65,7 @@ public class Petrochemicals extends MaterialFamily{
             """);
         text("flue-gas", "Flue Gas",
             "Hot exhaust from burning methane and waste: nitrogen and carbon dioxide with traces of sulfur dioxide. Vented when not piped away, but worth processing in a scrubber or gas separator.", """
-            Exhaust from methane, biofuel and waste burners. It is vented if not piped away, so it never blocks anything. Piped into an Chemical Reactor it gives sulfur; into a Gas Separator, nitrogen and carbon dioxide.
+            Exhaust from methane, biofuel and waste burners. It is vented if not piped away, so it never blocks anything. Piped into an Absorption Tower it gives up its sulfur dioxide; into a Gas Separator, nitrogen and carbon dioxide.
             """);
         text("carbon-dioxide", "Carbon Dioxide",
             "Captured from flue gas by the gas separator. Combined with hydrogen into methanol.", """
@@ -75,6 +89,28 @@ public class Petrochemicals extends MaterialFamily{
             explosiveness = 0.6f;
             coolant = false;
         }};
+
+        hydrotreatedNaphtha = new Liquid("hydrotreated-naphtha", Color.valueOf("ecc98a")){{
+            flammability = 1.1f;
+            explosiveness = 0.5f;
+            viscosity = 0.6f;
+            coolant = false;
+        }};
+
+        reformate = new Liquid("reformate", Color.valueOf("f0d070")){{
+            flammability = 1.2f;
+            explosiveness = 0.6f;
+            viscosity = 0.55f;
+            coolant = false;
+        }};
+
+        hydrogenSulfide = new Liquid("hydrogen-sulfide", Color.valueOf("a8b894")){{
+            gas = true;
+            flammability = 0.5f;
+            effect = StatusEffects.corroded;
+            coolant = false;
+        }};
+        Chemistry.markToxic(hydrogenSulfide);
 
         naphtha = new Liquid("naphtha", Color.valueOf("d9a45a")){{
             flammability = 1.1f;
@@ -122,6 +158,7 @@ public class Petrochemicals extends MaterialFamily{
             temperature = 0.7f;
             coolant = false;
         }};
+        Chemistry.markWaste(flueGas);
 
         carbonDioxide = new Liquid("carbon-dioxide", Color.valueOf("c8ccd0")){{
             gas = true;
@@ -147,7 +184,7 @@ public class Petrochemicals extends MaterialFamily{
         m.after(Items.coal, sulfur);
         m.after(sulfur, petroleumCoke);
         m.after(Liquids.oil, methane);
-        m.after(methane, naphtha);
+        m.after(methane, hydrogenSulfide, naphtha, hydrotreatedNaphtha, reformate);
         m.after(naphtha, diesel);
         m.after(diesel, ethylene);
         m.after(methanol, propylene);

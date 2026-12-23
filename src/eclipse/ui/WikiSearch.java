@@ -5,6 +5,7 @@ import arc.struct.*;
 import arc.util.*;
 import eclipse.*;
 import eclipse.content.augments.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.type.*;

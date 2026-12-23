@@ -3,10 +3,12 @@ package eclipse.content.augments;
 import arc.*;
 import arc.func.*;
 import arc.graphics.*;
+import arc.math.*;
 import arc.struct.*;
 import arc.util.*;
 import eclipse.content.machines.*;
 import mindustry.*;
+import mindustry.core.*;
 import mindustry.type.*;
 import mindustry.world.*;
 import mindustry.world.meta.*;
@@ -116,6 +118,8 @@ public class AugmentModule extends Item{
     public float capacitorCapacity = 0f;
     /** Shows the ore deposits around a drill. */
     public boolean analyzer = false;
+    /** The machine needs no cryogen (liquid nitrogen): see ConsumeCryogen. */
+    public boolean cryoFree = false;
 
     /** Extra bullet damage (0.2 = +20%). */
     public float damageBonus = 0f;
@@ -204,6 +208,16 @@ public class AugmentModule extends Item{
     public void init(){
         super.init();
         if(tier < 1 || tier > 5) throw new IllegalArgumentException(name + ": module tier must be 1-5, got " + tier);
+    }
+
+    /** Researched like a block, for its recipe: the assemblers only offer unlocked modules, so producing one can't unlock it. */
+    @Override
+    public ItemStack[] researchRequirements(){
+        ItemStack[] out = new ItemStack[recipe.length];
+        for(int i = 0; i < out.length; i++){
+            out[i] = new ItemStack(recipe[i].item, UI.roundAmount(60 + Mathf.round(Mathf.pow(recipe[i].amount, 1.11f) * 20f, 10)));
+        }
+        return out;
     }
 
     public String romanTier(){

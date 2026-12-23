@@ -62,7 +62,9 @@ public class EclipseTechTree{
      * parent ({@link BlockDefinition#researchAfter()}, {@link ContentFamily#research}).
      */
     static TechNode find(UnlockableContent content){
-        TechNode node = TechTree.all.find(n -> n.content == content);
+        //tungsten and carbide are in Erekir's tree too: what goes under that node is shown on Erekir only
+        TechNode node = TechTree.all.find(n -> n.content == content && root(n) == Planets.serpulo.techTree);
+        if(node == null) node = TechTree.all.find(n -> n.content == content);
         if(node != null) return node;
         BlockDefinition d = Definitions.of(content);
         UnlockableContent parent = d != null ? d.researchAfter() : familyParents.get(content);
@@ -75,10 +77,15 @@ public class EclipseTechTree{
         throw new IllegalStateException("ECLIPSE: tech node not found for " + content.name);
     }
 
+    static TechNode root(TechNode node){
+        while(node.parent != null) node = node.parent;
+        return node;
+    }
+
     static TechNode child(TechNode parent, UnlockableContent content){
         TechNode node = new TechNode(parent, content, content.researchRequirements());
-        //resources are unlocked by producing them
-        if(content instanceof Liquid || content instanceof Item) node.objectives.add(new Produce(content));
+        //resources are unlocked by producing them, unless they have a research cost (upgrade modules)
+        if((content instanceof Liquid || content instanceof Item) && content.researchRequirements().length == 0) node.objectives.add(new Produce(content));
         return node;
     }
 }

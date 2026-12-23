@@ -8,17 +8,31 @@ import mindustry.type.*;
 import mindustry.world.*;
 import mindustry.world.blocks.liquid.*;
 
+import static eclipse.content.materials.silicones.Silicones.*;
+import static eclipse.content.materials.fluorine.Fluorine.*;
 import static eclipse.content.materials.polymers.Polymers.*;
 import static mindustry.type.ItemStack.*;
 
 /** Polymer liquid blocks: conduit, router, bridge and tank that acids cannot corrode. */
 public class PolymerLiquidBlocks extends ContentFamily{
-    public static Block polymerConduit, polymerLiquidRouter, polymerBridgeConduit, polymerLiquidTank;
+    public static Block polymerConduit, pvcConduit, ptfeConduit, selfSealingConduit, polymerLiquidRouter, polymerBridgeConduit, polymerLiquidTank;
 
     public PolymerLiquidBlocks(){
         text("polymer-conduit", "Polymer Conduit",
             "A polyethylene-lined conduit. Immune to corrosive chemicals that eat through ordinary conduits.", """
             The first corrosion-proof conduit. Use it for acids, chlorine, sodium hydroxide and acidic waste.
+            """);
+        text("pvc-conduit", "PVC Conduit",
+            "A cheap PVC pipe. Corrosion-proof, but holds half as much as a polymer conduit.", """
+            The cheap way to move acids: PVC and lead, no metaglass. It holds half as much as a Polymer Conduit, so use it for the smaller flows of waste, sodium hydroxide and gases.
+            """);
+        text("ptfe-conduit", "PTFE Conduit",
+            "A PTFE-lined conduit. Corrosion-proof, holds half again as much as a polymer conduit and takes far more damage.", """
+            The best chemical pipe: PTFE inside a metaglass jacket. Corrosion-proof like the other polymer pipes, it holds half again as much as a Polymer Conduit and is much harder to break, for the busiest acid and gas lines.
+            """);
+        text("self-sealing-conduit", "Self-Sealing Conduit",
+            "A silicone-sealed conduit. Never spills at an open end, and seals its own damage.", """
+            Silicone sealant in a polymer pipe. An open end holds its liquid instead of spilling it on the ground, and damage seals itself: it heals 1% of its health every second. Corrosion-proof like the other polymer pipes. Use it where a pipe gets shot at, or for lines you build ahead of the machine they will feed.
             """);
         text("polymer-liquid-router", "Polymer Liquid Router",
             "A corrosion-resistant liquid router.", """
@@ -43,6 +57,27 @@ public class PolymerLiquidBlocks extends ContentFamily{
             liquidPressure = 1.025f;
         }};
 
+        pvcConduit = new Conduit("pvc-conduit"){{
+            requirements(Category.liquid, with(pvc, 1, Items.lead, 1));
+            health = 70;
+            liquidCapacity = 8f;
+            liquidPressure = 1.025f;
+        }};
+
+        ptfeConduit = new Conduit("ptfe-conduit"){{
+            requirements(Category.liquid, with(ptfe, 1, Items.metaglass, 1));
+            health = 220;
+            liquidCapacity = 24f;
+            liquidPressure = 1.025f;
+        }};
+
+        selfSealingConduit = new SelfSealingConduit("self-sealing-conduit"){{
+            requirements(Category.liquid, with(silicone, 1, polyethylene, 1, Items.metaglass, 1));
+            health = 120;
+            liquidCapacity = 16f;
+            liquidPressure = 1.025f;
+        }};
+
         polymerLiquidRouter = new LiquidRouter("polymer-liquid-router"){{
             requirements(Category.liquid, with(polyethylene, 4, Items.metaglass, 2));
             health = 90;
@@ -58,6 +93,7 @@ public class PolymerLiquidBlocks extends ContentFamily{
             liquidCapacity = 16f;
             fadeIn = moveArrows = false;
             arrowSpacing = 6f;
+            hasPower = false;
             ((Conduit)polymerConduit).bridgeReplacement = this;
         }};
 
@@ -73,6 +109,9 @@ public class PolymerLiquidBlocks extends ContentFamily{
     @Override
     public void research(Research r){
         r.after(SteamCracker.steamCracker, polymerConduit);
+        r.after(polymerConduit, pvcConduit);
+        r.after(polymerConduit, ptfeConduit);
+        r.after(polymerConduit, selfSealingConduit);
         r.after(polymerConduit, polymerLiquidRouter);
         r.after(polymerConduit, polymerBridgeConduit);
         r.after(polymerConduit, polymerLiquidTank);
@@ -80,7 +119,7 @@ public class PolymerLiquidBlocks extends ContentFamily{
 
     @Override
     public void menu(Menu m){
-        m.after(Conduits.surgeConduit, polymerConduit);
+        m.after(Conduits.surgeConduit, polymerConduit, pvcConduit, ptfeConduit, selfSealingConduit);
         m.after(Blocks.liquidRouter, polymerLiquidRouter);
         m.after(Blocks.bridgeConduit, polymerBridgeConduit);
         m.after(Blocks.liquidTank, polymerLiquidTank);

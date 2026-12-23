@@ -35,8 +35,8 @@ public class ElectricHeater extends Machine{
             size = 2;
             health = 300;
             heatOutput = 4f;
-            consumePower(3f);
-            drawer = new DrawMulti(new DrawDefault(),
+            consumePower(5f); //300/s for 4 heat: more than a boiler and turbine get back from it (70/s per heat), so no free power
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 16; interval = 3f; sine = false; }},
                 new DrawGlowRegion("-coils"){{ color = Color.valueOf("ff6a3d"); alpha = 0.9f; glowScale = 5f; glowIntensity = 0.3f; }},
                 new DrawHeatOutput());
         }};

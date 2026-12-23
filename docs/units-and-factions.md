@@ -33,7 +33,7 @@ public class StrikeLine extends UnitLine{
 
     public StrikeLine(){
         unit("wraith", "Wraith", "A fast scout that marks targets.", """
-            The wiki page.
+            The Codex page.
             """);
         unit("interceptor", "Interceptor", "...", """
             ...
@@ -109,7 +109,7 @@ A unit only an enemy faction sends is never researched or built. Give it a count
 counter("wasp", "Fast flyers with an acid sting. Anti-air that hits several at once (Thunderhead, Cloudbreaker, Scatter) beats them.");
 ```
 
-It shows as a tip on the unit's wiki page, next to when the unit comes (read from the faction's wave lists by
+It shows as a tip on the unit's Codex page, next to when the unit comes (read from the faction's wave lists by
 `GuideChapters.schedule`).
 
 ## The factions
@@ -130,6 +130,10 @@ The factions come on top of the map's own waves, which keep running. Their rhyth
 
 Every 6th wave the Swarm and the Dominion arrive together, and every 10th the Tide joins the Swarm.
 
+The Tide's boats are `TideBoatUnit`s: hovering, so they cross water and land, and blocked only by terrain walls; they
+drive over buildings, player walls included. The class is registered with `EntityMapping` (as `eclipse-tide-boat`) in
+`Tide.create()`, so saves and clients know it before any save loads.
+
 ## FactionWaves
 
 `src/eclipse/setup/FactionWaves.java` decides when the factions attack. What happens when a game starts or a save loads:
@@ -141,6 +145,7 @@ flowchart TD
     P -- no --> W{"On a faction's<br/>own planet?"}
     W -- yes --> O["Only that faction, every wave,<br/>heavier groups sooner"]
     W -- no --> T{"Tag eclipse-faction<br/>in the rules?"}
+    W -- "no, a Serpulo sector" --> C["Factions join once, all but their<br/>first units 15 waves later"]
     T -- no --> A["Add the factions to the map's waves,<br/>write the tag"]
     T -- yes --> K["Keep what the save has"]
     A --> E{"On Erekir?"}
@@ -153,6 +158,10 @@ flowchart TD
 - **PvP** only when the wave team owns no core and so attacks every team alike (`neutralWaves()`).
 - **Faction worlds** are checked on every load, because the game writes fresh vanilla waves when it invades a captured
   sector. Heavier groups start later the closer a sector is to the start sector (`worldDelay()`).
+- **Serpulo's sectors** get the campaign's schedule (`campaignWaves()`): each faction's first unit as everywhere, everything
+  else 15 waves later (16 for the Swarm, so it keeps its rhythm). `+later` in the tag marks it; a sector in progress from
+  before gets it on its next load. Units with 7,000 health or more come from one spawn point, not from every one
+  (`oneSpawnEach()`). A test in `FactionWavesTest` keeps every wave under twice the hardest one the map itself has sent by then.
 - **Erekir** gets the factions three times as tough (`erekirToughness`), given as wave shields so the units themselves
   are unchanged.
 - **Deep water.** A ground group from every spawn point would drown at a spawn on deep water, so on such maps each one

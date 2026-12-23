@@ -13,7 +13,7 @@ Where sprites go and what each layer does, the pixel art source files, the revie
 ## Where sprites go
 
 A content's sprites sit next to its definition file, named after the content. `build.ps1` copies them into the mod,
-and `test.ps1` fails on any sprite the content asks for that isn't there.
+and the tests (`AssetsTest`) fail on any sprite the content asks for that isn't there.
 
 | File | Use |
 |---|---|
@@ -44,7 +44,8 @@ Sprites are 32 pixels per tile, like vanilla's:
 
 Every sprite is drawn in vanilla's own pixel style, and every machine is shaped by what it does, so a player can tell a
 press from an extruder, or a distillation column from a reactor, at a glance. Heat shows on the side that receives it.
-Compare new sprites against vanilla before they go in (see [Review sheets](#review-sheets)).
+Compare new sprites against vanilla before they go in (see [Review sheets](#review-sheets)). The rules themselves,
+measured from vanilla's sprites, are in [Drawing sprites](drawing-sprites.md).
 
 ## Pixel art sources
 
@@ -140,4 +141,4 @@ milestone chime at -10 dB.
 
 ---
 
-<sub>[← Wiki and texts](wiki-and-texts.md) &nbsp;·&nbsp; [All pages](README.md)</sub>
+<sub>[← Codex and texts](wiki-and-texts.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Drawing sprites →](drawing-sprites.md)</sub>

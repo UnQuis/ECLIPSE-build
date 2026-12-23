@@ -1,8 +1,8 @@
 <sub>[ECLIPSE developer docs](README.md) › Systems and interface</sub>
 
-# Wiki and texts
+# Codex and texts
 
-Where every text lives, the bundle's keys, the markup wiki pages and guides use, and how the guide files are built.
+Where every text lives, the bundle's keys, the markup Codex pages and guides use, and how the guide files are built.
 
 **Content texts** the definition files &nbsp;·&nbsp; **Interface strings** `assets/bundles/bundle.properties`
 &nbsp;·&nbsp; **Guides** `assets/wiki/guides/` &nbsp;·&nbsp; **Code** `src/eclipse/ui/WikiTexts.java`, `GuideChapters.java`
@@ -14,7 +14,7 @@ Where every text lives, the bundle's keys, the markup wiki pages and guides use,
 
 ```mermaid
 flowchart LR
-    D["Definition files<br/>name, description, wiki,<br/>text(...), counter(...)"] --> P["A content's wiki page"]
+    D["Definition files<br/>name, description, Codex,<br/>text(...), counter(...)"] --> P["A content's Codex page"]
     G["Guide files<br/>assets/wiki/guides/"] --> GP["Guide pages"]
     B["bundle.properties<br/>interface, settings, stats,<br/>abilities, statuses"] --> UI["Every screen"]
     GM["The game's data<br/>recipes, stats, research"] --> P
@@ -22,7 +22,7 @@ flowchart LR
 
 | Text | Where |
 |---|---|
-| A block's name, description and wiki page | Its definition file: `name`, `description`, `wiki` |
+| A block's name, description and Codex page | Its definition file: `name`, `description`, `wiki` |
 | A family's content (items, liquids, units, modules, terrain) | The family's constructor: `text(...)`, `unit(...)`, a module family's shared `wiki` |
 | How to beat an enemy unit | The unit line's constructor: `counter(unit, text)` |
 | A vanilla item ECLIPSE takes over | The family's constructor: `wiki(Items.tungsten, text)` |
@@ -50,12 +50,12 @@ placeholders. For a phone version: `Core.bundle.get(mobile ? "eclipse-build.hove
 In `bundle.properties`, `\n` is a line break; keep each string on one line, as the file does.
 
 > [!NOTE]
-> `test.ps1` fails if the interface code asks for a key the bundle doesn't have, or if ECLIPSE content has no name or
-> description anywhere.
+> The tests (`CodexTest`, `AssetsTest`) fail if the interface code asks for a key the bundle doesn't have, or if ECLIPSE
+> content has no name or description anywhere.
 
 ## Page text
 
-A wiki page (`wiki = """..."""`) and a guide use the same markup:
+A Codex page (`wiki = """..."""`) and a guide use the same markup:
 
 | Write | Shows as |
 |---|---|
@@ -85,7 +85,7 @@ wiki = """
 
 ## Guides
 
-Each guide is one file in `assets/wiki/guides/`, named `NN-id.md`: `NN` is its place in the wiki's menu and `id` is how
+Each guide is one file in `assets/wiki/guides/`, named `NN-id.md`: `NN` is its place in the Codex's menu and `id` is how
 the code refers to it (`start` for `01-start.md`).
 
 | # | Guide | Icon | Chapters |
@@ -157,7 +157,8 @@ name, with its description.
 - Keep numbers to the ones that won't change with balance, or check them after a balance pass: unlike the page headers,
   guide text is not read from the game.
 
-`test.ps1` parses every guide and checks the chapters, callouts and checklist rows (`wiki guides parse`).
+`CodexTest` parses every guide and checks the chapters, callouts and checklist rows
+(`guidesSplitIntoChaptersWithWorkingCalloutsAndChecklists`).
 
 ## Search
 
@@ -174,7 +175,7 @@ Translations are player-made files in `assets/Languages/`, named `bundle_<code>.
 |---|---|
 | Any key from `bundle.properties` | That interface string |
 | `block.eclipse-x.name`, `.description` (also `item.`, `liquid.`, `unit.`, `status.`, `planet.`) | A content's name and description from its definition file |
-| `wiki.eclipse-x` | A content's wiki page (a module family's page is keyed by its first tier) |
+| `wiki.eclipse-x` | A content's Codex page (a module family's page is keyed by its first tier) |
 | `wiki.eclipse-x.counter` | How to beat an enemy unit |
 | `eclipse.font` | The language's font: a Font setting id (`openmono`, `manrope`, `monospace`, `default` for the game's own) |
 
@@ -197,10 +198,11 @@ on Default, the translation's `eclipse.font` is used. A picked font that lacks a
 has no Cyrillic or Hangul) is swapped for the translation's font, or for the game's own font when it names none, so
 text never mixes two fonts. Fonts ship in `assets/fonts` with their licence; the game's FreeType reads TrueType only.
 
-`test.ps1` writes `assets/Languages/translation_blueprint.properties`: every translatable text in English, the
-interface strings and then every content's name, description, page and tip, read from the loaded game. Translators
-start from it, so they never need to read the code. The test also checks every translation reads and reports how
-much of the blueprint it covers (`translations read`). `build.ps1` leaves the blueprint out of the jar.
+`TranslationsTest` checks `assets/Languages/translation_blueprint.properties` against the loaded game and rewrites it
+when it is out of date (that run fails, so the change is seen and committed): every translatable text in English, the
+interface strings and then every content's name, description, page and tip. Translators start from it, so they never
+need to read the code. The test also checks every translation reads and knows lines of the blueprint. `build.ps1` and
+the Gradle jar leave the blueprint out of the jar.
 
 ---
 

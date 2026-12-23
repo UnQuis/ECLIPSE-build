@@ -8,6 +8,7 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
 import eclipse.content.machines.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.gen.*;
@@ -20,7 +21,7 @@ import mindustry.world.blocks.power.*;
 import mindustry.world.blocks.production.*;
 
 import static eclipse.ui.EclipseStyles.*;
-import static eclipse.ui.Numbers.*;
+import static eclipse.qol.common.Numbers.*;
 import static mindustry.Vars.*;
 
 /** The header of a wiki page: icon, name, tags and the key numbers; in a game, a line on what the base has of it. */

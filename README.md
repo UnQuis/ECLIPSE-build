@@ -38,7 +38,7 @@ already started.
 
 ## Getting started
 
-The mod comes with its own wiki. Open it from the pause menu (or press I over any ECLIPSE block on desktop) and start
+The mod comes with its own Codex. Open it from the pause menu (or press I over any ECLIPSE block on desktop) and start
 with the Getting Started guide. Its checklists tick themselves off as you build, so it doubles as a to-do list.
 
 A good first order:
@@ -49,7 +49,7 @@ A good first order:
 4. Once titanium flows, add a Metal Press, a Lathe and an Assembler for the parts the mid game is built from.
 
 When something stops, the machine tells you why ("Brine has nowhere to go", "No heat", "Underpowered: needs 480/s").
-The production panel (O, or the button in the wiki) shows what your base makes and uses, what runs short and which
+The production panel (O, or the button in the Codex) shows what your base makes and uses, what runs short and which
 machines are stuck. K marks every stopped machine on the map.
 
 All of the mod's options are under Settings → ECLIPSE.
@@ -72,8 +72,9 @@ Some other things you will run into:
 - Acids and chlorine corrode ordinary conduits, so they need polymer or plated ones.
 - Furnaces and reactors run on heat from heaters, geothermal taps or a fission reactor. Heat can be passed along with
   heat exchangers and kept in thermal storage.
-- The new ore veins are real minerals: pentlandite, chromite, cobaltite, wolframite, molybdenite, sperrylite and
-  bauxite. Crushing gives 1 metal per ore, flotation 1.5 plus byproducts, and leaching 2. Scrap can be washed for
+- The new ore veins are real minerals: pentlandite, chromite, cobaltite, wolframite, molybdenite, three platinum ores
+  (native platinum, isoferroplatinum, cooperite), gold-bearing quartz and bauxite. Crushing gives 1 metal per ore; flotation, smelting,
+  leaching and pressure leaching give 1.25, 1.5, 2 and 3. Platinum can also be refined through aqua regia for 2.5 per ore. Scrap can be washed for
   metals on any map.
 - Power goes from fuel cells, methane turbines and biofuel engines up through solar farms and combined-cycle turbines
   to fission, breeder and fusion reactors. At the very end is the World Engine, which is built in six stages.
@@ -103,7 +104,7 @@ where.
 
 Sorters with rules, priority mergers, ratio splitters, line balancers, buffers that keep a reserve, batch gates and
 smart unloaders. The routers never lose or duplicate items. Belts go up to 60 items/s and conduits up to 6000
-liquid/s, and the vanilla junction, bridge and phase conveyor are sped up to match.
+liquid/s, with chromium and carbide junctions, bridges and phase blocks to match.
 
 The Robot Dispatch Hub sends logistics, repair and shield drones to jobs you give them, and logic processors can read
 ECLIPSE machines, set their recipe and overclock, and look up recipes.
@@ -178,8 +179,8 @@ times their usual strength.
 ## Phones
 
 ECLIPSE is made to be played on Android held upright. Machine menus stay on screen, and the screens you would open with
-a key on desktop have buttons: the wiki is in the pause menu, and the production panel and the stopped-machine marks
-are reached from the wiki. The Upgrade Section shortcut and the placement hints are desktop only.
+a key on desktop have buttons: the Codex is in the pause menu, and the production panel and the stopped-machine marks
+are reached from the Codex. The Upgrade Section shortcut and the placement hints are desktop only.
 
 ## Multiplayer
 
@@ -214,7 +215,7 @@ quicker to track down.
 ## For modders
 
 The [developer docs](docs/README.md) explain how the code is organised and how to add machines, turrets, units,
-modules and planets.
+modules and planets. [TESTING.md](TESTING.md) explains how to run and write the tests.
 
 ## Everything in the mod
 
@@ -224,6 +225,11 @@ modules and planets.
 ![All ECLIPSE content](docs/images/content.png)
 
 </details>
+
+## Credits
+
+[UnQuis](https://github.com/UnQuis) made the eclipse loading screen and the crisp text, which draws the UI font at the
+size it is shown instead of stretching it.
 
 ## License
 

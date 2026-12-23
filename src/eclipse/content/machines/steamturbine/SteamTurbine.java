@@ -38,12 +38,14 @@ public class SteamTurbine extends Machine{
             size = 3;
             health = 600;
             liquidCapacity = 40f;
-            powerProduction = 35f / 3f; //700/s: a fission reactor + boiler + 4 turbines gives 2800/s, three thorium reactors
-            consumeLiquid(steam, 12f / 60f);
-            outputLiquid = new LiquidStack(purifiedWater, 5f / 60f);
+            powerProduction = 70f / 3f; //1,400/s: a fission reactor + boiler + 4 turbines gives 5,600/s, a breeder reactor's 10 give 14,000/s
+            //70 power per heat through a boiler: below the Electric Heater's 75 per heat, or heaters and turbines would make free power
+            consumeLiquid(steam, 24f / 60f);
+            outputLiquid = new LiquidStack(purifiedWater, 10f / 60f);
             generateEffect = Fx.steam;
             effectChance = 0.04f;
-            drawer = new DrawMulti(new DrawDefault(), new DrawRegion("-rotor", 8f, true), new DrawGlowRegion(){{ color = Color.valueOf("9fd8ff"); }});
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 24; interval = 2f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("9fd8ff"); }});
         }};
     }
 

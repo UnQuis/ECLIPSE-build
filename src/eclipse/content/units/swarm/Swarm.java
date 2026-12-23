@@ -1,5 +1,6 @@
 package eclipse.content.units.swarm;
 
+import arc.*;
 import arc.func.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
@@ -10,10 +11,13 @@ import eclipse.defs.*;
 import mindustry.content.*;
 import mindustry.entities.abilities.*;
 import mindustry.entities.bullet.*;
+import mindustry.game.EventType.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
 
+import static eclipse.content.materials.biochemistry.Biochemistry.*;
+import static mindustry.Vars.*;
 import static eclipse.content.units.UnitParts.*;
 
 /**
@@ -38,7 +42,7 @@ public class Swarm extends UnitLine{
             """);
         counter("mite", "They come in numbers and repair themselves. Splash damage (Ripple, Acid Mortar, Tremor) clears them before they reach your walls; keep steady fire on them so their exoskeleton never grows.");
         unit("wasp", "Wasp", "Swarm. Fast flyer whose acid sting corrodes its target.", """
-            Swarm. A fast flyer whose acid sting corrodes its target. Make sure you have anti-air from about wave 6.
+            Swarm. A fast flyer whose acid sting corrodes its target. The first come on wave 6, on Serpulo's sectors on wave 22: have anti-air by then.
             """);
         counter("wasp", "Fast flyers with an acid sting. Anti-air that hits several at once (Thunderhead, Cloudbreaker, Scatter) beats them.");
         unit("spitter", "Spitter", "Swarm. Lobs globs of acid that leave corrosive pools.", """
@@ -51,12 +55,12 @@ public class Swarm extends UnitLine{
         counter("brood", "Bursts into four Mites when it dies. Kill it away from your walls, with splash ready for what comes out.");
         unit("behemoth", "Behemoth",
             "Swarm boss. Regenerates quickly, keeps laying Mite eggs (they hatch after 3 seconds: kill them before they do) and bombards with acid.", """
-            Swarm boss. It regenerates quickly, lays a Mite egg every 6 seconds while it advances and bombards with acid. It comes every 12 waves from wave 30. The eggs hatch after 3 seconds; until then they cannot move or attack and take double damage, so splash turrets can wipe each clutch. Focus fire on it; long fights only give it more Mites.
+            Swarm boss. It regenerates quickly, lays a Mite egg every 6 seconds while it advances and bombards with acid. It comes every 12 waves, from wave 30 in custom games and from wave 46 on Serpulo's sectors. The eggs hatch after 3 seconds; until then they cannot move or attack and take double damage, so splash turrets can wipe each clutch. Focus fire on it; long fights only give it more Mites.
             """);
         counter("behemoth", "Lays Mite eggs as it walks. Splash the eggs before they hatch (3 seconds), and focus fire on the Behemoth: long fights only give it more Mites. Sulfur shells (Etched) stop its exoskeleton growing back.");
         unit("scrabba", "Scrabba",
             "Swarm boss: a giant scorpion and a melee unit. Its claws crush everything in a 3x3 area in front of it, walls included; its stinger saps its target, healing Scrabba and leaving the target Sapped. Its exoskeleton holds up to 3000 damage.", """
-            Swarm boss: a giant scorpion, every 20 waves from wave 50 (on the Hive from wave 30 on its hardest sectors, up to 15 waves later on calm ones). The first melee unit: it walks up to your walls and its claws crush a 3x3 area in front of them, walls included, with double damage to buildings. Its stinger saps whatever it hits, healing Scrabba and leaving the target Sapped. Its exoskeleton holds up to 3000 damage and grows back at full health. Keep steady fire on it so the exoskeleton never returns, etch it with sulfur shells, and keep layered walls so it can't chew straight through.
+            Swarm boss: a giant scorpion, every 20 waves from wave 50 (from wave 66 on Serpulo's sectors; on the Hive from wave 30 on its hardest sectors, up to 15 waves later on calm ones). The first melee unit: it walks up to your walls and its claws crush a 3x3 area in front of them, walls included, with double damage to buildings. Its stinger saps whatever it hits, healing Scrabba and leaving the target Sapped. Its exoskeleton holds up to 3000 damage and grows back at full health. Keep steady fire on it so the exoskeleton never returns, etch it with sulfur shells, and keep layered walls so it can't chew straight through.
             """);
         counter("scrabba", "A melee unit: it has to reach your walls. Hit it hard while it walks up, keep steady fire on it so its exoskeleton stays down, and etch it with sulfur shells. Several wall layers buy time against its claws; its stinger heals it, so focus fire.");
 
@@ -64,8 +68,25 @@ public class Swarm extends UnitLine{
         text("incubating", "Incubating", "A freshly laid egg: it cannot move or attack and takes double damage until it hatches.", "");
     }
 
+    public static UnitType[] all(){
+        return new UnitType[]{mite, wasp, spitter, brood, behemoth, scrabba};
+    }
+
+    /** Chitin a dead Swarm unit leaves: about one per 8 units of size. */
+    static int chitinOf(Unit unit){
+        return Math.max(1, Mathf.round(unit.hitSize / 8f));
+    }
+
     @Override
     public void create(){
+        //a Swarm unit killed near a core: its shell plates are gathered into the closest enemy core within 60 blocks
+        Events.on(UnitDestroyEvent.class, e -> {
+            if(net.client() || !Structs.contains(all(), e.unit.type)) return;
+            Building core = state.teams.closestEnemyCore(e.unit.x, e.unit.y, e.unit.team);
+            if(core == null || !core.within(e.unit, 60f * tilesize)) return;
+            int add = Math.min(chitinOf(e.unit), core.getMaximumAccepted(chitin) - core.items.get(chitin));
+            if(add > 0) core.items.add(chitin, add);
+        });
         exoskeleton = new StatusEffect("exoskeleton"){{
             color = Color.valueOf("d8c48a");
             healthMultiplier = 1.25f; //damage taken / 1.25: 20% less

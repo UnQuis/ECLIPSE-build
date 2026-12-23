@@ -3,7 +3,7 @@
 # Adding content
 
 Everything ECLIPSE adds lives in its own folder under `src/eclipse/content/<kind>/`: one Java file with the definition,
-its texts and wiki page, its sprites, and any class only it uses. To add something, make a folder and put the files in
+its texts and Codex page, its sprites, and any class only it uses. To add something, make a folder and put the files in
 it. Nothing else needs changing.
 
 **Code** `src/eclipse/content/` &nbsp;·&nbsp; **Base classes** `src/eclipse/defs/`
@@ -19,10 +19,10 @@ flowchart LR
     F["Your folder<br/>WireDrawer.java<br/>wire-drawer.png"] --> B["build.ps1<br/>lists the definition,<br/>copies the sprites"]
     B --> L["loadContent()<br/>Definitions.load()"]
     L --> C["create()<br/>makes the block"]
-    L --> T["Texts<br/>name, description, wiki"]
+    L --> T["Texts<br/>name, description, Codex"]
     C --> R["Tech tree<br/>researchAfter()"]
     C --> M["Build menu<br/>menuAfter()"]
-    R --> X["test.ps1<br/>checks it all"]
+    R --> X["gradlew test<br/>checks it all"]
     M --> X
     T --> X
 ```
@@ -65,9 +65,9 @@ The constructor sets the texts; three methods do the rest.
 
 | Member | What it is |
 |---|---|
-| `name` | Shown in menus and as the wiki title. Required. |
-| `description` | One or two sentences for the build menu and the top of the wiki page. Required. |
-| `wiki` | The wiki page, in the markup described in [Wiki and texts](wiki-and-texts.md#page-text). |
+| `name` | Shown in menus and as the Codex title. Required. |
+| `description` | One or two sentences for the build menu and the top of the Codex page. Required. |
+| `wiki` | The Codex page, in the markup described in [Codex and texts](wiki-and-texts.md#page-text). |
 | `create()` | Makes the block and stores it in a static field. Runs after every item, liquid, module and unit exists. |
 | `researchAfter()` | What is researched just before it: a vanilla block, another definition's block, or an item. `null` keeps it out of the tech tree. |
 | `menuAfter()` | What it comes right after in the build menu. |
@@ -82,7 +82,7 @@ The constructor gives each piece its texts with `text(name, title, description, 
 
 | Class | Adds |
 |---|---|
-| `MaterialFamily` | `vein(ore, scale, near, far, minDst)`: where its ores form on generated maps. Material families load before any other content. |
+| `MaterialFamily` | `vein(ore, scale, near, far, minDst)`: where its ores form on generated maps. `mineral(mineral, metal)`, `mineral(mineral, metal, perTwo)`, `chemistryOnly(mineral, metal)`, `minedAsIs(item)`: what its ore drops and what that refines into (see [Ores and minerals](ores-and-minerals.md)). Material families load before any other content. |
 | `UnitLine` | `unit(...)` for texts, `counter(...)` for how to beat an enemy unit. Unit lines load before every block, so a block may build their units. |
 | `ModuleFamily` | `text(module, title, description)` per tier, and one `wiki` page all tiers share. |
 
@@ -92,7 +92,7 @@ The constructor gives each piece its texts with `text(name, title, description, 
 > Loading stops with an error if a family gives texts to content it never makes, so a typo in a name shows up the
 > first time you start the game.
 
-A family can also take over vanilla content: the tungsten family gives vanilla tungsten its wiki page with
+A family can also take over vanilla content: the tungsten family gives vanilla tungsten its Codex page with
 `wiki(Items.tungsten, text)`. The item keeps vanilla's name and description.
 
 ## Naming
@@ -126,7 +126,8 @@ name in guide files and logic, and the short one in Java. Other code reaches the
 - units through `r.reconstructorLine(factory, tiers...)`: the first unit after its factory, each next one after the one
   before and its reconstructor, the way vanilla units are researched.
 
-Items and liquids left out of `research` are unlocked by producing them, like vanilla's. Research costs come from the
+Items and liquids are unlocked by producing them, like vanilla's; upgrade modules are the exception, researched for
+a cost from their recipe. Research costs come from the
 build costs, as in vanilla. The three ECLIPSE planets and Erekir show the same Serpulo tree, so research is shared.
 
 ## Menu order
@@ -153,17 +154,19 @@ Placed content can itself be an anchor, so a row of blocks points each at the on
 For anything new:
 
 - [ ] A folder under the right kind, named after the content, with the `package` line to match.
-- [ ] `name` and `description` (or `text(...)` for each piece of a family), and a wiki page.
+- [ ] `name` and `description` (or `text(...)` for each piece of a family), and a Codex page.
 - [ ] A place in the tech tree (`researchAfter()` or `research(r)`), unless it should be unlocked by producing it.
 - [ ] A place in the menus (`menuAfter()` or `menu(m)`).
+- [ ] An ore drops a mineral, never the metal, declared with `mineral(...)` or `chemistryOnly(...)`: the basic
+  refining is then generated. See [Ores and minerals › Checklist](ores-and-minerals.md#checklist).
 - [ ] Its sprites, named after the content (see [Sprites and sounds](sprites-and-sounds.md)).
 - [ ] A `Machine` has a `kind`.
 - [ ] A building with a tap menu uses `BlockMenu` (see [Logistics](logistics.md#block-menus)).
 - [ ] A building that saves state raises `version()` for new fields and reads them only for newer revisions.
-- [ ] `test.ps1` passes.
+- [ ] The tests pass: `gradlew test` (see [Testing](../TESTING.md)).
 
-`test.ps1` fails for content without a name, description or wiki page, a building without a tech tree or menu place,
-and any missing sprite.
+The tests fail for content without a name, description or Codex page, a building without a tech tree or menu place,
+and any missing sprite (`ContentRulesTest`, `AssetsTest`, `CodexTest`).
 
 ---
 

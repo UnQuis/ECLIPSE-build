@@ -4,6 +4,7 @@ import arc.func.*;
 import eclipse.content.augments.AugmentModule.*;
 import eclipse.content.machines.*;
 import eclipse.content.materials.acids.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import java.util.*;
 import mindustry.*;
@@ -42,7 +43,8 @@ public class AugmentContent{
     public static final Fit catalytic = new Fit("catalytic", b -> b instanceof Chemistry.Machine c && c.usesCatalyst());
 
     /** Crafters with a product liquid (waste is not a product). */
-    public static final Fit liquidProducers = new Fit("liquid-producers", b -> b instanceof GenericCrafter g && AugmentationCoupler.primaryLiquid(g) != null);
+    public static final Fit liquidProducers = new Fit("liquid-producers", b -> b instanceof RecipeCrafter rc ? rc.recipes.contains(r -> AugmentationCoupler.primaryLiquid(r.liquidOutputs) != null)
+        : b instanceof GenericCrafter g && AugmentationCoupler.primaryLiquid(g.outputLiquids) != null);
 
     /** Machines that turn an acid into acidic waste (Chemistry recovers it inside the machine, as the waste is made). */
     public static final Fit wasteProducers = new Fit("waste-producers", b -> b instanceof Chemistry.Machine c && c.makesWaste());
@@ -65,7 +67,7 @@ public class AugmentContent{
 
     /** Runs once the module families exist: acidic waste for Waste Recovery, and a component in every module's recipe. */
     public static void load(){
-        AugmentationCoupler.wasteLiquids.add(Acids.acidicWaste);
+        AugmentationCoupler.wasteLiquids.addAll(Acids.acidicWaste, Acids.spentSulfuricAcid, Acids.spentPickleLiquor);
 
         //mechanical components by tier: gears (I), titanium gears (II), precision components (III), experimental cores (IV)
         for(Item item : Vars.content.items()){

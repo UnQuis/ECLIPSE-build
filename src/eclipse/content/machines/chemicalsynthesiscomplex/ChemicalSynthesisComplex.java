@@ -16,6 +16,7 @@ import static eclipse.content.materials.copper.Copper.*;
 import static eclipse.content.materials.electronics.Electronics.*;
 import static eclipse.content.materials.machineparts.MachineParts.*;
 import static eclipse.content.materials.nitrogenchemistry.NitrogenChemistry.*;
+import static eclipse.content.materials.catalysts.SpentCatalysts.*;
 import static eclipse.content.materials.platinum.Platinum.*;
 import static eclipse.content.materials.superalloy.Superalloy.*;
 import static mindustry.type.ItemStack.*;
@@ -43,14 +44,16 @@ public class ChemicalSynthesisComplex extends Machine{
             craftTime = 120f;
             pressureRequired = 0.8f;
             catalyst = platinum;
+            spentCatalyst = spentPlatinum;
             craftsPerCatalyst = 20;
             consumeItems(with(copperWire, 4, aetherite, 1));
-            consumeLiquids(LiquidStack.with(nitricAcid, 4f / 60f, liquidNitrogen, 6f / 60f));
+            consumeLiquid(nitricAcid, 4f / 60f);
+            consume(new ConsumeCryogen(liquidNitrogen, 6f / 60f));
             consumePower(6f);
             outputItem = new ItemStack(superconductor, 2);
             craftEffect = Fx.smeltsmoke;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(liquidNitrogen, 5f),
-                new DrawBubbles(Color.valueOf("e8f6ff")){{ amount = 14; radius = 1.2f; spread = 9f; timeScl = 30f; }}, new DrawDefault());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("7fe0ff"); }});
         }};
     }
 

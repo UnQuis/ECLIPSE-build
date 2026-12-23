@@ -46,6 +46,7 @@ public class Aetherite extends MaterialFamily{
         superconductingMotor = new Item("superconducting-motor", Color.valueOf("8fd0ff")){{ cost = 3.5f; }};
 
         oreAetherite = new OreBlock("ore-aetherite", aetherite);
+        minedAsIs(aetherite);
         vein(oreAetherite, 14f, 0.91f, 0.86f, 0.55f);
     }
 
@@ -60,6 +61,6 @@ public class Aetherite extends MaterialFamily{
         m.after(Items.phaseFabric, aetherite);
         m.after(aetherite, superconductor);
         m.after(superconductor, superconductingMotor);
-        m.after(Platinum.orePlatinum, oreAetherite);
+        m.after(Platinum.oreCooperite, oreAetherite);
     }
 }

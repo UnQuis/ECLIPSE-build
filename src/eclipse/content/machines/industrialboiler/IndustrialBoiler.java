@@ -37,12 +37,11 @@ public class IndustrialBoiler extends Machine{
             health = 650;
             liquidCapacity = 60f;
             heatRequirement = 10f;
-            maxEfficiency = 10f; //up to 100 heat: a fission reactor (40) drives it at 4x, a breeder reactor (100) at 10x
+            maxEfficiency = 20f; //up to 200 heat: a fission reactor (80) drives it at 8x, a breeder reactor (200) at 20x
             consumeLiquid(purifiedWater, 6f / 60f);
             outputLiquid = new LiquidStack(steam, 12f / 60f);
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(purifiedWater, 4f),
-                new DrawBubbles(Color.white){{ amount = 20; radius = 1.5f; spread = 6f; timeScl = 20f; }},
-                new DrawDefault(), new Animations.DrawMove("-needle"){{ pivotX = 9f; pivotY = -9.5f; swing = 40f; period = 120f; }}, new DrawHeatInput());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 40; interval = 3f; sine = false; }},
+                new DrawGlowRegion(){{ color = Color.valueOf("ff8a3d"); }}, new DrawHeatInput());
         }};
     }
 

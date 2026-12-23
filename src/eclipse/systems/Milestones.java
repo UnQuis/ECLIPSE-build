@@ -83,6 +83,19 @@ public class Milestones{
         return fresh;
     }
 
+    /** Records a milestone reached some other way than holding an item (see ZeroDischarge). False if the team already had it. */
+    public static boolean reach(Team team, String id){
+        String tag = tag(team);
+        ObjectSet<String> done = ObjectSet.with(state.rules.tags.get(tag, "").split(","));
+        if(!done.add(id)) return false;
+        state.rules.tags.put(tag, String.join(",", done.toSeq().select(s -> !s.isEmpty())));
+        return true;
+    }
+
+    public static boolean has(Team team, String id){
+        return ObjectSet.with(state.rules.tags.get(tag(team), "").split(",")).contains(id);
+    }
+
     /** The rules tag holding a team's milestones: the plain tag for the default team (as saves before PvP support), suffixed for others. */
     public static String tag(Team team){
         return team == state.rules.defaultTeam ? tag : tag + "-" + team.id;
@@ -109,7 +122,7 @@ public class Milestones{
      * Shows the milestone with the material and how long it took ("Titanium Rod  1:32", this save's game time). In the
      * game's toast queue, so it never covers another toast, but built here: the game's toast plays its own sound.
      */
-    static void announce(String id){
+    public static void announce(String id){
         if(headless || !EclipseSettings.milestones.on()) return;
         UnlockableContent c = null;
         for(String[] m : list) if(m[0].equals(id)) c = content(m[1]);

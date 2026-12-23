@@ -28,7 +28,7 @@ public class IndustrialBattery extends BlockDefinition{
     @Override
     public Block create(){
         return industrialBattery = new Battery("industrial-battery"){{
-            requirements(Category.power, with(leadAcidCell, 20, Items.lead, 40, Items.titanium, 20, Items.silicon, 10, titaniumRod, 5, insulatedCable, 10));
+            requirements(Category.power, with(leadAcidCell, 5, Items.lead, 40, Items.titanium, 20, Items.silicon, 10, titaniumRod, 5, insulatedCable, 10));
             size = 2;
             health = 400;
             consumePowerBuffered(25000f);

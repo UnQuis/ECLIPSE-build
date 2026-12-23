@@ -1,7 +1,9 @@
 package eclipse.defs;
 
 import arc.struct.*;
+import eclipse.setup.*;
 import eclipse.world.EclipseSerpuloGenerator.*;
+import mindustry.type.*;
 import mindustry.world.*;
 
 /**
@@ -21,5 +23,30 @@ public abstract class MaterialFamily extends ContentFamily{
      */
     protected void vein(Block ore, float scale, float near, float far, float minDst){
         veins.add(new OreVein(ore, scale, near, far, minDst));
+    }
+
+    /**
+     * Declares an ore mineral and the metal it refines into (see {@link Minerals} and docs/ores-and-minerals.md). Every
+     * ore must drop a mineral, never the metal; the tests (MineralsTest) fail on an ore that drops a metal without one. The Stamp Mill
+     * and Ore Crusher get a recipe for it by themselves (two minerals into two metal); advanced refining is written as
+     * recipes in the machines. Call in {@link #create()}, after making the items.
+     */
+    protected void mineral(Item mineral, Item metal){
+        Minerals.add(mineral, metal);
+    }
+
+    /** As {@link #mineral(Item, Item)}, for a poor ore: crushing two gives {@code metalPerTwo} (at least 1). */
+    protected void mineral(Item mineral, Item metal, int metalPerTwo){
+        Minerals.add(mineral, metal, metalPerTwo);
+    }
+
+    /** As {@link #mineral(Item, Item)}, for a mineral only chemistry refines: no Stamp Mill or Ore Crusher recipe. */
+    protected void chemistryOnly(Item mineral, Item metal){
+        Minerals.chemistryOnly(mineral, metal);
+    }
+
+    /** Something an ore drops as it is, because it holds no metal to refine (aetherite). Call in {@link #create()}. */
+    protected void minedAsIs(Item item){
+        Minerals.minedAsIs(item);
     }
 }

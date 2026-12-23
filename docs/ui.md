@@ -5,22 +5,22 @@
 <table>
 <tr>
 <td><img src="images/menu.png" alt="The ECLIPSE main menu"></td>
-<td><img src="images/wiki.png" alt="The ECLIPSE wiki"></td>
+<td><img src="images/wiki.png" alt="The ECLIPSE Codex"></td>
 </tr>
 <tr>
 <td align="center"><sub>Main menu</sub></td>
-<td align="center"><sub>Wiki</sub></td>
+<td align="center"><sub>Codex</sub></td>
 </tr>
 </table>
 
-Everything ECLIPSE draws on screen: menus, the wiki, the production panel, HUD extras, settings and keys, the shared
+Everything ECLIPSE draws on screen: menus, the Codex, the production panel, HUD extras, settings and keys, the shared
 look, and how to hook into the game's own UI without breaking on a game update. Design for phones too: held upright the
 screen is about 590 units wide, with no hover and no keys.
 
 **Code** `src/eclipse/ui/`
 
 **On this page:** [Where screens open from](#where-screens-open-from) · [Screens](#screens) · [HUD and world](#hud-and-world) ·
-[The wiki](#the-wiki) · [Settings](#settings) · [Keys](#keys) · [Look](#look) ·
+[The Codex](#the-codex) · [Settings](#settings) · [Keys](#keys) · [Look](#look) ·
 [Hooking into the game's UI](#hooking-into-the-games-ui)
 
 ## Where screens open from
@@ -28,7 +28,7 @@ screen is about 590 units wide, with no hover and no keys.
 ```mermaid
 flowchart LR
     MM["Main menu"] --> PP["Play panel"]
-    MM --> WK["Wiki"]
+    MM --> WK["Codex"]
     MM --> VS["Game settings,<br/>ECLIPSE section"]
     G["In a game"] --> PM["Pause menu"]
     G -- "I over a block" --> WK
@@ -42,7 +42,7 @@ flowchart LR
     PD -- "Show / Hide" --> SO
 ```
 
-Keys are desktop only; on phones every screen is reached through the pause menu and the wiki.
+Keys are desktop only; on phones every screen is reached through the pause menu and the Codex.
 
 ## Screens
 
@@ -51,26 +51,26 @@ Keys are desktop only; on phones every screen is reached through the pause menu 
 | Loading screen | `EclipseLoading` | ✓ | ✓ | Replaces the game's loading renderer once ECLIPSE loads: the eclipse forms with the progress. Falls back to the game's screen if anything fails. |
 | Main menu backdrop | `MenuBackdrop`, `EclipseArt` | ✓ | ✓ | The dark grid, light pulses, the eclipse and the logo. |
 | Main menu | `EclipseMenu`, `PlayPanel`, `MenuSaves`, `MenuFooter`, `LitButton` | ✓ | | Continue, Play (the Play panel), a grid of the other buttons, What's New and a footer. Phones keep the game's buttons, faded in with the intro. |
-| Pause menu | `PauseMenu` | ✓ | | Resume, then Settings, wiki, production panel, stall marks, Save/Load, Planet/Research, Host and Quit. Vanilla buttons it doesn't draw (and other mods') are kept, small, at the bottom left. Phones, the editor and map playtests keep the game's pause menu, with a wiki button added. |
+| Pause menu | `PauseMenu` | ✓ | | Resume, then Settings, Codex, production panel, stall marks, Save/Load, Planet/Research, Host and Quit. Vanilla buttons it doesn't draw (and other mods') are kept, small, at the bottom left. Phones, the editor and map playtests keep the game's pause menu, with a Codex button added. |
 | Settings | `EclipseSettings`, `EclipseSettingsDialog` | ✓ | ✓ | See [Settings](#settings). |
-| Wiki | `EclipseWiki`, the `Wiki*` classes, `GuideChapters`, `ChainGraph`, `LayoutGen`, `BuildLayout`, `BuildDiagram` | ✓ | ✓ | See [The wiki](#the-wiki). |
-| Production panel | `ProductionDialog`, `ProductionOverview`, `ProductionChains`, `ProductionPower`, `ProductionGraphs` | ✓ | ✓ | Overview, Resources, Chains and Power tabs, all from `ProductionStats`, refreshed once a second. Chains: pick a material, then its chain's totals, the machines it needs against those built, and the flow to drag around. |
+| Codex | `EclipseWiki`, the `Wiki*` classes, `GuideChapters`, `ChainGraph`, `LayoutGen`, `BuildLayout`, `BuildDiagram` | ✓ | ✓ | See [The Codex](#the-codex). |
+| Production panel | `ProductionDialog`, `ProductionOverview`, `ProductionChains`, `ProductionPower`, `ProductionGraphs` (in `qol/production`) | ✓ | ✓ | Overview, Resources, Chains and Power tabs, all from `ProductionStats`, refreshed once a second. Chains: pick a material, then its chain's totals, the machines it needs against those built, and the flow to drag around. |
 | Deployment intro | `DeploymentIntro` | ✓ | ✓ | About 7 s, instead of the game's core landing, when a new game starts (not PvP, not a loaded save). |
-| Welcome | `WelcomeHint` | ✓ | ✓ | Once per install, a few seconds into the first game: where the wiki is, the keys, a button to Getting Started. |
+| Welcome | `WelcomeHint` | ✓ | ✓ | Once per install, a few seconds into the first game: where the Codex is, the keys, a button to Getting Started. |
 
 ## HUD and world
 
 | Element | Class | Desktop | Phone | Notes |
 |---|---|:-:|:-:|---|
 | Core item list | `CompactCoreDisplay` | ✓ | ✓ | Replaces the game's; lists only vanilla items and ECLIPSE items in some building cost. |
-| Stall marks | `StallOverlay` | ✓ | ✓ | A frame coloured by the reason, and the missing item's icon, on every stopped machine. |
-| Placement hints | `PlacementHints` | ✓ | | Liquid output arrows, the heat a heater delivers, how many suppliers keep a machine fed. |
+| Stall marks | `StallOverlay` (in `qol/production`) | ✓ | ✓ | A frame coloured by the reason, and the missing item's icon, on every stopped machine. |
+| Placement hints | `PlacementHints` (in `qol/production`), `LiquidArrows` | ✓ | | The heat a heater delivers, how many suppliers keep a machine fed; liquid output arrows. |
 | Block search | `BlockSearch` | ✓ | ✓ | A search box over the build menu's grid. |
 | Live map | `LiveMap` | ✓ | ✓ | Zoomed far in, the map screen fades into the live game with scanlines. Pinch zoom on phones. |
 | Block menus | `BlockMenu` | ✓ | ✓ | Keeps ECLIPSE block menus on screen and above the HUD. See [Logistics](logistics.md#block-menus). |
-| Small screens | `FitDialog` | ✓ | ✓ | Scales a full-screen dialog down when the screen is too small for it, never below half size. On the wiki, production panel, settings, welcome and What's New dialogs. |
+| Small screens | `FitDialog` (in `qol/common`) | ✓ | ✓ | Scales a full-screen dialog down when the screen is too small for it, never below half size. On the Codex, production panel, settings, welcome and What's New dialogs. |
 
-## The wiki
+## The Codex
 
 `EclipseWiki` is one dialog with a sidebar (`WikiSidebar`: search, pinned and recent pages, the catalogue) and a page.
 It opens on Browse (`WikiBrowse`): Getting Started's next step, the recent pages, the guides and the catalogue as tiles.
@@ -89,7 +89,7 @@ button to the production panel.
 | Guide | One tab per chapter |
 
 Every number on a page is read from the game, so it can't go out of date. The texts come from the definition files and
-the guide files (see [Wiki and texts](wiki-and-texts.md)).
+the guide files (see [Codex and texts](wiki-and-texts.md)).
 
 ### Build examples
 
@@ -99,14 +99,14 @@ flowchart LR
     LG --> BL["BuildLayout<br/>blocks on a tile grid"]
     BL --> BD["BuildDiagram<br/>animated picture"]
     BL --> BT["Build this<br/>schematic on the cursor"]
-    BL --> TS["test.ps1<br/>builds it, checks the rate"]
+    BL --> TS["CodexTest<br/>builds it, checks the rate"]
 ```
 
 `LayoutGen` makes a minimal setup per recipe (one machine, each input on its own belt or pipe, heaters facing it, a
 power node, polymer conduits for acids) and, for a furnace whose product comes out hot, the full line into a Vacuum
 Freezer. Because the examples come from the recipes, they follow every balance change.
 
-Desktop keys in the wiki: Alt+arrows go back and forward, Ctrl+F searches, P pins, B builds the example shown, 1-9 pick
+Desktop keys in the Codex: Alt+arrows go back and forward, Ctrl+F searches, P pins, B builds the example shown, 1-9 pick
 a tab. Every one also has a button.
 
 ## Settings
@@ -154,7 +154,7 @@ lists them under ECLIPSE:
 
 | Key | Does |
 |:-:|---|
-| I | Opens the wiki page of the ECLIPSE block or unit under the cursor |
+| I | Opens the Codex page of the ECLIPSE block or unit under the cursor |
 | O | Production panel |
 | K | Stall marks on and off |
 | Alt (hold) | Upgrade Section: upgrade a whole connected belt, conduit or wall line |
@@ -170,8 +170,9 @@ They are only registered on desktop; on phones the fields stay `null`. Show a ke
 | Class | What it holds |
 |---|---|
 | `EclipseStyles` | Every colour the screens use, and the frames and button styles built from them. UI code imports it statically (`import static eclipse.ui.EclipseStyles.*;`). |
-| `EclipseWidgets` | Widgets the wiki and the production panel share: tags, headings, callouts, a chain's summary line. |
-| `Numbers` | How numbers are written, so a rate reads the same in the wiki, the build examples and the production panel. |
+| `EclipseWidgets` | Widgets the Codex and the production panel share: tags, headings, callouts, a chain's summary line. |
+| `Numbers` | How numbers are written, so a rate reads the same in the Codex, the build examples and the production panel. |
+| `QolStyles`, `QolWidgets`, `QolFonts` | In `qol/common`: the part of the look the QOL mods share with ECLIPSE. `EclipseStyles` and `EclipseWidgets` extend the first two, so ECLIPSE's screens keep importing those; `QolFonts.provider` is `EclipseFonts.provider`, so the shared screens use the sharp text too. |
 | `SizedIcon` | An icon drawn at exactly its cell's size. The game's icons are font glyphs that draw at the font's size whatever size they are given. |
 | `EclipseArt` | The eclipse itself, shared by the main menu, the loading screen and the deployment intro. |
 
@@ -193,4 +194,4 @@ update can change any of that, so:
 
 ---
 
-<sub>[← Logic](logic.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Wiki and texts →](wiki-and-texts.md)</sub>
+<sub>[← Logic](logic.md) &nbsp;·&nbsp; [All pages](README.md) &nbsp;·&nbsp; [Codex and texts →](wiki-and-texts.md)</sub>

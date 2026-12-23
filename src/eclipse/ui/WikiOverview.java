@@ -10,12 +10,13 @@ import eclipse.content.logistics.flowmeter.*;
 import eclipse.content.machines.*;
 import eclipse.content.turrets.orbitalweaponsplatform.*;
 import eclipse.logic.*;
+import eclipse.qol.common.*;
+import eclipse.qol.production.*;
 import eclipse.systems.*;
 import mindustry.ctype.*;
 import mindustry.entities.abilities.*;
 import mindustry.gen.*;
 import mindustry.type.*;
-import mindustry.ui.*;
 import mindustry.world.*;
 import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.blocks.environment.*;
@@ -45,9 +46,13 @@ class WikiOverview{
             wiki.page.add(box).width(w).left().padBottom(6f).row();
             String guide = fixGuide(k);
             if(guide != null) wiki.page.button(Core.bundle.format("eclipse-wiki.fix.guide",
-                WikiTexts.guide(guide).title), Icon.book, Styles.flatt, () -> wiki.open(guide, null, true))
+                WikiTexts.guide(guide).title), Icon.book, tileStyle(), () -> wiki.open(guide, null, true))
                 .height(40f).left().padBottom(8f).row();
         }
+
+        //what the mineral registry knows (generated), above the authored text
+        String facts = WikiTexts.mineralFacts(c);
+        if(facts != null) wiki.page.add(EclipseWidgets.callout(3, Core.bundle.get("eclipse-wiki.mineral"), facts, w)).width(w).left().padBottom(8f).row();
 
         String text = WikiTexts.text(c);
         if(text == null) text = c.description;
@@ -65,7 +70,7 @@ class WikiOverview{
             wiki.link(t, c.techNode.parent.content, null);
             wiki.page.add(t).left().row();
         }
-        wiki.page.button("@eclipse-wiki.stats", Icon.info, Styles.flatt, () -> ui.content.show(c)).minWidth(240f).height(44f).padTop(14f)
+        wiki.page.button("@eclipse-wiki.stats", Icon.info, tileStyle(), () -> ui.content.show(c)).minWidth(240f).height(44f).padTop(14f)
             .left().get().getLabel().setWrap(false);
         wiki.page.row();
     }
@@ -74,9 +79,10 @@ class WikiOverview{
         return switch(k){
             case noHeat, lowHeat, heatShort -> "heat";
             case noPower, underpowered -> "power";
-            case noCatalyst, pressurizing -> "chemistry";
+            case noCatalyst, pressurizing, venting -> "chemistry";
             case outputFull, missing -> "logistics";
-            case noRecipe, autoWaiting -> "industry";
+            case noRecipe, autoWaiting, moved -> "industry";
+            case unlearned -> "metallurgy";
             default -> null;
         };
     }
@@ -96,7 +102,7 @@ class WikiOverview{
             EclipseWidgets.header(wiki.page, Core.bundle.get("eclipse-wiki.main-recipe"));
             wiki.page.add(wiki.recipes.recipeCard(rc, rc.recipes.first(), true, cw)).width(cw).left().row();
             if(rc.recipes.size > 1) wiki.page.button(Core.bundle.format("eclipse-wiki.more-recipes", rc.recipes.size - 1), Icon.right,
-                Styles.flatt, () -> wiki.open(b, "recipes", true)).height(40f).left().padTop(4f).row();
+                tileStyle(), () -> wiki.open(b, "recipes", true)).height(40f).left().padTop(4f).row();
             return;
         }
         MachineIO job = MachineIO.of(b, null);

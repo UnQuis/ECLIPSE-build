@@ -28,7 +28,7 @@ public class CompositeWalls extends ContentFamily{
     @Override
     public void create(){
         compositeWall = new Wall("composite-wall"){{
-            requirements(Category.defense, with(carbonComposite, 5));
+            requirements(Category.defense, with(carbonComposite, 2));
             health = 275 * 4; //kept above the Superalloy Wall
             chanceDeflect = 5f;
             absorbLasers = true;

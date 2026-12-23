@@ -22,7 +22,7 @@ public class HeatLance extends BlockDefinition{
 
     public HeatLance(){
         name = "Heat Lance";
-        description = "A continuous beam powered by heat instead of electricity. Needs 12 heat to fire; more heat, up to 24, makes the beam twice as strong. Sets targets melting.";
+        description = "A continuous beam powered by heat instead of electricity. Needs 12 heat to fire; more heat, up to 18, makes the beam 1.5 times as strong. Sets targets melting.";
         wiki = """
             A continuous beam powered by heat instead of power. It needs 12 heat to fire; up to 18 heat makes it 1.5 times as strong. Point a heater (or a heat exchanger) at it.
             """;

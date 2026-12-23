@@ -1,6 +1,5 @@
 package eclipse.content.machines.lithiumextractor;
 
-import arc.graphics.*;
 import eclipse.content.machines.*;
 import eclipse.content.machines.Polish.*;
 import eclipse.content.machines.thermalwasteprocessor.*;
@@ -45,8 +44,8 @@ public class LithiumExtractor extends Machine{
             consumePower(1f);
             outputItem = new ItemStack(lithium, 1);
             craftEffect = Fx.pulverizeSmall;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(brine, 3f),
-                new DrawBubbles(Color.white){{ amount = 8; radius = 0.9f; spread = 2.5f; timeScl = 30f; }}, new DrawDefault());
+            drawer = new DrawMulti(new DrawDefault(), new DrawFrames(){{ frames = 24; interval = 4f; sine = false; }},
+                new DrawGlowRegion(){{ color = lithium.color; alpha = 0.45f; }}, Animations.spin("-stirrer", 5f, -3f, 3f));
         }};
     }
 
