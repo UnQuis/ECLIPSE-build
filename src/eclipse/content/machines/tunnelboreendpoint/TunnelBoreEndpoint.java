@@ -160,7 +160,7 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                     if(!(other instanceof BoreBuild b)) return 0;
                     int ox = b.tile.x - tile.x;
                     int oy = b.tile.y - tile.y;
-                    return Math.abs(ox * dirX() + oy * dirY()) - size; // rows between fronts
+                    return Math.max(0, Math.abs(ox * dirX() + oy * dirY()) - size); // rows between fronts
                 }
 
                 BoreBuild linked(){
@@ -234,9 +234,21 @@ public class TunnelBoreEndpoint extends BlockDefinition{
                         return;
                     }
 
+                    // collapse check: if existing tunnel around front is overloaded, collapse locally
+                    float existing = localStress(progressSteps);
+                    lastStress = existing;
+                    if(existing > 1f && !state.isEditor()){
+                        int cx = frontX() + dirX() * Math.max(progressSteps - 1, 0);
+                        int cy = frontY() + dirY() * Math.max(progressSteps - 1, 0);
+                        TunnelExcavation.collapseAt(cx, cy, TunnelExcavation.RW, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
+                        progressSteps = Mathf.clamp(TunnelExcavation.contiguousClearRows(frontX(), frontY(), dirX(), dirY(), perpX(), perpY(), dist, 1, TunnelExcavation.MARKER_FLOOR), 0, dist);
+                        status = "collapsed";
+                        lastStress = localStress(progressSteps);
+                        return;
+                    }
+
                     if(!canConsume() || !enabled){
                         status = "no-power";
-                        lastStress = localStress(progressSteps);
                         return;
                     }
 
@@ -251,6 +263,13 @@ public class TunnelBoreEndpoint extends BlockDefinition{
 
                     float projected = projectedStress(nx, ny);
                     lastStress = projected;
+                    if(projected > 1f && !state.isEditor()){
+                        TunnelExcavation.collapseAt(nx, ny, TunnelExcavation.RW, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
+                        progressSteps = Mathf.clamp(TunnelExcavation.contiguousClearRows(frontX(), frontY(), dirX(), dirY(), perpX(), perpY(), dist, 1, TunnelExcavation.MARKER_FLOOR), 0, dist);
+                        status = "collapsed";
+                        lastStress = localStress(progressSteps);
+                        return;
+                    }
                     if(projected >= TunnelExcavation.PAUSE_STRESS){
                         status = "high-stress";
                         return;

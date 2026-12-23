@@ -81,9 +81,35 @@ public class TunnelSupport extends BlockDefinition{
                 int cap = capacitySum();
                 stress = TunnelExcavation.stress(load, cap);
                 stage = TunnelExcavation.stage(stress);
+
+                if(stress > 1f && !state.isEditor() && state.isGame()){
+                    TunnelExcavation.collapseAt(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
+                    // recompute after collapse
+                    load = TunnelExcavation.loadNear(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR);
+                    cap = capacitySum();
+                    stress = TunnelExcavation.stress(load, cap);
+                    stage = TunnelExcavation.stage(stress);
+                }
+            }
+
+            @Override
+            public void onRemoved(){
+                super.onRemoved();
+                if(state.isEditor() || !state.isGame()) return;
+                // this support is gone; check remaining capacity around its former position
+                int load = TunnelExcavation.loadNear(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR);
+                int cap = capacitySumExcluding(this);
+                float s = TunnelExcavation.stress(load, cap);
+                if(s > 1f){
+                    TunnelExcavation.collapseAt(tile.x, tile.y, radius, TunnelExcavation.MARKER_FLOOR, TunnelExcavation.RUBBLE_WALL);
+                }
             }
 
             public int capacitySum(){
+                return capacitySumExcluding(null);
+            }
+
+            public int capacitySumExcluding(Building exclude){
                 int sum = 0;
                 int r = radius;
                 for(int dx = -r; dx <= r; dx++){
@@ -92,7 +118,7 @@ public class TunnelSupport extends BlockDefinition{
                         if(t == null) continue;
                         Building b = t.build;
                         if(!(b instanceof SupportBuild sb)) continue;
-                        if(b != t.build) continue;
+                        if(b == exclude) continue;
                         SupportBlock sbBlock = (SupportBlock)sb.block;
                         if(TunnelExcavation.within(tile.x, tile.y, t.x, t.y, sbBlock.radius)){
                             sum += sbBlock.capacity;

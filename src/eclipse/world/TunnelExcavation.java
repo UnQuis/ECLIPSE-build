@@ -1,9 +1,9 @@
 package eclipse.world;
 
-import arc.math.*;
+import arc.math.geom.*;
+import arc.struct.*;
 import mindustry.content.*;
 import mindustry.world.*;
-import mindustry.world.blocks.storage.CoreBlock.*;
 
 import static mindustry.Vars.*;
 
@@ -164,5 +164,67 @@ public class TunnelExcavation{
                 t.setFloorNet(markerFloor);
             }
         }
+    }
+
+    /**
+     * Collapses excavated tunnel tiles around a center. Flood-fills 4-way over open tunnel tiles within rw,
+     * capped. Refills only open excavated tunnel tiles (no build, no protection, no ore).
+     */
+    public static int collapseAt(int cx, int cy, int rw, Block markerFloor, Block rubbleWall){
+        IntQueue qx = new IntQueue();
+        IntQueue qy = new IntQueue();
+        IntSet seen = new IntSet();
+        int filled = 0;
+
+        // seed: any open tunnel tile in the window, starting closest to center
+        for(int r = 0; r <= rw && filled + qx.size < COLLAPSE_CAP; r++){
+            for(int dx = -r; dx <= r; dx++){
+                for(int dy = -r; dy <= r; dy++){
+                    if(Math.max(Math.abs(dx), Math.abs(dy)) != r) continue;
+                    trySeed(cx + dx, cy + dy, cx, cy, rw, markerFloor, seen, qx, qy);
+                }
+            }
+        }
+
+        while(!qx.isEmpty() && filled < COLLAPSE_CAP){
+            int x = qx.removeFirst();
+            int y = qy.removeFirst();
+            Tile t = world.tile(x, y);
+            if(t == null) continue;
+            if(!isOpenTunnel(t, markerFloor)) continue;
+            if(t.build != null) continue;
+            if(tileOreProtected(t)) continue;
+
+            t.setNet(rubbleWall);
+            filled++;
+
+            enqueue(x + 1, y, cx, cy, rw, markerFloor, seen, qx, qy);
+            enqueue(x - 1, y, cx, cy, rw, markerFloor, seen, qx, qy);
+            enqueue(x, y + 1, cx, cy, rw, markerFloor, seen, qx, qy);
+            enqueue(x, y - 1, cx, cy, rw, markerFloor, seen, qx, qy);
+        }
+        return filled;
+    }
+
+    private static void trySeed(int x, int y, int cx, int cy, int rw, Block markerFloor, IntSet seen, IntQueue qx, IntQueue qy){
+        if(!within(x, y, cx, cy, rw)) return;
+        int key = Point2.pack(x, y);
+        if(seen.contains(key)) return;
+        Tile t = world.tile(x, y);
+        if(!isOpenTunnel(t, markerFloor)) return;
+        seen.add(key);
+        qx.addLast(x);
+        qy.addLast(y);
+    }
+
+    private static void enqueue(int x, int y, int cx, int cy, int rw, Block markerFloor, IntSet seen, IntQueue qx, IntQueue qy){
+        if(!within(x, y, cx, cy, rw)) return;
+        int key = Point2.pack(x, y);
+        if(seen.contains(key)) return;
+        Tile t = world.tile(x, y);
+        if(!isOpenTunnel(t, markerFloor)) return;
+        seen.add(key);
+        qx.addLast(x);
+        qy.addLast(y);
     }
 }
