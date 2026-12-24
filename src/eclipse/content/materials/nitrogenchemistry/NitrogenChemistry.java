@@ -73,7 +73,7 @@ public class NitrogenChemistry extends MaterialFamily{
             coolant = false;
         }};
 
-        anfo = new Item("anfo", Color.valueOf("eadfbe")){{
+        anfo = new Item("anfo", Color.valueOf("f0c9e2")){{
             flammability = 0.3f;
             explosiveness = 1.2f;
             cost = 1.2f;
